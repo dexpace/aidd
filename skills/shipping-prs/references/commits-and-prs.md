@@ -238,8 +238,8 @@ here yields to the repository's own.
 
 - **Rule.** When a finished diff becomes several commits, build each commit's tree from whole file
   states rather than hunk subsets, check that the last tree equals the working tree, and build and
-  run the touched tests in a detached worktree of each commit. A test-first commit fails only on
-  the assertion its fix turns green.
+  run the touched tests in a detached worktree of each commit. A test-first commit fails only as
+  `aidd:verifying-changes/references/tests-that-bite.md#test-first-against-a-stand-in` allows.
 - **Why.** Hunk subsets applied with `git apply --unidiff-zero` produced trees that did not parse
   (dexpace/morphic#948); a helper split from its caller failed a reachability test on two trees
   (dexpace/morphic#1141).

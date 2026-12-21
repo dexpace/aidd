@@ -19,7 +19,6 @@ Read these in its `CLAUDE.md` or `<repository>-shipping-prs` skill:
   `--main` where they are not its nine types and `origin/main`.
 - Whether a commit or PR may carry an agent tool's attribution lines
   (`references/commits-and-prs.md#attribution-is-the-repositorys-call`).
-- The skill that gives a branch its review rounds.
 
 ## Before each commit
 
@@ -31,7 +30,8 @@ Read these in its `CLAUDE.md` or `<repository>-shipping-prs` skill:
 
 ## Before the first push
 
-Give the branch the review's first round yourself; the opened PR's review is its second.
+Give the branch the review's first round yourself (`aidd:reviewing-prs`); the opened PR's
+review is its second.
 Check `references/commits-and-prs.md#limitation-stated-where-it-lives`, and read each closing issue
 whole (`references/closing-issues.md#closing-issue-read-whole`).
 

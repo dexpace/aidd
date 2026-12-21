@@ -156,7 +156,7 @@ ones.
 `review-each-slice-as-it-lands`
 
 - **Rule.** Hold a change built in slices to one mechanism family. Review each slice when it is
-  built, by the repository's review skill over that slice's diff, and the foundation slice before
+  built, by `aidd:reviewing-prs` over that slice's diff, and the foundation slice before
   anything is built on it. The pull request's own review still reads the whole change.
 - **Why.** dexpace/morphic#1940 was built in nine slices and only the first had a reviewer before
   the whole review, whose first round found ten defects in code two verifiers and two structure

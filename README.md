@@ -14,7 +14,9 @@ place. aidd is the `dexpace` Claude Code plugin marketplace.
 
 A plugin for one language or kind of project depends on the plugins it narrows, so `aidd-go`
 brings `aidd` with it. The marketplace lists a plugin once it holds something:
-`.claude-plugin/marketplace.json` is the current list.
+`.claude-plugin/marketplace.json` is the current list, and `claude plugin details <plugin>@dexpace`
+lists a plugin's skills and what each costs a session. A platform plugin's skills are the
+`<platform>-` halves of the root's, such as `go-verifying-changes` beside `verifying-changes`.
 
 ## Install
 
