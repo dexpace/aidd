@@ -1,0 +1,58 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        # Explicitly bash, so each step runs with -eo pipefail and a failing stage fails it.
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Lint the skills
+        run: python3.14 scripts/skills_lint.py
+
+      - name: Check the marketplace against the tree
+        run: python3.14 scripts/marketplace.py --check
+
+      - name: Test the repository's scripts and each skill's
+        run: |
+          python3.14 -m unittest discover -s scripts
+          find . -path ./.git -prune -o -type d -path '*/skills/*/scripts' -print | sort |
+            while read -r d; do python3.14 -m unittest discover -s "$d" || exit 1; done
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate the marketplace and every plugin
+        # Two warnings are expected: no plugin sets a version, so each commit is one
+        # (CLAUDE.md, "Layout"), and CLAUDE.md at the root is for working on aidd, not plugin
+        # context. Any other warning or error fails the step.
+        run: |
+          npm install --global @anthropic-ai/claude-code
+          : > findings.txt
+          for d in . $(find . -mindepth 3 -path '*/.claude-plugin/plugin.json' -not -path './.git/*' |
+                       xargs -n1 dirname | xargs -n1 dirname | sort); do
+            claude plugin validate --json "$d" > validate.json || true
+            test -s validate.json || { echo "$d: claude plugin validate printed no report"; exit 1; }
+            jq -r '([.manifest] + (.contents // []))[] | select(. != null) | .file as $f |
+              ((.errors[] | "\($f): error: \(.path): \(.message)"),
+               (.warnings[] | select((.path | endswith("version")) or
+                                     (.message | startswith("CLAUDE.md at the plugin root")) | not) |
+                "\($f): warning: \(.path): \(.message)"))' validate.json | tee -a findings.txt
+          done
+          test ! -s findings.txt
