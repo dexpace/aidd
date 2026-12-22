@@ -4,6 +4,8 @@ Where a fact is decided, once and by one implementation every path reaches: a fa
 constant; a rule every spelling and implementation must honour; how several declarations of one
 thing fold; what a remembered reading's key holds; the precedence of merged log keys; what a model
 rejects; which side owns a wrapped client's default; and the safety checks every request passes.
+`redirect-safety-at-the-choke-point` holds only for code sending HTTP requests, and waits here for
+a domain plugin to move to (dexpace/aidd#2).
 `references/design-rules.md` holds the other design rules.
 
 ## Decide a fact, policy or constant once, and ask the code that decides it

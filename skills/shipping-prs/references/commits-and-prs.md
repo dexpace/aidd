@@ -305,6 +305,21 @@ here yields to the repository's own.
   written for that push reached the live body unread (dexpace/morphic#1589).
 - **Probe.** An edit adding a line the pattern holds stops the chain before its send.
 
+## Fetch a branch into its remote-tracking ref by refspec
+`fetch-into-the-tracking-ref`
+
+- **Rule.** A command that fetches a branch and then reads `origin/<branch>` names that ref in a
+  refspec, `git fetch origin "+refs/heads/<branch>:refs/remotes/origin/<branch>"`. A single-branch
+  clone, which `git clone --depth 1` makes, fills only the refs its fetch refspec lists, so a branch
+  fetched or pushed by name alone leaves `origin/<branch>` missing or stale. Such a fetch of the
+  pushed branch gates nothing: before its first push it fails, and the read holds every commit.
+- **Why.** In a `--depth 1` clone, `git fetch origin main "$base"` exited 0 and left
+  `origin/$base` unresolved, so a review's setup stopped, and a push left no `origin/<branch>` to
+  compare the head with (dexpace/aidd#1).
+- **Probe.** In a `--depth 1` clone,
+  `git fetch -q origin <branch> && git rev-parse --verify -q origin/<branch>` prints nothing; with
+  the refspec, it prints the branch's commit.
+
 ## A conflicting PR gets no CI run
 `conflicting-pr-has-no-run`
 

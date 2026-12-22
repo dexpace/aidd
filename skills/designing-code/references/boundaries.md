@@ -4,7 +4,11 @@ What code does where it meets the outside: a value or number it does not define,
 path; how a failure surfaces, and what a failure raised while handling one keeps; how a body is
 sent, sent again or read; how a response, view or close guard is released; and where a credential
 or secret may go. `references/design-rules.md` and `references/deciding-once.md` hold the other
-design rules.
+design rules. Seven rules here hold only for code sending HTTP requests, or a parser on a network
+stream: `charset-from-the-media-type`, `path-parameter-rejects-dot-segments`,
+`body-write-failure-aborts`, `one-shot-body-written-once`, `no-read-ahead-on-a-live-source`,
+`close-what-you-abandon` and `credentials-stay-with-the-seed-origin`. They wait here for a domain
+plugin to move to (dexpace/aidd#2).
 
 ## Map a value from outside the code with a branch for unknown values
 `total-mapping-of-foreign-values`

@@ -35,7 +35,7 @@ Each round reviews the tree as it will land, in a throwaway worktree
 ```bash
 base=$(gh pr view <N> --json baseRefName --jq .baseRefName)
 h=$(gh pr view <N> --json headRefName --jq .headRefName)
-git fetch origin main "$base" "+pull/<N>/head:refs/rv<session>/<N>" &&
+git fetch origin "+refs/heads/main:refs/remotes/origin/main" "+refs/heads/$base:refs/remotes/origin/$base" "+pull/<N>/head:refs/rv<session>/<N>" &&
   main=$(git rev-parse origin/main) && b=$(git rev-parse "origin/$base") &&
   git worktree add --detach <dir> refs/rv<session>/<N> && cd <dir> &&
   git merge --no-edit -m "Merge branch '$base' into $h" "$b" &&
@@ -47,7 +47,7 @@ Before the PR exists:
 
 ```bash
 base=<base> h=<branch>
-git fetch origin main "$base" &&
+git fetch origin "+refs/heads/main:refs/remotes/origin/main" "+refs/heads/$base:refs/remotes/origin/$base" &&
   main=$(git rev-parse origin/main) && b=$(git rev-parse "origin/$base") && head=$(git rev-parse "$h") &&
   git worktree add --detach <dir> "$head" && cd <dir> &&
   git merge --no-edit -m "Merge branch '$base' into $h" "$b" &&
@@ -55,7 +55,9 @@ git fetch origin main "$base" &&
   git merge-base --is-ancestor "$head" HEAD && git merge-base --is-ancestor "$main" HEAD
 ```
 
-Each merge is titled for the PR's branch, as the round's fixes push it there
+Each fetch fills the ref it names, as a single-branch clone fills no other
+(`aidd:shipping-prs/references/commits-and-prs.md#fetch-into-the-tracking-ref`). Each merge is
+titled for the PR's branch, as the round's fixes push it there
 (`aidd:shipping-prs/references/merging-main.md#merge-titled-for-the-branch`): untitled, a detached
 merge reads `Merge commit '<sha>' into HEAD`.
 

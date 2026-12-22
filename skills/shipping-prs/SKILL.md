@@ -16,7 +16,7 @@ Read these in its `CLAUDE.md` or `<repository>-shipping-prs` skill:
 - What makes a change breaking in its language and API
   (`references/commits-and-prs.md#breaking-change-marked`).
 - Its commit types and default branch, which `scripts/subjects.py` takes as `--types` and
-  `--main` where they are not its nine types and `origin/main`.
+  `--main` where not its defaults.
 - Whether a commit or PR may carry an agent tool's attribution lines
   (`references/commits-and-prs.md#attribution-is-the-repositorys-call`).
 
@@ -37,15 +37,16 @@ whole (`references/closing-issues.md#closing-issue-read-whole`).
 
 ## Before each push
 
-Run from the repository root. N is the PR's number, or before it opens one past
-`gh api 'repos/{owner}/{repo}/issues?state=all&per_page=1' --jq '.[0].number'`; `<base>` is the
-branch it targets (`gh pr view N --json baseRefName --jq .baseRefName`).
+Run from the repository root; each fetch fills its tracking ref
+(`references/commits-and-prs.md#fetch-into-the-tracking-ref`). N is the PR's number, or before it
+opens one past `gh api 'repos/{owner}/{repo}/issues?state=all&per_page=1' --jq '.[0].number'`;
+`<base>` is the branch it targets (`gh pr view N --json baseRefName --jq .baseRefName`).
 
 ```bash
 art='scr[a]tchpad|sub[a]gent|coordi[n]ator|(the|this|your) bri[e]f([^a-z]|$)|remedi[a]tion|audit sw[e]ep|/h[o]me/[a-z]|/U[s]ers/[^/[:space:]]+/|/p[r]ivate/(tmp|var)'
 ids='(^|[^A-Za-z0-9])[HM][0-9]{1,2}([^0-9A-Za-z]|$)|(^|[^A-Za-z0-9&])#[A-Z][A-Z0-9_-]+([^A-Za-z0-9]|$)|into[[:space:]]HEAD$'
 git status --short --untracked-files=all
-git fetch origin main <base> && {
+git fetch origin "+refs/heads/main:refs/remotes/origin/main" "+refs/heads/<base>:refs/remotes/origin/<base>" && {
 for b in main <base>; do git merge-tree --write-tree "origin/$b" HEAD >/dev/null || echo "conflicts with $b"; done
 o=$(mktemp)
 git log --format='@%h%n%B' HEAD --not "origin/<base>" origin/main | awk '/^@[0-9a-f]+$/{c=substr($(0),2);next}{print(c":"$(0))}' > "$o"
@@ -62,6 +63,7 @@ grep for it too. With every hit fixed or justified, push behind `<checks>` and t
 ```bash
 t=$(gh pr view N --json title --jq .title 2>/dev/null) || t="<title>"
 h=$(gh pr view N --json headRefName --jq .headRefName 2>/dev/null) || h=$(git branch --show-current)
+git fetch -q origin "+refs/heads/$h:refs/remotes/origin/$h" 2>/dev/null
 <checks> &&
   python3.14 ${CLAUDE_SKILL_DIR}/scripts/subjects.py --base "origin/<base>" --pushed "origin/$h" N "$t" &&
   git push origin "HEAD:refs/heads/${h:?name the branch}"
