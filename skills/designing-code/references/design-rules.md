@@ -132,10 +132,10 @@ rewrite, and stays simple. Each rule is a cost a later refactor or performance c
 ## Name a declaration for what it holds, in the specification's words
 `name-what-it-holds`
 
-- **Rule.** Names stay long, literal and plain: the specification's term where one exists, what it
-  declares (`Measurements`, not an `Index` indexing nothing), a question for a boolean
-  (`HasFilename`), and its type's noun for a parameter (`schema`, not `s`). One letter names only a
-  loop counter, receiver, comparison pair or standard-library convention. Figurative words,
+- **Rule.** Names stay literal and plain, sized to their scope as the repository's style and its
+  language's guide size them: the specification's term where one exists, what it declares
+  (`Measurements`, not an `Index` indexing nothing), a question for a boolean (`HasFilename`), and
+  its type's noun for a parameter read past a few lines (`schema`, not `s`). Figurative words,
   abbreviations neither the language's idiom nor the repository's style lists, and nouns another
   module or glossary uses otherwise (`references/design-rules.md#one-sense-per-word`) are renamed,
   not explained in comments; which word a name takes follows

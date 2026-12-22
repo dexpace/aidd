@@ -27,5 +27,5 @@ Library routes and waits a JVM test must hold for its plant to redden. Each rule
   (`aidd:verifying-changes/references/tests-that-bite.md#bounded-test-waits`).
 - **Why.** An unbounded `get()` under `runBlocking` hung until the runner's timeout; 2 s failsafes
   flaked under parallel builds until raised to 30 s (dexpace/java-sdk#103).
-- **Probe.** `git grep -nE '\.(get|join)\(\)|Thread\.sleep' -- '*/src/test/**'` lists no wait in a
+- **Probe.** `git grep -nE '\.(get|join)\(\)|Thread\.sleep' -- ':(glob)**/src/test/**'` lists no wait in a
   test, and `git ls-files '*junit-platform.properties'` names the default timeout's file.

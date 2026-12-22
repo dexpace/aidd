@@ -44,7 +44,7 @@ holds in Go too.
   another name. List a context's exported fields with `go doc`, then grep for each.
 - **Why.** A grep by the names most lowerings give a context missed reads through other variables,
   and a line grep missed split and value calls (dexpace/morphic#2379).
-- **Probe.** `go run golang.org/x/tools/cmd/callgraph -algo cha -format '{{.Filename}}:{{.Line}} {{.Callee}}' ./... | grep -E '\.<function>(\[.*\])?$'`
+- **Probe.** `go run golang.org/x/tools/cmd/callgraph@latest -algo cha -format '{{.Filename}}:{{.Line}} {{.Callee}}' ./... | grep -E '\.<function>(\[.*\])?$'`
   lists each call, a value call under each function of its signature.
 
 ## Order a new or grown production struct's fields for the size `fieldalignment` reports as optimal
@@ -58,7 +58,7 @@ holds in Go too.
 - **Why.** Packing two model structs moved 50 goldens in member order alone; a revert to the order
   the model's document lists was undone at the maintainer's request (dexpace/morphic#1388).
 - **Probe.** Over each package the change touches,
-  `go run golang.org/x/tools/go/analysis/passes/fieldalignment/cmd/fieldalignment ./<package> 2>&1 | grep 'optimal size' | grep -v '_test.go'`
+  `go run golang.org/x/tools/go/analysis/passes/fieldalignment/cmd/fieldalignment@latest ./<package> 2>&1 | grep 'optimal size' | grep -v '_test.go'`
   names no struct the change adds or grows.
 
 ## Count on a `recover` barrier only for what it reaches
@@ -77,9 +77,9 @@ holds in Go too.
 ## Keep build constraints out of production files
 `no-build-constrained-production-file`
 
-- **Rule.** Production code holds no file only some systems build (`//go:build`, a `_<goos>.go` or
-  `_<goarch>.go` name): an analysis or test loading packages on one system reads none of the
-  others' files. Select by a value tests pass per system, and run `GOOS=<os> go vet ./...` per
+- **Rule.** Where the repository's analyses or tests load its packages whole on one system,
+  production code holds no file only some systems build (`//go:build`, a `_<goos>.go` or
+  `_<goarch>.go` name): they read none of the others' files. Select by a value tests pass per system, and run `GOOS=<os> go vet ./...` per
   target. Where only a constrained file reaches an API, an issue records the decision
   (dexpace/morphic#1318).
 - **Why.** OS-tagged production files passed `go build` and package tests, then failed two

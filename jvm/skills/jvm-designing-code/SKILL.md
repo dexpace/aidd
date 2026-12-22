@@ -15,8 +15,8 @@ Read these in its `CLAUDE.md` or `<repository>-designing-code` skill:
 
 - Its bytecode target per module, its version catalog, and its public-API and binary-compatibility
   checks.
-- Its builder and value-type convention, and its visibility rules, such as explicit API mode or one
-  public entry point per adapter module.
+- Its builder and value-type convention, its lock convention, and its visibility rules, such as
+  explicit API mode or one public entry point per adapter module.
 - How it discovers a provider: whether an explicit install wins over `ServiceLoader`, and what zero
   or several providers do.
 - Its own skill for changing the public API.
@@ -26,10 +26,10 @@ Read these in its `CLAUDE.md` or `<repository>-designing-code` skill:
 
 | Adding | Rule |
 |---|---|
-| a public model or value type | a builder whose `build()` validates for a model (`references/design-rules.md#builder-rejects-unusable-settings`), factories for a value type |
+| a public model or value type | the repository's construction convention, else the styleguide's (default arguments, a builder for large configuration); a builder validates in `build()` (`references/design-rules.md#builder-rejects-unusable-settings`) |
 | a member a Java caller uses | `@JvmStatic`, `@JvmOverloads`, `@JvmSynthetic internal`; `references/design-rules.md#throws-declared-for-java-callers` |
 | a call into a `fun interface` or SPI a Java class may implement | `references/design-rules.md#java-null-inside-the-release-scope` |
-| a lock or shared mutable state | a `ReentrantLock` taken by `withLock`; no `synchronized`, `@Synchronized` or default-mode `by lazy`, whose monitor pins a virtual thread's carrier |
+| a lock or shared mutable state | the repository's lock convention; on a JDK before 24 a monitor (`synchronized`, `@Synchronized`, a default-mode `by lazy`) pins a blocked virtual thread's carrier (`aidd-jvm:jvm-reviewing-prs/references/jvm-angles.md#list-each-monitor-the-change-takes`) |
 | a blocking call | `references/design-rules.md#interrupt-or-timeout-by-flag`, `references/design-rules.md#interrupt-flag-only-restored` |
 | a method returning a `CompletableFuture` | `references/design-rules.md#cancel-reaches-the-work`; it fails through the future, throwing only for a caller's bad argument |
 | a read loop over an `InputStream`, channel or `Source` | `references/design-rules.md#pump-rejects-zero-read` |

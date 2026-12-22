@@ -314,11 +314,26 @@ here yields to the repository's own.
   fetched or pushed by name alone leaves `origin/<branch>` missing or stale. Such a fetch of the
   pushed branch gates nothing: before its first push it fails, and the read holds every commit.
 - **Why.** In a `--depth 1` clone, `git fetch origin main "$base"` exited 0 and left
-  `origin/$base` unresolved, so a review's setup stopped, and a push left no `origin/<branch>` to
-  compare the head with (dexpace/aidd#1).
+  `origin/$base` unresolved, so a review's setup stopped (dexpace/aidd#1).
 - **Probe.** In a `--depth 1` clone,
   `git fetch -q origin <branch> && git rev-parse --verify -q origin/<branch>` prints nothing; with
-  the refspec, it prints the branch's commit.
+  the refspec, it prints the branch's commit. A shallow clone also takes
+  `references/commits-and-prs.md#deepen-a-shallow-clone`.
+
+## Complete a shallow clone before a merge reads its history
+`deepen-a-shallow-clone`
+
+- **Rule.** A merge, `git merge-tree` or `--is-ancestor` check reads the commits back to the merge
+  base, which a shallow clone lacks once `main` has moved past a branch's fork point by more than
+  its depth: the merge refuses "unrelated histories", and `merge-tree` exits 128, which a conflict
+  check reads as a conflict. Where `git rev-parse --is-shallow-repository` prints `true`, run
+  `git fetch --unshallow origin` first, or where refused `git fetch --deepen=<n> origin` until
+  `git merge-base <a> <b>` prints a commit.
+- **Why.** In a `--depth 1` clone whose `main` had moved two commits past a PR's fork point, the
+  review setup's merge exited 128 and the push checklist reported a false conflict with `main`
+  (dexpace/aidd#1).
+- **Probe.** In such a clone, `git merge-base origin/main origin/<branch>` exits 1, and prints the
+  fork point after `git fetch --unshallow origin`.
 
 ## A conflicting PR gets no CI run
 `conflicting-pr-has-no-run`

@@ -56,7 +56,7 @@ travel. `aidd:designing-code` holds every other design rule, and holds on the JV
   no trail.
 - **Why.** A retry step's `exception::addSuppressed` threw on a reused exception
   (dexpace/java-sdk#222, dexpace/java-sdk#508).
-- **Probe.** `git grep -n '::addSuppressed' -- '*/src/main/**'` lists none; a cleanup that throws the
+- **Probe.** `git grep -n '::addSuppressed' -- ':(glob)**/src/main/**'` lists none; a cleanup that throws the
   in-flight instance leaves the original surfacing.
 
 ## End a read loop on -1 only, and throw on a 0-byte read
@@ -70,7 +70,7 @@ travel. `aidd:designing-code` holds every other design rule, and holds on the JV
 - **Why.** A pump took `0` as end of stream until dexpace/java-sdk#13; a body drain spun until
   dexpace/java-sdk#80 (dexpace/java-sdk#14); an error-body buffer and a discard loop still spin
   (dexpace/java-sdk#476).
-- **Probe.** `git grep -n -A2 -E 'while \(.*\.read\(|= *[[:alnum:]_]+\.read\(' -- '*/src/main/**'`
+- **Probe.** `git grep -n -A2 -E 'while \(.*\.read\(|= *[[:alnum:]_]+\.read\(' -- ':(glob)**/src/main/**'`
   lists the loops, each with a zero check; a source returning `0` for a positive request makes
   each fail at once.
 

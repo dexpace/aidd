@@ -108,17 +108,19 @@ function-by-class cells and the mutants planted, killed and judged equivalent, e
 ## Hold untouched tests and doc comments to a member added to their set
 `claim-the-change-widens`
 
-- **Rule.** Where a change adds a member to a set (such as a method on a type), hold each test name
+- **Rule.** Where a change adds a member to a set (a method on a type), hold each test name
   and doc comment on the set claiming something of every member, even untouched ones: plant in the
   new member a defect the claim covers (`references/testing.md#plant-each-class-a-claim-covers`)
   and watch a test redden.
 - **Why.** A PR added two methods to a type documented as safe for concurrent use, and its first
-  round, holding only tests it edited, never met the test asking every method that, which asked
-  neither: an unsynchronized build behind them passed the race detector until it asked both
+  round, reading only tests it edited, never met the test asking every method that: an
+  unsynchronized build passed the race detector until it asked both
   (dexpace/morphic#1354, dexpace/morphic#1623).
-- **Probe.** In the set's package, `git grep -niE '(every|each|all|any|never|only|always) ?[a-z]*'`
-  over its test names, and `git grep -niE 'thread-safe|safe for concurrent|every (field|member|method)'`
-  over its doc comments, list candidates.
+- **Probe.** In the set's package,
+  `git grep -nE '<test declaration>.*((Every|Each|All|Any|No|Never|Only|Always)[A-Z_]|[^[:alnum:]](every|each|all|any|no|never|only|always)[^[:alnum:]])' -- <its test files>`,
+  (`<test declaration>` as `func Test`, `fun ` or `def test`) and
+  `git grep -niE 'thread-safe|safe for concurrent|every (field|member|method)'` over its doc
+  comments list candidates.
 
 ## Cross a function holding a path with each spelling of the working directory
 `path-by-working-directory-spelling`

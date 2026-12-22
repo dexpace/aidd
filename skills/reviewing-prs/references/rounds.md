@@ -36,6 +36,7 @@ Each round reviews the tree as it will land, in a throwaway worktree
 base=$(gh pr view <N> --json baseRefName --jq .baseRefName)
 h=$(gh pr view <N> --json headRefName --jq .headRefName)
 git fetch origin "+refs/heads/main:refs/remotes/origin/main" "+refs/heads/$base:refs/remotes/origin/$base" "+pull/<N>/head:refs/rv<session>/<N>" &&
+  { [ "$(git rev-parse --is-shallow-repository)" = false ] || git fetch -q --unshallow origin; } &&
   main=$(git rev-parse origin/main) && b=$(git rev-parse "origin/$base") &&
   git worktree add --detach <dir> refs/rv<session>/<N> && cd <dir> &&
   git merge --no-edit -m "Merge branch '$base' into $h" "$b" &&
@@ -48,6 +49,7 @@ Before the PR exists:
 ```bash
 base=<base> h=<branch>
 git fetch origin "+refs/heads/main:refs/remotes/origin/main" "+refs/heads/$base:refs/remotes/origin/$base" &&
+  { [ "$(git rev-parse --is-shallow-repository)" = false ] || git fetch -q --unshallow origin; } &&
   main=$(git rev-parse origin/main) && b=$(git rev-parse "origin/$base") && head=$(git rev-parse "$h") &&
   git worktree add --detach <dir> "$head" && cd <dir> &&
   git merge --no-edit -m "Merge branch '$base' into $h" "$b" &&
@@ -56,7 +58,9 @@ git fetch origin "+refs/heads/main:refs/remotes/origin/main" "+refs/heads/$base:
 ```
 
 Each fetch fills the ref it names, as a single-branch clone fills no other
-(`aidd:shipping-prs/references/commits-and-prs.md#fetch-into-the-tracking-ref`). Each merge is
+(`aidd:shipping-prs/references/commits-and-prs.md#fetch-into-the-tracking-ref`), and a shallow
+clone is completed before a merge reads its history
+(`aidd:shipping-prs/references/commits-and-prs.md#deepen-a-shallow-clone`). Each merge is
 titled for the PR's branch, as the round's fixes push it there
 (`aidd:shipping-prs/references/merging-main.md#merge-titled-for-the-branch`): untitled, a detached
 merge reads `Merge commit '<sha>' into HEAD`.

@@ -88,7 +88,7 @@ it.
 - **Rule.** A move a design document states counts as a move though the diff removes no name. List
   each moved declaration's spellings in other units, qualified by the unit it left
   (`git grep -nE '(^|[^A-Za-z0-9_])<old unit>\.(<names>)'`) and unqualified in another unit's sample
-  or signature (`git grep -nE '[(*:<[:space:]](<names>)[<\[(,)]' -- docs`), and read each hit
+  or signature (`git grep -nE '[(*:<[:space:]](<names>)[<\[(,)]' -- <the design documents>`), and read each hit
   against the new placement.
 - **Why.** A design moved runtime types to a new package while `docs/` kept 9 spellings qualified
   by the old one and 4 unqualified signatures, with 0 hits in the diff (dexpace/morphic#1737,
