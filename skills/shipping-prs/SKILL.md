@@ -20,7 +20,7 @@ Read these in its `CLAUDE.md` or `<repository>-shipping-prs` skill:
 
 ## Before each commit
 
-- Work in your own worktree (`git branch --show-current`): others move a shared one's.
+- Work in your own worktree, checking `git branch --show-current`: others move a shared one's.
 - Gate the commit on each check's exit status, in one command
   (`references/commits-and-prs.md#gate-by-exit-status`).
 - `git status --untracked-files=all` lists only what you meant to add
@@ -28,8 +28,8 @@ Read these in its `CLAUDE.md` or `<repository>-shipping-prs` skill:
 
 ## Before the first push
 
-Give the branch the review's first round yourself (`aidd:reviewing-prs`); the opened PR's
-review is its second.
+Run the branch's first review round yourself (`aidd:reviewing-prs`); the opened PR's review is
+its second.
 Check `references/commits-and-prs.md#limitation-stated-where-it-lives`, and read each closing issue
 whole (`references/closing-issues.md#closing-issue-read-whole`).
 

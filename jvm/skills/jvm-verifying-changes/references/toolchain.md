@@ -42,5 +42,5 @@ A scoped Gradle run answers for the tasks it ran, on the JDK it ran on. Each rul
 - **Why.** A transport's `close()` calls `HttpClient.close()` on JDK 21 and later, which waits for
   open response bodies; the module's tests ran only on JDK 11, so the hang ran in no test
   (dexpace/java-sdk#242).
-- **Probe.** `git grep -n -E 'as\? AutoCloseable|is AutoCloseable|instanceof AutoCloseable|Runtime\.version\(\)' -- ':(glob)**/src/main/**/*.kt' ':(glob)**/src/main/**/*.java'`
-  lists gated branches; each has a test task whose `javaLauncher` takes it.
+- **Probe.** `git grep -n -E 'as\? AutoCloseable|(^|[^[:alnum:]_])is AutoCloseable|instanceof AutoCloseable|Runtime\.version\(\)' -- ':(glob)**/src/main/**/*.kt' ':(glob)**/src/main/**/*.java'`
+  lists the candidates; each gated branch has a test task whose `javaLauncher` takes it.

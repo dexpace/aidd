@@ -47,7 +47,7 @@ holds in Go too.
 - **Probe.** `go run golang.org/x/tools/cmd/callgraph@latest -algo cha -format '{{.Filename}}:{{.Line}} {{.Callee}}' ./... | grep -E '\.<function>(\[.*\])?$'`
   lists each call, a value call under each function of its signature.
 
-## Order a new or grown struct's fields for size, where the repository orders them so
+## Order a new or grown production struct's fields for size, where the repository orders them so
 `fields-in-optimal-size-order`
 
 - **Rule.** Where the repository orders fields for size, a production struct a change adds or grows
@@ -84,6 +84,6 @@ holds in Go too.
   an issue records the decision (dexpace/morphic#1318).
 - **Why.** OS-tagged production files passed `go build` and package tests, then failed two
   architecture tests that read packages whole (dexpace/morphic#409, dexpace/morphic#1839).
-- **Probe.** `git grep -n '^//go:build' -- '*.go' ':!*_test.go' ':!*testdata/*' | grep -vE '//go:build (ignore|tools)$'`
+- **Probe.** `git grep -n '^//go:build' -- '*.go' ':!*_test.go' ':(exclude,glob)**/testdata/**' | grep -vE '//go:build (ignore|tools)$'`
   lists none, and no production file name ends in a system or architecture `go tool dist list`
   names.
