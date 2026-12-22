@@ -117,8 +117,8 @@ function-by-class cells and the mutants planted, killed and judged equivalent, e
   unsynchronized build passed the race detector until it asked both
   (dexpace/morphic#1354, dexpace/morphic#1623).
 - **Probe.** In the set's package,
-  `git grep -nE '<test declaration>.*((Every|Each|All|Any|No|Never|Only|Always)[A-Z_]|[^[:alnum:]](every|each|all|any|no|never|only|always)[^[:alnum:]])' -- <its test files>`,
-  (`<test declaration>` as `func Test`, `fun ` or `def test`) and
+  `git grep -nE '<test declaration>.*((Every|Each|All|Any|No|Never|Only|Always)[A-Z_(]|[^[:alnum:]]([Ee]very|[Ee]ach|[Aa]ll|[Aa]ny|[Nn]o|[Nn]ever|[Oo]nly|[Aa]lways)([^[:alnum:]]|[A-Z])|Complete)' -- <its test files>`,
+  (`<test declaration>` as `func Test`, `fun` or `def test`) and
   `git grep -niE 'thread-safe|safe for concurrent|every (field|member|method)'` over its doc
   comments list candidates.
 

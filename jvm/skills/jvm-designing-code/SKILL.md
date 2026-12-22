@@ -38,7 +38,7 @@ Read these in its `CLAUDE.md` or `<repository>-designing-code` skill:
 | a `Duration` or `*Exact` arithmetic over an outside number | `aidd:designing-code/references/boundaries.md#outside-numbers-cannot-overflow`: `Duration.ofMinutes`, `toNanos` and `multiplyExact` throw `ArithmeticException` |
 | a `data class` or record holding a secret | its generated `toString` overridden (`aidd:designing-code/references/boundaries.md#secrets-leave-only-through-a-redactor`) |
 | an SPI or `ServiceLoader` provider | the repository's discovery rule and public-API skill |
-| a module on a newer JDK | `jvmToolchain`, the `java {}` block's source and target compatibility, and Kotlin's `jvmTarget` overridden together: a toolchain alone emits old bytecode calling newer library symbols |
+| a module on a newer JDK than a target the build pins elsewhere | `jvmToolchain`, the `java {}` block's source and target compatibility, and Kotlin's `jvmTarget` overridden together: a toolchain alone keeps the pinned target, emitting old bytecode that calls newer library symbols |
 | a dependency | its version in the version catalog |
 
 ## Already checked

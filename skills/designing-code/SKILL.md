@@ -55,6 +55,7 @@ claims to its measurements; proof to `aidd:verifying-changes`, and style to `aid
 ## References
 
 - `references/design-rules.md`: functions, types, runs, walks, forms, names, layers, seams,
-  limits, reuse.
-- `references/deciding-once.md`: facts, rules, folds, memo keys, model checks, client defaults.
+  callback refusals, source reads, limits, reuse.
+- `references/deciding-once.md`: facts, rules, folds, memo keys, merged keys, model checks, client
+  defaults.
 - `references/boundaries.md`: outside values, failures, bodies, closing, secrets.

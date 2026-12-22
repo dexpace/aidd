@@ -157,8 +157,9 @@ a domain plugin to move to (dexpace/aidd#2).
 - **Why.** One HTTP client re-sent a POST after a 503 with `Retry-After: 0` (dexpace/java-sdk#274);
   a gzip body reached callers decoded through one transport, raw through the other
   (dexpace/java-sdk#212).
-- **Probe.** Against a test server, a POST answered 503 with `Retry-After: 0`, then 200, reaches it
-  once through each adapter, and a gzip body reads alike through each.
+- **Probe.** Against a test server, each listed default acts alike through each adapter: for an HTTP
+  client, a POST answered 503 with `Retry-After: 0`, then 200, reaches it once, and a gzip body
+  reads alike.
 
 ## Hold each request-safety property on the path every request takes
 `redirect-safety-at-the-choke-point`

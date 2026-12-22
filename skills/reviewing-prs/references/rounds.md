@@ -152,7 +152,9 @@ narrowed: <round before>, <its findings>, <each commit since, its finding, why i
   on its branch, or one where you or its author keep it under another name. Where one holds commits
   the PR's head lacks, as `git -C <dir> log --oneline <PR head>..HEAD` lists, read them before
   reviewing and ask who owns the branch before pushing; before each push,
-  `git merge-base --is-ancestor origin/<branch> HEAD` confirms nothing moved the remote meanwhile.
+  `git merge-base --is-ancestor origin/<branch> HEAD`, in a complete clone
+  (`aidd:shipping-prs/references/commits-and-prs.md#deepen-a-shallow-clone`), confirms nothing
+  moved the remote meanwhile.
 - **Why.** A second worktree on a PR's branch held eight unpushed commits fixing three inputs whose
   cost grew with the square of their size, which the setup never led to (dexpace/morphic#1269); a
   check by branch name alone missed work kept under another (dexpace/java-sdk#551).

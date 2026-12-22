@@ -80,8 +80,7 @@ HTTP requests, or a parser on a network stream, and wait here for a domain plugi
 
 - **Rule.** A failure in a cleanup, close, fallback, retry trail or error-body read, while a failure
   or error status is in flight, is attached to the original (as suppressed, or however the language
-  records a second failure), and the original propagates with its type and data. A fatal error
-  propagates alone, with no trail.
+  records a second failure), and the original propagates with its type and data.
 - **Why.** A re-driven one-shot body's state failure hid the I/O failure (dexpace/java-sdk#16, fixed
   by dexpace/java-sdk#82); a failed read of an error body surfaces an I/O failure in place of the
   404's type (dexpace/java-sdk#255).

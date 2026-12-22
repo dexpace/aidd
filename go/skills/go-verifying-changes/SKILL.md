@@ -40,9 +40,9 @@ first.
 ## References
 
 - `references/mutation.md`: `go test` verdicts, overlays, mutant caches, the race detector's rate,
-  `-modfile` library mutants.
+  `-modfile` library mutants, a row run alone, survivors in test helpers.
 - `references/toolchain.md`: toolchain selection, coverage, `-race`, the test and build caches, `go`
-  children, dependency bumps, a stale linter.
+  children, `-v` output, dependency bumps, a stale linter.
 - `references/assertions-and-reach.md`: subtests, golden guards, testify types, cyclic fixtures,
   map order, `go/types` loads, table rows.
 - `references/checkers.md`: Go forms a source check matches, golangci-lint's caps, RTA roots.

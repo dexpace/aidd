@@ -17,7 +17,8 @@ Read these in its `CLAUDE.md` or `<repository>-designing-code` skill:
   reachability, recursion) that hold its caps.
 - Its panic barrier, where it has one, and which libraries it calls start goroutines of their own.
 - The systems it targets, each run as `GOOS=<os> go vet ./...`.
-- Whether its encoder writes struct members in declaration order, so a field reorder moves goldens.
+- Whether it orders struct fields for size, and whether its encoder writes members in declaration
+  order, so a field reorder moves goldens.
 - A good example in its own code for each row below.
 
 ## Before writing

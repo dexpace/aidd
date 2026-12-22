@@ -31,7 +31,7 @@ holds in Go too.
   opening its line. Go's idioms `ctx`, `err`, `tc` for a table case, and `pkg`/`pkgs` stay.
 - **Why.** A probe reading only an unwrapped function with no receiver listed 1 of 6 one-letter
   names (dexpace/morphic#2393); `tc` and `pkg`/`pkgs` stay as unambiguous (dexpace/morphic#2416).
-- **Probe.** `git diff origin/main...HEAD -- '*.go' | grep -nE -e '^\+.*func( \([^()]*\))?( [[:alnum:]_]+)?(\[.*\])?\(([^()][^()]+, )?[a-z] [][*.]*[[:alpha:]]' -e '^\+[[:space:]]+[a-z](, [a-z])* +[][*.]*[[:alpha:]]' -e '^\+[[:space:]]+((if|switch|case) |for [[:alnum:]_]+, )?([[:alnum:]_]+, )*[a-z](, [[:alnum:]_]+)* := ' -e '^\+[[:space:]]*var ([[:alnum:]_]+, )*[a-z][ ,]' | grep -vE '\([tbfm] \*?testing\.[[:alpha:]]+(, ([[:alnum:]_]{2,}|_)( [^,()]+)?)*\)'`.
+- **Probe.** `git diff origin/<base>...HEAD -- '*.go' | grep -nE -e '^\+.*func( \([^()]*\))?( [[:alnum:]_]+)?(\[.*\])?\(([^()][^()]+, )?[a-z] [][*.]*[[:alpha:]]' -e '^\+[[:space:]]+[a-z](, [a-z])* +[][*.]*[[:alpha:]]' -e '^\+[[:space:]]+((if|switch|case) |for [[:alnum:]_]+, )?([[:alnum:]_]+, )*[a-z](, [[:alnum:]_]+)* := ' -e '^\+[[:space:]]*var ([[:alnum:]_]+, )*[a-z][ ,]' | grep -vE '\([tbfm] \*?testing\.[[:alpha:]]+(, ([[:alnum:]_]{2,}|_)( [^,()]+)?)*\)'`.
 
 ## List a Go function's calls and a context's reads by call graph, never a line grep
 `calls-listed-by-callgraph`
@@ -50,7 +50,8 @@ holds in Go too.
 ## Order a new or grown production struct's fields for the size `fieldalignment` reports as optimal
 `fields-in-optimal-size-order`
 
-- **Rule.** A production struct a change adds or grows orders its fields to the size
+- **Rule.** Where the repository orders fields for size, a production struct a change adds or grows
+  orders its fields to the size
   `fieldalignment` reports as optimal, a serialized model's structs included, and keeps that order
   over the one a document lists. An encoder writing members in declaration order, as
   `encoding/json/v2` does, moves golden outputs with the reorder while the schema and its version
@@ -58,8 +59,8 @@ holds in Go too.
 - **Why.** Packing two model structs moved 50 goldens in member order alone; a revert to the order
   the model's document lists was undone at the maintainer's request (dexpace/morphic#1388).
 - **Probe.** Over each package the change touches,
-  `go run golang.org/x/tools/go/analysis/passes/fieldalignment/cmd/fieldalignment@latest ./<package> 2>&1 | grep 'optimal size' | grep -v '_test.go'`
-  names no struct the change adds or grows.
+  `go run golang.org/x/tools/go/analysis/passes/fieldalignment/cmd/fieldalignment@latest ./<package> 2>&1 | grep -v '_test.go'`
+  prints no error and names no struct the change adds or grows.
 
 ## Count on a `recover` barrier only for what it reaches
 `catch-reaches-one-goroutine`
@@ -79,10 +80,11 @@ holds in Go too.
 
 - **Rule.** Where the repository's analyses or tests load its packages whole on one system,
   production code holds no file only some systems build (`//go:build`, a `_<goos>.go` or
-  `_<goarch>.go` name): they read none of the others' files. Select by a value tests pass per system, and run `GOOS=<os> go vet ./...` per
-  target. Where only a constrained file reaches an API, an issue records the decision
-  (dexpace/morphic#1318).
+  `_<goarch>.go` name): they read none of the others' files. Select by a value tests pass per
+  system, and run `GOOS=<os> go vet ./...` per target. Where only a constrained file reaches an API,
+  an issue records the decision (dexpace/morphic#1318).
 - **Why.** OS-tagged production files passed `go build` and package tests, then failed two
   architecture tests that read packages whole (dexpace/morphic#409, dexpace/morphic#1839).
-- **Probe.** `git grep -l '^//go:build' -- '*.go' ':!*_test.go'` lists none, and no production file
+- **Probe.** `git grep -n '^//go:build' -- '*.go' ':!*_test.go' | grep -vE '//go:build (ignore|tools)$'`
+  lists none, and no production file
   name ends in a system or architecture `go tool dist list` names.

@@ -164,9 +164,9 @@ rewrite, and stays simple. Each rule is a cost a later refactor or performance c
 - **Rule.** Read every name the diff declares, a local, a field, a test helper or a function, beside
   the value it holds where it is used: a word naming another thing passes every grep, as `encoded`
   did for a decoded value. Rename it by `references/design-rules.md#name-what-it-holds`.
-- **Why.** `whole`, `encoded`, `unencoded` and `invalid` passed the one-letter grep and a first
-  reading, found a round later (dexpace/morphic#2240, dexpace/morphic#2305); a test field `tableRow`
-  held a kind (dexpace/morphic#2241).
+- **Why.** `whole`, `encoded`, `unencoded` and `invalid` passed a grep for one-letter names and a
+  first reading, found a round later (dexpace/morphic#2240, dexpace/morphic#2305); a test field
+  `tableRow` held a kind (dexpace/morphic#2241).
 - **Probe.** List each declaration and assignment the diff adds, a field by the lines reading it, and
   read each.
 

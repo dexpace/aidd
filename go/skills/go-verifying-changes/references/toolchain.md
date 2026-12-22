@@ -9,7 +9,8 @@ tool shares.
 
 - **Rule.** Bare `go test` keeps an installed toolchain newer than the `go` line of `go.mod`, while
   a gate may pin `GOTOOLCHAIN` to that line. Before blaming a change for a failure at an old
-  revision, rerun it there with `GOTOOLCHAIN=go$(go list -m -f '{{.GoVersion}}') go test ./...`.
+  revision, rerun it there with
+  `GOTOOLCHAIN=go$(go list -m -f '{{.GoVersion}}' | sed -E 's/^[0-9]+\.[0-9]+$/&.0/') go test ./...`.
 - **Why.** At a past commit four tests failed under Go 1.27 and passed under the tree's go1.26.3,
   since the extension they treat as unserializable serializes under 1.27 (dexpace/morphic#1162).
 - **Probe.** `go version` beside `go list -m -f '{{.GoVersion}}'`, in the worktree under test.
@@ -43,7 +44,7 @@ tool shares.
   without `(cached)` names the package that failed.
 - **Why.** A `go/types` race failed once under contention and passed on the next run
   (dexpace/morphic#837).
-- **Probe.** Rerun the whole set: every line but the failed package's reads `(cached)`.
+- **Probe.** Rerun the whole set: every `ok` line but the failed package's reads `(cached)`.
 
 ## A cache probe holds the whole environment fixed
 `cache-probe-holds-the-environment`

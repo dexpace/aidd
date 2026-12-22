@@ -145,8 +145,8 @@ here yields to the repository's own.
   notes are ignored before the first commit that would add them.
 - **Why.** Plans and temporary rewrite notes were committed toward `main` (dexpace/morphic#5,
   dexpace/morphic#119).
-- **Probe.** `git diff --stat origin/main...HEAD`, matching each path to the PR title, and
-  `git diff --name-only --diff-filter=A origin/main...HEAD | grep -iE 'plan|notes|rewrite'`.
+- **Probe.** `git diff --stat origin/<base>...HEAD`, matching each path to the PR title, and
+  `git diff --name-only --diff-filter=A origin/<base>...HEAD | grep -iE 'plan|notes|rewrite'`.
 
 ## Open a pull request without labels
 `pr-takes-no-labels`
@@ -324,8 +324,8 @@ here yields to the repository's own.
 `deepen-a-shallow-clone`
 
 - **Rule.** A merge, `git merge-tree` or `--is-ancestor` check reads the commits back to the merge
-  base, which a shallow clone lacks once `main` has moved past a branch's fork point by more than
-  its depth: the merge refuses "unrelated histories", and `merge-tree` exits 128, which a conflict
+  base, which a shallow clone lacks where the fork point lies past its shallow
+  boundary: the merge refuses "unrelated histories", and `merge-tree` exits 128, which a conflict
   check reads as a conflict. Where `git rev-parse --is-shallow-repository` prints `true`, run
   `git fetch --unshallow origin` first, or where refused `git fetch --deepen=<n> origin` until
   `git merge-base <a> <b>` prints a commit.

@@ -52,8 +52,7 @@ travel. `aidd:designing-code` holds every other design rule, and holds on the JV
 - **Rule.** Attach a secondary failure
   (`aidd:designing-code/references/boundaries.md#secondary-failure-keeps-the-original`) by calling
   `t.addSuppressed(x)`, Kotlin's extension that skips `x === t`, never through the reference
-  `t::addSuppressed`, the JDK member that throws on self-suppression. A fatal `Error` propagates with
-  no trail.
+  `t::addSuppressed`, the JDK member that throws on self-suppression.
 - **Why.** A retry step's `exception::addSuppressed` threw on a reused exception
   (dexpace/java-sdk#222, dexpace/java-sdk#508).
 - **Probe.** `git grep -n '::addSuppressed' -- ':(glob)**/src/main/**'` lists none; a cleanup that throws the
@@ -94,11 +93,11 @@ travel. `aidd:designing-code` holds every other design rule, and holds on the JV
 ## Set the interrupt flag only to restore one this code caught, and check it before each re-send
 `interrupt-flag-only-restored`
 
-- **Rule.** A blocking call catching `InterruptedException` restores the flag and throws
-  `InterruptedIOException`. Code calls `Thread.currentThread().interrupt()` only to restore an
-  interrupt it caught, and clears the flag only on a thread it interrupted; a `catch (Throwable)`
-  around user code restores the flag before it completes a future. A retry loop checks the flag
-  before every re-send, zero-delay ones included.
+- **Rule.** A blocking call catching `InterruptedException` restores the flag and fails as its
+  contract says (`InterruptedIOException` from I/O). Code calls `Thread.currentThread().interrupt()`
+  only to restore an interrupt it caught, and clears the flag only on a thread it interrupted; a
+  `catch (Throwable)` around user code restores the flag before it completes a future. A retry loop
+  checks the flag before every re-send, zero-delay ones included.
 - **Why.** A future helper cleared the caller's flag when its executor ran the task inline
   (dexpace/java-sdk#259); a zero-delay retry kept re-sending on an interrupted thread
   (dexpace/java-sdk#283); an async token fetch left an interrupted caller's flag clear

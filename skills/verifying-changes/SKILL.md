@@ -19,7 +19,7 @@ toolchain's probes.
 
 ## What the repository supplies
 
-- `<gate>`: the command CI runs, which judges a change done.
+- `<gate>`: the command CI runs.
 - `<test one>`: its command running one test.
 - `<differential>`: its tool comparing a base build and the head over a corpus, if any.
 - `<harness>`: its runner of oracles over one input, printing what each declined, if any.
@@ -55,8 +55,10 @@ toolchain's probes.
 - `references/derive-never-maintain.md`: counts, lists and copies that drift.
 - `references/sweep-every-site.md`: every site and sentence a change touches.
 - `references/tests-that-bite.md`: tests that fail when the code is wrong.
-- `references/assertions-and-reach.md`: assertions, fixtures, goldens, stability and ordering.
+- `references/assertions-and-reach.md`: assertions, fixture reach, goldens, failures, stability,
+  ordering and test rewrites.
 - `references/checkers.md`: scanners, loaders and lint rules that reach what they claim.
 - `references/mutation.md`: planting defects without fooling yourself.
 - `references/differentials.md`: controls, corpus sweeps, generators and oracles.
-- `references/toolchain.md`: the whole gate, long runs, load, disks, processes and shell tools.
+- `references/toolchain.md`: the whole gate, long runs, load, disks, processes, ports and shell
+  tools.
