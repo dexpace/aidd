@@ -4,7 +4,7 @@ The go command's toolchain selection, coverage, race detector and caches. `<gate
 repository's gate command; `aidd:verifying-changes/references/toolchain.md` holds what any build
 tool shares.
 
-## Run a tree under the toolchain its go line names
+## Rerun an old revision's failure under the toolchain its go line names
 `toolchain-the-tree-names`
 
 - **Rule.** Bare `go test` keeps an installed toolchain newer than the `go` line of `go.mod`, while
