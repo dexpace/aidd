@@ -78,12 +78,12 @@ holds in Go too.
 `no-build-constrained-production-file`
 
 - **Rule.** Where the repository's analyses or tests load its packages whole on one system,
-  production code holds no file only some systems build (`//go:build`, a `_<goos>.go` or
+  production code holds no file only some systems build (`//go:build`, `// +build`, a `_<goos>.go` or
   `_<goarch>.go` name): they read none of the others' files. Select by a value tests pass per
-  system, and run `GOOS=<os> go vet ./...` per target. Where only a constrained file reaches an API,
-  an issue records the decision (dexpace/morphic#1318).
+  system. Where only a constrained file reaches an API, an issue records the decision
+  (dexpace/morphic#1318).
 - **Why.** OS-tagged production files passed `go build` and package tests, then failed two
   architecture tests that read packages whole (dexpace/morphic#409, dexpace/morphic#1839).
-- **Probe.** `git grep -n '^//go:build' -- '*.go' ':!*_test.go' ':(exclude,glob)**/testdata/**' ':(exclude,glob)**/vendor/**' ':(exclude,glob)**/[._]*/**' ':(exclude,glob)**/[._]*.go' | grep -vE '//go:build (ignore|tools)$'`
+- **Probe.** `go list -e -f '{{range .GoFiles}}{{$.Dir}}/{{.}}{{"\n"}}{{end}}{{range .IgnoredGoFiles}}{{$.Dir}}/{{.}}{{"\n"}}{{end}}' ./... | grep -v '_test\.go$' | xargs -r grep -l -E '^//(go:build| \+build) ' | xargs -r grep -L -E '^//go:build (ignore|tools)$'`
   lists none, and no production file name ends in a system or architecture `go tool dist list`
   names.
