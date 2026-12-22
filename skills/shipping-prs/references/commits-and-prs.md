@@ -324,9 +324,9 @@ here yields to the repository's own.
 `deepen-a-shallow-clone`
 
 - **Rule.** A merge, `git merge-tree` or `--is-ancestor` check reads the commits back to the merge
-  base, which a shallow clone lacks where the fork point lies past its shallow
-  boundary: the merge refuses "unrelated histories", and `merge-tree` exits 128, which a conflict
-  check reads as a conflict. Where `git rev-parse --is-shallow-repository` prints `true`, run
+  base, which a shallow clone lacks where the fork point lies past its shallow boundary: the merge
+  refuses "unrelated histories", and `merge-tree` exits 128, which a conflict check reads as a
+  conflict. Where `git rev-parse --is-shallow-repository` prints `true`, run
   `git fetch --unshallow origin` first, or where refused `git fetch --deepen=<n> origin` until
   `git merge-base <a> <b>` prints a commit.
 - **Why.** In a `--depth 1` clone whose `main` had moved two commits past a PR's fork point, the

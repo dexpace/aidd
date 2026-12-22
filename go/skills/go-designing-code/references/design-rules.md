@@ -47,19 +47,18 @@ holds in Go too.
 - **Probe.** `go run golang.org/x/tools/cmd/callgraph@latest -algo cha -format '{{.Filename}}:{{.Line}} {{.Callee}}' ./... | grep -E '\.<function>(\[.*\])?$'`
   lists each call, a value call under each function of its signature.
 
-## Order a new or grown production struct's fields for the size `fieldalignment` reports as optimal
+## Order a new or grown struct's fields for size, where the repository orders them so
 `fields-in-optimal-size-order`
 
 - **Rule.** Where the repository orders fields for size, a production struct a change adds or grows
-  orders its fields to the size
-  `fieldalignment` reports as optimal, a serialized model's structs included, and keeps that order
-  over the one a document lists. An encoder writing members in declaration order, as
-  `encoding/json/v2` does, moves golden outputs with the reorder while the schema and its version
-  stay.
+  orders its fields to the size `fieldalignment` reports as optimal, a serialized model's structs
+  included, and keeps that order over the one a document lists. An encoder writing members in
+  declaration order, as `encoding/json/v2` does, moves golden outputs with the reorder while the
+  schema and its version stay.
 - **Why.** Packing two model structs moved 50 goldens in member order alone; a revert to the order
   the model's document lists was undone at the maintainer's request (dexpace/morphic#1388).
 - **Probe.** Over each package the change touches,
-  `go run golang.org/x/tools/go/analysis/passes/fieldalignment/cmd/fieldalignment@latest ./<package> 2>&1 | grep -v '_test.go'`
+  `go run golang.org/x/tools/go/analysis/passes/fieldalignment/cmd/fieldalignment@latest -test=false ./<package> 2>&1 | grep -vE 'pointer data|^exit status 3$'`
   prints no error and names no struct the change adds or grows.
 
 ## Count on a `recover` barrier only for what it reaches
@@ -75,7 +74,7 @@ holds in Go too.
 - **Probe.** Plant the failure on a goroutine the called code starts, in a child process, and read
   how the process ended.
 
-## Keep build constraints out of production files
+## Keep build constraints out of production files where checks load packages whole
 `no-build-constrained-production-file`
 
 - **Rule.** Where the repository's analyses or tests load its packages whole on one system,
@@ -85,6 +84,6 @@ holds in Go too.
   an issue records the decision (dexpace/morphic#1318).
 - **Why.** OS-tagged production files passed `go build` and package tests, then failed two
   architecture tests that read packages whole (dexpace/morphic#409, dexpace/morphic#1839).
-- **Probe.** `git grep -n '^//go:build' -- '*.go' ':!*_test.go' | grep -vE '//go:build (ignore|tools)$'`
-  lists none, and no production file
-  name ends in a system or architecture `go tool dist list` names.
+- **Probe.** `git grep -n '^//go:build' -- '*.go' ':!*_test.go' ':!*testdata/*' | grep -vE '//go:build (ignore|tools)$'`
+  lists none, and no production file name ends in a system or architecture `go tool dist list`
+  names.

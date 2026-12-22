@@ -22,8 +22,8 @@ linter's suppressions.
 `interrupt-each-blocking-call`
 
 - **Rule.** From a test, interrupt the thread blocked in each blocking call the change adds or
-  alters: the call throws `InterruptedIOException`, or adds the interrupt as suppressed, with the
-  flag set after it returns
+  alters: the call fails as its contract says, or adds the interrupt as suppressed, with the flag
+  set after it returns
   (`aidd-jvm:jvm-designing-code/references/design-rules.md#interrupt-flag-only-restored`); the
   failure is not retried; a timeout with no interrupt pending leaves the flag clear and stays
   retryable (`aidd-jvm:jvm-designing-code/references/design-rules.md#interrupt-or-timeout-by-flag`);
@@ -67,10 +67,11 @@ linter's suppressions.
 
 - **Rule.** Read the class files of each module the change touches for the major version its target
   gives (52 for Java 8, 55 for 11, 65 for 21), and a module whose target moved for all three
-  overrides: `jvmToolchain(N)`, the `java {}` block's source and target compatibility, and
-  Kotlin's `jvmTarget`. A toolchain alone emits old bytecode calling newer library symbols, which
-  fails with `NoSuchMethodError` on the old JDK. A call to an API newer than the module's target is
-  a finding however green a newer JDK's tests.
+  overrides: `jvmToolchain(N)`, the `java {}` block's source and target compatibility, and Kotlin's
+  `jvmTarget`. Where the build pins a lower target elsewhere, a toolchain alone keeps it, emitting
+  old bytecode that calls newer library symbols, which fails with `NoSuchMethodError` on the old
+  JDK. A call to an API newer than the module's target is a finding however green a newer JDK's
+  tests.
 - **Why.** Modules were kept on `jvmToolchain(8)` so the compiler refuses newer APIs, which a JDK 21
   toolchain compiling for 8 would let through (dexpace/java-sdk#6, dexpace/java-sdk#523).
 - **Probe.** `javap -v -cp <module>/build/classes/kotlin/main <class> | grep major` prints the

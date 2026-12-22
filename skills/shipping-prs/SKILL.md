@@ -20,7 +20,7 @@ Read these in its `CLAUDE.md` or `<repository>-shipping-prs` skill:
 
 ## Before each commit
 
-- Work in your own worktree, checking `git branch --show-current`: others move a shared one's.
+- Work in your own worktree (`git branch --show-current`): others move a shared one's.
 - Gate the commit on each check's exit status, in one command
   (`references/commits-and-prs.md#gate-by-exit-status`).
 - `git status --untracked-files=all` lists only what you meant to add
@@ -68,7 +68,7 @@ git fetch -q origin "+refs/heads/$h:refs/remotes/origin/$h" 2>/dev/null
   git push origin "HEAD:refs/heads/${h:?name the branch}"
 ```
 
-Then read CI by `references/commits-and-prs.md#conflicting-pr-has-no-run`.
+Read CI by `references/commits-and-prs.md#conflicting-pr-has-no-run`.
 
 ## Merging main in
 
@@ -88,5 +88,5 @@ Summary, Test plan, and Breaking when the title carries `!`
 - `references/commits-and-prs.md`: commit and PR text, attribution, breaking changes, scope,
   limitations, recorded decisions, commit contents, `.gitignore`, splitting commits, body edits, CI.
 - `references/closing-issues.md`: closing issues.
-- `references/merging-main.md`: merging `main` in, side branches, rewording unpushed commits, trial
-  merges, losing neither side.
+- `references/merging-main.md`: merging `main` in, side branches, rewording unpushed commits,
+  recorded bases, trial merges, losing neither side.

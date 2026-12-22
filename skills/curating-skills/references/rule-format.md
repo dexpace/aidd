@@ -36,7 +36,7 @@ those it narrows, and names a repository's own skill in prose alone.
 `pin-a-revision-where-it-stays`
 
 - **Rule.** A revision a Why or Probe cites is on `main`, or is named with the PR whose head holds
-  it (`owner/repo#N`'s `<sha>`): `pull/<N>/head` keeps any PR's head, squashed or open, where a
+  it (`owner/repo#N`'s `<sha>`): `pull/<N>/head` keeps any PR's head, squashed or open, while a
   branch moves.
 - **Why.** Skills cited revisions of open and squashed PRs, such as dexpace/morphic#1340's
   `4cb221a80`, naming no PR holding them (dexpace/morphic#2379).
