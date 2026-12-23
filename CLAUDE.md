@@ -9,7 +9,7 @@ aidd (AI-driven development) is a set of agent skills and plugins for any develo
 of truth for those dexpace repositories share. It is the `dexpace` Claude Code plugin marketplace: a
 repository enables the plugins that fit it, and keeps in its own `.claude/skills` only what is true
 of it alone. Someone who has never heard of dexpace can enable any plugin but `aidd-dexpace` and
-find nothing in it that assumes dexpace, bar what the language plugins still hold.
+find nothing in it that assumes dexpace, bar the styleguide `aidd-go` still reads.
 
 A skill lands here when it holds in more than one repository. The first skills came out of
 `dexpace/morphic` and `dexpace/java-sdk`, which had grown the same skills apart.

@@ -20,7 +20,7 @@ output. A **generator** writes inputs.
   their outputs over the committed fixtures.
 - `<harness>`: its runner of oracles over one input, printing what each declined. Without one, run
   the two-order comparison by hand.
-- Its corpora, and the flags that turn each stage on.
+- Its corpora, and the flags that turn each stage on. Without a corpus, the inputs its tests hold.
 
 ## Claim → probe
 

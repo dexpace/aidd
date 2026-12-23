@@ -18,7 +18,8 @@ a budget that stops the run.
 
 - Its budget type and limits. Without one, each walk takes a limit of its own.
 - Its cap on a package's free functions. Without one, take the phase rule when a package grows.
-- The passes that share a walk, and the context a run hands each of them.
+- The passes that share a walk, and the context a run hands each of them. Without a shared walk, add
+  none for one reader.
 
 ## Before writing
 
