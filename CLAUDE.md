@@ -46,7 +46,8 @@ No `plugin.json` sets `version`, so each commit to `main` is a new version, whic
 receives on `claude plugin update` or by auto-update. A `version` would freeze every repository on
 it until someone bumped it.
 
-`scripts/` holds this repository's own tooling, never a skill's.
+`scripts/` holds this repository's own tooling, never a skill's, and `tests/probes/` the fixtures
+`scripts/probes.py` runs.
 
 ## Where a skill goes
 
@@ -166,8 +167,19 @@ Each runs from the repository root, and CI (`.github/workflows/ci.yml`) runs the
 python3.14 scripts/skills_lint.py
 python3.14 scripts/marketplace.py --check
 python3.14 -m unittest discover -s scripts
+python3.14 scripts/probes.py
 claude plugin validate .
 ```
+
+`tests/probes/<key>/` holds fixtures for the rule whose key is `<key>`: each `<case>/` is a small
+tree, and `<case>.expected` beside it the lines the rule's Probe prints on it, in any order; by
+convention `pass/` holds what the Probe must leave out, `pass.expected` empty, and `fail/` each case
+it must list. At least one case expects a line. `scripts/probes.py` reads the command from the
+reference, the first code span of the rule's Probe, runs it in a fresh git repository holding each
+tree, and fails a case on a line missing or extra or on anything written to stderr;
+`python3.14 scripts/probes.py <key>` runs one rule's. A fix to a Probe that listed too much or too
+little adds the case it missed to the rule's fixtures, creating them if the rule has none. A Probe
+whose first code span is no whole command, or holds a placeholder such as `<base>`, takes none.
 
 `python3.14 scripts/marketplace.py` rewrites the marketplace's local entries, and each skill's
 scripts run their tests with `python3.14 -m unittest discover -s <plugin>/skills/<skill>/scripts`.
