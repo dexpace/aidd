@@ -5,8 +5,10 @@ server, a caller or a plugged-in provider sends, are normal input: each new loop
 buffer, retry and hop has an explicit limit, each resource the change opens is closed on every
 path, a failure in code the module does not own reaches the caller as its contract says, a
 cancelled run stops, no read leaves what the run allows, and no credential leaves where it belongs.
-It loads `aidd:designing-code`, which holds the security rules, and the repository's own skill for
-measuring cost where it has one.
+It loads `aidd:designing-code`, which holds the security rules; for code that sends HTTP requests,
+the `http-clients-designing-code` skill, where the repository enables it, which holds those on
+request bodies, responses, redirects and credentials; and the repository's own skill for measuring
+cost where it has one.
 
 1. Name the limit on each loop, recursion, queue, buffer, retry and hop the change adds, in code or
    in a rule a design document states, and what the work grows with under it
@@ -33,10 +35,8 @@ measuring cost where it has one.
 7. Carry a credential (an `Authorization` or `Proxy-Authorization` header, a token, a password, a
    cookie) through each path the change touches, and read each log line, string form, error
    message, metric and redirected request for it: it appears redacted, or not at all
-   (`aidd:designing-code/references/boundaries.md#credentials-stay-with-the-seed-origin`,
-   `aidd:designing-code/references/boundaries.md#secrets-leave-only-through-a-redactor`,
-   `aidd:designing-code/references/boundaries.md#redactor-masks-what-it-cannot-parse`,
-   `aidd:designing-code/references/deciding-once.md#redirect-safety-at-the-choke-point`).
+   (`aidd:designing-code/references/boundaries.md#secrets-leave-only-through-a-redactor`,
+   `aidd:designing-code/references/boundaries.md#redactor-masks-what-it-cannot-parse`).
 8. Reach each guard from every input route, the routes a change joins included
    (`references/robustness.md#new-route-open-bugs`); for each runtime behaviour a design document
    states, bound what a caller or a server controls
