@@ -10,13 +10,15 @@ place. aidd is the `dexpace` Claude Code plugin marketplace.
 | `aidd` | the root | any language and any kind of project |
 | `aidd-go` | `go/` | Go |
 | `aidd-jvm` | `jvm/` | Java and Kotlin on the JVM |
+| `aidd-http-clients` | `http-clients/` | code that sends HTTP requests, in any language |
 | `dexpace-styleguide` | [dexpace/styleguide](https://github.com/dexpace/styleguide) | the per-language styleguides |
 
 A plugin for one language or kind of project depends on the plugins it narrows, so `aidd-go`
 brings `aidd` with it. The marketplace lists a plugin once it holds something:
 `.claude-plugin/marketplace.json` is the current list, and `claude plugin details <plugin>@dexpace`
-lists a plugin's skills and what each costs a session. A platform plugin's skills are the
-`<platform>-` halves of the root's, such as `go-verifying-changes` beside `verifying-changes`.
+lists a plugin's skills and what each costs a session. A platform or domain plugin's skills add to
+the root's under its folder's name, such as `go-verifying-changes` beside `verifying-changes` and
+`http-clients-designing-code` beside `designing-code`.
 
 ## Install
 
@@ -40,8 +42,8 @@ For everyone working in a repository, commit its `.claude/settings.json`:
 }
 ```
 
-and add the plugins for its language beside `aidd`. A repository whose `.gitignore` reads
-`.claude/*` also needs `!.claude/settings.json`.
+and add the plugins for its language and kind of project beside `aidd`. A repository whose
+`.gitignore` reads `.claude/*` also needs `!.claude/settings.json`.
 
 ## Using a skill
 

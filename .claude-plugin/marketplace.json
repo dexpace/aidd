@@ -19,6 +19,11 @@
       "description": "dexpace engineering skills for Go repositories. Use with aidd."
     },
     {
+      "name": "aidd-http-clients",
+      "source": "./http-clients",
+      "description": "dexpace engineering skills for code that sends HTTP requests, such as clients and SDKs, in any language. Use with aidd."
+    },
+    {
       "name": "aidd-jvm",
       "source": "./jvm",
       "description": "dexpace engineering skills for Java and Kotlin on the JVM. Use with aidd."

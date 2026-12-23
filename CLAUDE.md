@@ -21,7 +21,7 @@ Every plugin folder has one shape: `.claude-plugin/plugin.json`, then `skills/`,
 |---|---|---|
 | the root | `aidd` | any language, any kind of project |
 | `<platform>/` | `aidd-<platform>` | one language or runtime (`go/`, `jvm/`) |
-| `<domain>/` | `aidd-<domain>` | one kind of project, in any language (an API, a CLI, an SDK) |
+| `<domain>/` | `aidd-<domain>` | one kind of project, in any language (`http-clients/`, an API, a CLI) |
 | `<platform>/<domain>/` | `aidd-<platform>-<domain>` | both |
 
 A plugin's name is `aidd` and its folder's path, each `/` a `-`. Its `plugin.json` lists in

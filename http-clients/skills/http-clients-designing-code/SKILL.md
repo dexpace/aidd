@@ -1,0 +1,45 @@
+---
+name: http-clients-designing-code
+description: "Use when writing, restructuring or reviewing code that sends HTTP requests, in any language (a client, an SDK, a transport adapter): placing a value in a URL path, encoding or decoding a body, sending a request again on a retry, redirect, authentication replay or next page, following a URL a response supplied, attaching a credential, reading a live stream such as server-sent events, or closing a response."
+---
+
+# Designing HTTP clients
+
+The HTTP-client part of `aidd:designing-code`, which comes first: its rules hold here, and this
+skill adds the rules only code that sends HTTP requests needs. In a review it serves the robustness
+angle (`aidd:reviewing-prs/references/robustness.md`). The repository's own `CLAUDE.md`,
+`AGENTS.md` and skills come first of all.
+
+## What the repository supplies
+
+Read these in its `CLAUDE.md` or `<repository>-designing-code` skill:
+
+- Its specification of what goes on the wire, where it has one: which requests are sent again, which
+  redirects are followed, and which headers are its own.
+- How a body says it is replayable.
+- Where every request passes (its terminal dispatch), the smallest pipeline it offers, and each
+  transport adapter.
+- How a credential is set, and the headers that can carry one.
+- The test server its probes run against.
+- A good example in its own code for each row below.
+
+## Before writing
+
+| Adding | Rule |
+|---|---|
+| a value placed in a URL path | `references/design-rules.md#path-parameter-rejects-dot-segments` |
+| text encoded into a body, or decoded from one | `references/design-rules.md#charset-from-the-media-type` |
+| a body written through a pipe or a native client's sink | `references/design-rules.md#body-write-failure-aborts` |
+| a path that may send a request again (a retry, a redirect, an authentication replay, a next page, a fallback) | `references/design-rules.md#one-shot-body-written-once` |
+| a parser, preview or wrapper over a response's stream | `references/design-rules.md#no-read-ahead-on-a-live-source` |
+| an exit from code holding a response | `references/design-rules.md#close-what-you-abandon` |
+| an iterable or stream over pages, responses or events | `aidd:designing-code/references/boundaries.md#views-release-on-every-exit` |
+| a request to a URL a response supplied | `references/design-rules.md#credentials-stay-with-the-seed-origin`, `references/design-rules.md#redirect-safety-at-the-choke-point` |
+| a check or header rule every request needs | `references/design-rules.md#redirect-safety-at-the-choke-point` |
+| an adapter over a third-party HTTP client | `aidd:designing-code/references/deciding-once.md#native-defaults-pinned`, `aidd:designing-code/references/boundaries.md#failures-surface-as-the-declared-type` |
+| a URL, header or credential in a log, message or string form | `aidd:designing-code/references/boundaries.md#secrets-leave-only-through-a-redactor` |
+
+## References
+
+- `references/design-rules.md`: values in a URL path, body charsets, failed and repeated body
+  writes, live streams, dropped responses, and credentials and safety checks across redirects.
