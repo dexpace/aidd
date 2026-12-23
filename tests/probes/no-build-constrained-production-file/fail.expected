@@ -1,0 +1,6 @@
+cmd/vendor/main.go
+internal/gentestdata/gen.go
+internal/sys/sys.go
+internal/term/raw.go
+internal/winsys/winsys.go
+poll.go

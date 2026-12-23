@@ -34,6 +34,9 @@ jobs:
           find . -path ./.git -prune -o -type d -path '*/skills/*/scripts' -print | sort |
             while read -r d; do python3.14 -m unittest discover -s "$d" || exit 1; done
 
+      - name: Run each rule's Probe on its fixtures
+        run: python3.14 scripts/probes.py
+
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
