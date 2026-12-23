@@ -9,11 +9,11 @@ rewrite, and stays simple. Each rule is a cost a later refactor or performance c
 `functional-core`
 
 - **Rule.** A transform, check, pass or helper is a function of its inputs (context, document,
-  options) returning its value and diagnostics. A run's accumulators are its owning function's
-  locals, bar `references/design-rules.md#shared-run-state`. A method belongs on a type only to read
-  or guard its state. A type nearing the repository's method cap splits by the state its methods
-  read (`references/design-rules.md#function-over-a-type-is-its-method`), a package past its cap on
-  free functions by phase (`references/design-rules.md#split-a-package-by-phase`).
+  options) returning its value and diagnostics. What one operation accumulates stays in its owning
+  function's locals; state every step needs sits behind one documented reference. A method belongs
+  on a type only to read or guard its state. A type nearing the repository's method cap splits by
+  the state its methods read (`references/design-rules.md#function-over-a-type-is-its-method`), and
+  a package by what its functions do.
 - **Why.** A compiler's lowering type reached 159 methods on 13 fields without one long function,
   until dexpace/morphic#217 dissolved it into functions of an immutable context; a method cap now
   holds it (dexpace/morphic#1159).
@@ -45,39 +45,12 @@ rewrite, and stays simple. Each rule is a cost a later refactor or performance c
 - **Probe.** `references/design-rules.md#function-over-a-type-is-its-method`'s count for the type
   falls across the change.
 
-## Probe a grown package's phases, and split one past the cap by phase
-`split-a-package-by-phase`
-
-- **Rule.** A package past the repository's cap on free functions splits by phase: read, build,
-  keep and report. Mark phases by a parameter only one takes (a build takes the registry it fills, a
-  read the source without it); a file mixes phases where something besides its build calls a read.
-  Probe each grown package, not only one past the cap.
-- **Why.** One package reached 755 free functions, 21 of its 55 files mixing phases, under the
-  method cap, growing copied build decisions (dexpace/morphic#2083) and phases that disagreed
-  (dexpace/morphic#2077) until it split (dexpace/morphic#2398, dexpace/morphic#2408).
-- **Probe.** Count the package's free functions, and list each file declaring both a function
-  taking the build's parameter and one taking the read's.
-
-## Share a run-wide holder through one pointer, and say what it changes
-`shared-run-state`
-
-- **Rule.** A run's accumulators are the owning function's locals
-  (`references/design-rules.md#functional-core`), unless every walk needs one, as a memo or a record
-  read after walks return. Such a holder sits behind one reference in the context, and its field
-  says why copies share it and whether it can change what another reader gets. One that cannot is
-  preferred; one that can, as a budget counted down across walks does, says which answer, and the
-  context's documentation stops calling it immutable.
-- **Why.** The rule named none of the holders a compiler's context already shared, and a context
-  documented as immutable gained one that changed an answer (dexpace/morphic#1436).
-- **Probe.** List the context's fields, and read each holder among them for both statements.
-
 ## Read an input once per run, through a shared walk or index
 `read-once-per-run`
 
-- **Rule.** A new check, transform or pass needing a whole-input fact reads a walk or index built
-  once per run, adding a visitor to the shared walk
-  (`references/design-rules.md#prune-a-visitor-to-its-carriers`) or a field to the run's index,
-  never its own scan per query; a remembered reading takes
+- **Rule.** A new check, transform or step needing a fact about the whole input reads a walk or
+  index built once per run, adding its reader to the shared walk or a field to the index, never its
+  own scan per query; a remembered reading takes
   `references/deciding-once.md#remembered-reading-keys-what-it-reads`. Compute a fact once, at its
   owning level: a container's, not once per member that shares it.
 - **Why.** Each repeat was removed later: two parses and four walks per compile
@@ -87,33 +60,6 @@ rewrite, and stays simple. Each rule is a cost a later refactor or performance c
   (dexpace/morphic#414).
 - **Probe.** Count walks per run through a counting seam, and the work at input sizes n, 2n and 4n:
   it grows linearly.
-
-## Read another declaration's source, not what the build has registered
-`read-the-source-not-the-registry`
-
-- **Rule.** A build deciding one item's output from another's reads that item's source, not the
-  registry of outputs the build fills, except an output this item's own build registered
-  beforehand: its own, or one at an identity only it mints. Another declaration's output, even one
-  it references, is registered when that declaration builds.
-- **Why.** A referenced node registers when its own declaration builds or its build returns, so
-  reading the registry made a draft's output depend on declaration order across a reference cycle
-  (dexpace/morphic#1977, dexpace/morphic#1978); whether a build may read its own nodes went unsaid
-  (dexpace/morphic#2350).
-- **Probe.** Build an input declaring the read item after its reader, and one holding a reference
-  cycle, in each order: the output is the same.
-
-## Prune or filter a visitor to its carriers
-`prune-a-visitor-to-its-carriers`
-
-- **Rule.** A visitor reading a type with few carriers names them: one selecting by type declares
-  the walk's type filter, where it has one; one selecting by path returns false off that path and
-  takes no filter, since a filter descends past every skipped value. Each takes a test failing on a
-  missed carrier and a counting seam showing fewer values visited.
-- **Why.** A check written unfiltered for a type only two kinds of node carry made verifying a large
-  document about 4% slower than the pruned walk (dexpace/morphic#1229); two more checks shared that
-  shape (dexpace/morphic#1267).
-- **Probe.** A document holding more beside the carriers shows a pruned visitor the same values and
-  a filtered visitor fewer than the walk reaches.
 
 ## Give a value with a form a type of its own
 `type-the-form`
@@ -282,21 +228,8 @@ rewrite, and stays simple. Each rule is a cost a later refactor or performance c
   a compile peak at 8.2 GB, spelling each node's pointer with every key above it
   (dexpace/morphic#931).
 - **Probe.** At a fixed input size, grow one dimension while shrinking the other, on `main` and the
-  branch, as dexpace/morphic#931's table does, and take
-  `references/design-rules.md#charge-each-part-to-its-cost`.
-
-## Hold each part of a charge to the cost it represents
-`charge-each-part-to-its-cost`
-
-- **Rule.** Grow each part a bound's charge weighs alone, on `main` and the branch. A charge growing
-  while the cost stays flat refuses a valid input for nothing, and a cost growing while the charge
-  stays flat is a copy left unbounded. Read a survey of cost per unit of charge at both ends: the low
-  end is a charge representing almost no cost.
-- **Why.** A reference budget's first revision charged at every use an inline schema that is built
-  once, refusing 400 references `main` compiled, and charged nothing for an alias's own fields,
-  which copy at every use, through four rounds reading the survey's high end
-  (dexpace/morphic#1430).
-- **Probe.** Grow each part alone with the rest of the input fixed: charge and cost move together.
+  branch, as dexpace/morphic#931's table does: the cost at the limit stays within what the limit was
+  set for.
 
 ## Bound every process-lived map whose keys a remote party chooses
 `bound-maps-keyed-by-remote-input`
@@ -339,44 +272,18 @@ rewrite, and stays simple. Each rule is a cost a later refactor or performance c
   (dexpace/morphic#789).
 - **Probe.** Diff every site's results over the shared table.
 
-## Refuse a callback's whole operation through one choke point
-`refusal-inside-a-callback`
-
-- **Rule.** An API that records refusals for a later report and runs a caller's callback refuses
-  the enclosing operation when anything inside the callback is refused, marked where every refusal
-  passes and cleared on every exit (a `defer` or `finally`); loses nothing to a report or drain
-  called inside the callback; and rolls back, not only reports, a bad state found late.
-- **Why.** An editor's change callback applied an update whose own write was refused, a drain inside
-  it discarded earlier refusals, a node moved off its key was reported but kept, a mark set at some
-  refusal sites missed a call refusing earlier, and a panicking change left the mark set
-  (dexpace/morphic#1097).
-- **Probe.** Each case against a control edit making no misuse: the update is absent and its
-  refusal reported.
-
 ## A reused reader's fallback must suit its new caller's decision
 `fallback-suits-the-decision`
 
-- **Rule.** When a new caller reuses a reader, name the decision its fallback (its answer for what it
-  does not read) was chosen for, and the caller's. Where the fallback is unsafe for the caller, the
-  reader reports that it fell back, as a budget reports a cut, and the caller takes its own safe
+- **Rule.** When a new caller reuses a reader, name the decision its fallback (its answer for what
+  it does not read) was chosen for, and the caller's. Where the fallback is unsafe for the caller,
+  the reader reports that it fell back, as a budget reports a cut, and the caller takes its own safe
   answer.
 - **Why.** A reader answered "any instance" for what it skipped, which kept one diagnostic quiet;
   reused to type a merge (dexpace/morphic#1656), that answer let a composition of a reference beside
   a string type lower to a bare string past three review rounds (dexpace/morphic#1673).
-- **Probe.** Through the new caller, run one input per construct the reader does not read
-  (`references/design-rules.md#reused-reader-past-its-bound`), checking each answer against the
-  source.
-
-## Probe a reused reader past every bound it holds
-`reused-reader-past-its-bound`
-
-- **Rule.** A reader reused through a new caller is also run with an input at N and N+1 of every
-  bound it holds, since its answer past the bound is a fallback chosen for its first caller.
-- **Why.** Reusing a composition walk bounded at 64 types missed a 65-level hierarchy taking the
-  base's description over the leaf's, through eight review rounds (dexpace/morphic#1977,
-  dexpace/morphic#1983).
-- **Probe.** Through the new caller, run inputs at N and N+1 of each bound the reader holds, and
-  check each answer against the source.
+- **Probe.** Through the new caller, run one input per construct the reader does not read, and one
+  past each bound it holds, checking each answer against the source.
 
 ## Keep code that needs no domain concept apart from the domain
 `domain-free-code-lives-apart`

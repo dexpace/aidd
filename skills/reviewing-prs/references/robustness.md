@@ -10,14 +10,11 @@ measuring cost where it has one.
 
 1. Name the limit on each loop, recursion, queue, buffer, retry and hop the change adds, in code or
    in a rule a design document states, and what the work grows with under it
-   (`aidd:designing-code/references/design-rules.md#bound-the-product`), each part of its charge held
-   to the cost it represents
-   (`aidd:designing-code/references/design-rules.md#charge-each-part-to-its-cost`). A count held to
-   a limit counts through the repository's budget mechanism where it has one. A charge the change
-   widens re-measures what its comments state
-   (`references/robustness.md#remeasure-a-widened-charge`).
+   (`aidd:designing-code/references/design-rules.md#bound-the-product`). A limit the change moves
+   re-measures what its comments state.
 2. Hold each limit at N and N+1 by lowering it by one at each site, and bound what a server or a
-   caller sizes (`aidd:designing-code/references/design-rules.md#bound-what-callers-and-servers-size`).
+   caller sizes
+   (`aidd:designing-code/references/design-rules.md#bound-what-callers-and-servers-size`).
 3. Build the shapes that grow the work fastest, deep, wide, cyclic, aliased and chained across
    inputs, and run them on both trees. A crash or exhaustion on the head that `main` survives is an
    `issue:`.
@@ -62,18 +59,6 @@ tests it and both trees' results.
   (dexpace/morphic#763).
 - **Probe.** The report lists each open repro the search returned, rewritten in X's spelling, with
   its result on both trees.
-
-## Re-measure a budget's stated margin when a change widens its charge
-`remeasure-a-widened-charge`
-
-- **Rule.** When a change widens what a budget, bound or limit charges, `git grep -n` its name
-  across comments and documents for a stated margin or measured figure, rerun each on base and
-  head, and give both. The comment sits outside the diff, so a sweep of the diff's claims never
-  reaches it.
-- **Why.** A change made an expansion budget charge what one construct's operations copy, and the
-  4.3x margin its default's comment states fell to 1.6x on the input it names
-  (dexpace/morphic#1470).
-- **Probe.** The report gives each stated figure with its base and head reruns.
 
 ## Bound what a server or caller controls in a runtime rule
 `runtime-rule-bounds-what-a-server-sends`

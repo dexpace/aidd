@@ -4,7 +4,7 @@ The angle that attacks each function the change adds or alters with inputs meant
 each test with defects it should catch. It loads `aidd:verifying-changes`. A scratch test or an
 input run in the review's worktree is a probe, and a plant goes in a throwaway worktree of its own
 (`aidd:verifying-changes/references/mutation.md#plant-in-a-throwaway-worktree`); a package's whole
-suite is CI's, bar `<test one package>` where a claim turns on it
+suite is CI's, bar one package's where a claim turns on it
 (`references/claims-and-process.md#gate-claim-without-a-run`).
 
 1. Cross each changed function with the input classes it can meet
@@ -24,8 +24,8 @@ suite is CI's, bar `<test one package>` where a claim turns on it
    (`aidd:verifying-changes/references/mutation.md#plant-a-bypass-in-each-caller`), on a run owning
    its cache (`aidd:verifying-changes/references/mutation.md#mutant-run-owns-its-cache`), each kill
    read against its plant (`aidd:verifying-changes/references/mutation.md#kill-reaches-the-plant`),
-   and a Python plant run without stale bytecode
-   (`aidd:verifying-changes/references/mutation.md#python-plant-without-bytecode`).
+   and no plant run on output compiled before it
+   (`aidd:verifying-changes/references/mutation.md#plant-without-stale-output`).
 3. Hold each test the change adds or edits to what its name claims
    (`aidd:verifying-changes/references/assertions-and-reach.md#assertion-targets-what-the-name-names`),
    to the stage it must reach, as a transport test reaches the server
@@ -182,7 +182,7 @@ function-by-class cells and the mutants planted, killed and judged equivalent, e
 `guard-no-input-observes`
 
 - **Rule.** A guard whose removal no input observes stays, with a comment at its line saying why
-  (`references/rounds.md#oddity-needs-a-comment`), where it holds a consumer to the predicate
+  (`references/findings.md#oddity-needs-a-comment`), where it holds a consumer to the predicate
   another reader delivers by
   (`aidd:verifying-changes/references/derive-never-maintain.md#parallel-implementations-agree`), or
   keeps a function right over an input class no caller sends yet, which a direct call pins.

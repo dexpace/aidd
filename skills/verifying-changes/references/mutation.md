@@ -8,16 +8,16 @@ repository enables one, names its runner's lines and its ways to plant without w
 ## Plant every temporary edit in a throwaway worktree
 `plant-in-a-throwaway-worktree`
 
-- **Rule.** Plant a mutant, instrumentation or a measurement switch in a detached worktree, never in
+- **Rule.** Plant a mutant or instrumentation in a detached worktree, never in
   the tree you work in: `git add` new files, then
   `git worktree add --detach <dir> $(git stash create)`, which holds uncommitted work without
   touching the stash list. Restore with `git -C <dir> reset -q --hard && git -C <dir> clean -qfd`,
-  which undoes a `git mv` too, and `git worktree remove --force <dir>` at the end. Python takes
-  `references/mutation.md#python-plant-without-bytecode`.
+  which undoes a `git mv` too, and `git worktree remove --force <dir>` at the end. A tool caching
+  what it compiled takes `references/mutation.md#plant-without-stale-output`.
 - **Why.** Restores in the working tree failed: a backup from the wrong copy (dexpace/morphic#591),
-  one backup shared by two same-named files (dexpace/morphic#566), a full disk
-  (dexpace/morphic#1141, dexpace/morphic#1143), bytecode outliving a same-size Python mutant
-  (dexpace/morphic#1143), and a `git mv` plant surviving `checkout` (dexpace/morphic#1541).
+  one shared by two files (dexpace/morphic#566), a full disk (dexpace/morphic#1141,
+  dexpace/morphic#1143), bytecode outliving a mutant (dexpace/morphic#1143), and a
+  `git mv` plant surviving `checkout` (dexpace/morphic#1541).
 - **Probe.** `git status --short` in your own tree lists only your changes, and
   `git worktree list` no longer names the throwaway.
 
@@ -25,11 +25,10 @@ repository enables one, names its runner's lines and its ways to plant without w
 `plant-in-an-unpacked-copy`
 
 - **Rule.** `git worktree add` writes metadata into the repository. Where that is ruled out and no
-  overlay reaches the plant, unpack a copy with `git archive <head> | tar -x -C <dir>`,
-  then `git init`, `git add -A` and a commit there, since `git init` alone leaves `status` and
+  overlay reaches the plant, unpack a copy with `git archive <head> | tar -x -C <dir>`, then
+  `git init`, `git add -A` and a commit there, since `git init` alone leaves `status` and
   `diff HEAD` nothing to compare. The copy holds no history, so it serves a plant alone; a review
-  reading the branch's commits takes the clone, made with `git clone -n`, that
-  `aidd:reviewing-prs/references/rounds.md#review-without-origin` names.
+  reading the branch's commits takes a clone, made with `git clone -n`.
 - **Why.** Reviews improvised this, one writing the metadata its round ruled out
   (dexpace/morphic#1233, dexpace/morphic#1235, dexpace/morphic#1238). In a copy, the subject check
   read only the copy's own commit, and the merge of `main` refused unrelated histories
@@ -66,12 +65,11 @@ repository enables one, names its runner's lines and its ways to plant without w
 ## Read a kill in the output, never in the exit status
 `read-the-kill-in-the-output`
 
-- **Rule.** A mutant is killed only where the output names a failing test (unittest's `FAIL:` or
-  `ERROR:`, or the runner's own failure line) and the mutant compiled. A compile or setup failure, a
-  run matching no test, a unit failing with no test named (an exit from inside a test, the runner's
-  own timeout), `Ran 0 tests`, an `ERROR` naming `unittest.loader._FailedTest`, a module that did
-  not load, and what `references/mutation.md#run-a-limit-or-a-stray-panic-ended` names are no
-  verdict. Adjust a mutant until it compiles.
+- **Rule.** A mutant is killed only where the output names a failing test (the runner's own failure
+  line) and the mutant compiled. A compile or setup failure, a run matching no test, a unit failing
+  with no test named (an exit from inside a test, the runner's own timeout), a run of no tests, a
+  module that did not load, and what `references/mutation.md#run-a-limit-or-a-stray-panic-ended`
+  names are no verdict. Adjust a mutant until it compiles.
 - **Why.** Unused variables and imports turned mutants into build failures read as "not caught"
   (dexpace/morphic#321, dexpace/morphic#322) and as "killed" with no failure listed
   (dexpace/morphic#1100); a test-binary flag placed before the package failed setup
@@ -141,18 +139,17 @@ repository enables one, names its runner's lines and its ways to plant without w
 - **Probe.** Rerun the killing test alone on the mutant and on the clean tree, by `<test one>`: it
   fails on the first and passes on the second.
 
-## Run a planted Python file without its cached bytecode
-`python-plant-without-bytecode`
+## Run a plant with no compiled output left from before it
+`plant-without-stale-output`
 
-- **Rule.** Run the tests of a planted Python file with `python3.14 -B`, from a copy holding no
-  `__pycache__`, beside the unplanted copy's run (`references/mutation.md#mutation-controls`). CPython keeps a cached `.pyc`
-  while the source's recorded size and modification second match, so a plant the size of the last
-  one, written within that second, is never read, and the run reports the last plant's verdict.
-- **Why.** In a review of dexpace/morphic#1522, a plant a lint's tests kill read as surviving until
-  it ran again with `-B`, which writes no `.pyc` for the next plant (dexpace/morphic#1522 at
-  `29372a248`).
+- **Rule.** Where a tool caches what it compiled, start each plant's run with that cache empty or
+  off (`references/mutation.md#mutation-controls`). In Python, use `python3 -B` in a copy holding no
+  `__pycache__`: CPython keeps a cached `.pyc` while the source's recorded size and modification
+  second match, so a plant the size of the last one, written within that second, is never read.
+- **Why.** A plant a lint's tests kill read as surviving until it ran again with `-B`, which writes
+  no `.pyc` for the next plant (dexpace/morphic#1522 at `29372a248`).
 - **Probe.** In an empty directory, write `X = 1`, then `X = 2`, to module `m` within one second,
-  running `python3.14 -c 'import m; print(m.X)'` after each: without `-B` both print 1, and so does
+  running `python3 -c 'import m; print(m.X)'` after each: without `-B` both print 1, and so does
   `-B` while the first run's `__pycache__` remains.
 
 ## Plant where only the callers a check leaves out reach

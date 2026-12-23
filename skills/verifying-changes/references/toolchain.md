@@ -34,16 +34,15 @@ repository enables one, holds its build tool's own traps.
 ## Run long commands in the background with output in a file
 `run-long-commands-in-the-background`
 
-- **Rule.** Start any command that may run long in the background with output in a file, and read
-  it once. Where a bound is wanted, use the tool's own timeout or limit flag, never a hand-rolled
-  wrapper or polling loop. Never run a heavy compile beside a measured run on the same cores.
-  Report an unfinished run by
-  `aidd:reviewing-prs/references/rounds.md#unfinished-run-leaves-its-cell-unreached`.
+- **Rule.** Start any command that may run long in the background with output in a file, and read it
+  once. Where a bound is wanted, use the tool's own timeout or limit flag, never a hand-rolled
+  wrapper or polling loop. Never run a heavy compile beside a measured run on the same cores. Report
+  an unfinished run as unfinished.
 - **Why.** A review waited 47 minutes and five hours in a loop while a harness wrote nothing, a
   `timeout 600` exiting 124 empty, and a heavy compile beside the harness passed 120 s against 10 s
-  alone (dexpace/morphic#2201); hand-rolled wrappers were ruled out (dexpace/morphic#2292).
+  alone (dexpace/morphic#2201).
 - **Probe.** Each long command names an output file and runs in the background or under its own
-  flag; `grep -nE 'until |while .*sleep|perl -e'` over the round's commands is empty.
+  flag; `grep -nE 'until |while .*sleep|perl -e'` over the commands run is empty.
 
 ## A full disk or a removed cache reads as a failing build
 `full-disk-reads-as-a-failure`

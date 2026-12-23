@@ -22,14 +22,8 @@ the code around it never defends what is unclear or wrong there.
 4. Sweep every name the change renames or deletes
    (`references/consistency.md#renamed-names-leave-no-trace`,
    `references/consistency.md#pattern-rename-rewrites-prose`).
-5. For each skill rule the change adds, moves or rewords, read its heading and key against its
-   Rule's scope and find what routes a reader to it, and hold each `SKILL.md` topic line the change
-   shortens to every rule its file holds
-   (`aidd:curating-skills/references/rule-format.md#heading-matches-the-rule`,
-   `aidd:curating-skills/references/rule-format.md#each-rule-is-routed`).
 
-The matrix is each construct and name the change writes, with the example it was held to, and each
-skill rule it adds, moves or rewords, with what routes to it.
+The matrix is each construct and name the change writes, with the example it was held to.
 
 ## Match the form and the meaning the codebase gives a construct
 `match-the-codebase`
