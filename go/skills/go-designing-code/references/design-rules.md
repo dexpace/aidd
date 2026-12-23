@@ -84,6 +84,6 @@ holds in Go too.
   (dexpace/morphic#1318).
 - **Why.** OS-tagged production files passed `go build` and package tests, then failed two
   architecture tests that read packages whole (dexpace/morphic#409, dexpace/morphic#1839).
-- **Probe.** `go list -e -f '{{range .GoFiles}}{{$.Dir}}/{{.}}{{"\n"}}{{end}}{{range .IgnoredGoFiles}}{{$.Dir}}/{{.}}{{"\n"}}{{end}}' ./... | grep -v '_test\.go$' | xargs -r grep -l -E '^//(go:build| \+build) ' | xargs -r grep -L -E '^//go:build (ignore|tools)$'`
+- **Probe.** `git grep -l -z -E '^//(go:build| \+build) ' -- '*.go' ':!*_test.go' ':(exclude,glob)**/testdata/**' ':(exclude,glob)**/vendor/*/**' ':(exclude,glob)**/[._]*/**' ':(exclude,glob)**/[._]*.go' | xargs -0 -r grep -L -E '^//(go:build| \+build) (ignore|tools)$'`
   lists none, and no production file name ends in a system or architecture `go tool dist list`
   names.
