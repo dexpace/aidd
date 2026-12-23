@@ -62,7 +62,7 @@ names a repository's work, it gives what a run on go1.27.5 showed.
   and a subprocess take their `Context` form. A response's body is closed once `err` is nil, and
   read under a limit where the peer is not trusted: `http.MaxBytesReader` on a server, or
   `io.LimitReader(body, n+1)` refused past `n`, as at `n` it ends a cut body like a whole one.
-- **Why.** `http.Get` to a server that never answered was still waiting when the test gave up; with
+- **Why.** `http.Get` to a server that never answered was waiting when the test gave up; with
   a 50 ms context it failed on time. A body cut by `io.LimitReader` parsed with no error
   (https://pkg.go.dev/net/http).
 - **Probe.** Point each call at a listener that accepts and never writes: it returns.
