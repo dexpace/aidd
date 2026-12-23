@@ -12,6 +12,7 @@ they say otherwise.
 | `aidd` | the root | any language and any kind of project |
 | `aidd-go` | `languages/go/` | Go |
 | `aidd-jvm` | `languages/jvm/` | what Java and Kotlin share: threads, futures, class files, Gradle and Maven |
+| `aidd-jvm-java` | `languages/jvm/java/` | Java |
 | `aidd-jvm-kotlin` | `languages/jvm/kotlin/` | Kotlin on the JVM, and Kotlin called from Java |
 | `aidd-jvm-http-clients` | `languages/jvm/http-clients/` | wrapping an HTTP client on the JVM, as an SDK does |
 | `aidd-language-tooling` | `domains/language-tooling/` | building compilers, parsers, code generators, schema tools or linters, in any language |
