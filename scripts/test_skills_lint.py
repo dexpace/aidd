@@ -451,10 +451,16 @@ class LintTest(unittest.TestCase):
             f"{rel}:15: a rule's heading must be followed by its `key`",
         ])
 
+    def test_a_why_may_cite_the_document_stating_the_fact(self):
+        rel = "domains/cli/skills/cli-flags/references/flags.md"
+        self.edit(rel, "(dexpace/morphic#2)", "(https://openjdk.org/jeps/491)")
+        self.assertEqual(self.lint(), [])
+
     def test_a_why_cites_qualified_evidence(self):
         rel = "domains/cli/skills/cli-flags/references/flags.md"
         self.edit(rel, "(dexpace/morphic#2)", "(#2)")
-        self.assertEqual(self.lint(), [f"{rel}:3: rule flag-names cites no owner/repo#N in its Why",
+        self.assertEqual(self.lint(), [f"{rel}:3: rule flag-names cites no owner/repo#N or "
+                                       "https:// source in its Why",
                                        f"{rel}:7: bare issue number #2; write owner/repo#N"])
         self.edit(rel, "(#2)", "(`dexpace/morphic#2`)")
         self.assertEqual(self.lint(), [])

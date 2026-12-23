@@ -26,7 +26,7 @@ request or an issue there.
 
 - **Rule.** What to do, stated so it can be checked.
 - **Why.** The failure it prevents, citing the issue or PR whose work showed it (owner/repo#N),
-  which its record may not describe.
+  which its record may not describe, or the https:// page stating the fact.
 - **Probe.** The command or planted defect that shows whether it holds, unless the Rule is one.
 ```
 

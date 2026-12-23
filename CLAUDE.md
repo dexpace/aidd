@@ -135,13 +135,16 @@ A reference holds rules, each in this form:
 `<stable-key>`
 
 - **Rule.** What to do, stated so it can be checked.
-- **Why.** The failure it prevents, citing the issue or pull request whose work showed it.
+- **Why.** The failure it prevents, citing the issue or pull request whose work showed it, or the
+  document that states the fact.
 - **Probe.** The command or planted defect that shows whether it holds, unless the Rule is one.
 ```
 
 - **Evidence is qualified.** A Why cites `owner/repo#N`, never a bare `#N`, which would name an
   issue of whichever repository the skill runs in. A rule ported from a repository keeps its
-  evidence there (`dexpace/morphic#1153`).
+  evidence there (`dexpace/morphic#1153`). A rule resting on what a language, library or tool does
+  links the page that says so, by `https://`, and is run before it lands: the Why says what the run
+  showed.
 - **Citations.** A rule in the same skill is `references/<file>.md#<key>`; one in another skill is
   `<plugin>:<skill>/references/<file>.md#<key>`, and a whole skill is `<plugin>:<skill>`.
 - **A plugin cites only what its users have.** Every repository enabling a plugin also enables the

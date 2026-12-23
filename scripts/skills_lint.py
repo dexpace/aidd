@@ -21,7 +21,7 @@ neither is a plugin, and a plugin's name leaves them out. The lint checks:
 - sizes by wc -w: a SKILL.md body within 500 words, a reference within 4,000, a rule within 150;
 - no $ before a digit in a SKILL.md body, which the skill loader replaces with an argument;
 - each rule in references/*.md: a "## " heading, its `key`, then Rule, Why and an optional Probe
-  bullet; keys unique in their file; each Why citing owner/repo#N;
+  bullet; keys unique in their file; each Why citing owner/repo#N or an https:// source;
 - no bare #N outside code, which would name an issue of whichever repository runs the skill;
 - each citation resolving: references/<file>.md[#<key>] in the citing skill, and
   <plugin>:<skill>[/references/<file>.md#<key>] in a plugin the citing one narrows;
@@ -85,8 +85,9 @@ SINGLE_QUOTED = re.compile(r"'((?:[^']|'')*)'(?:[ \t]+#.*)?")
 POSITIONAL = re.compile(r"\$[0-9]")
 
 OWNER_REPO = r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"
-# Evidence a Why cites: an issue or pull request qualified by its repository.
-EVIDENCE = re.compile(rf"{OWNER_REPO}#[0-9]+")
+# Evidence a Why cites: an issue or pull request qualified by its repository, or the document that
+# states the fact.
+EVIDENCE = re.compile(rf"{OWNER_REPO}#[0-9]+|https://[^\s)]+")
 # An issue number, which is bare unless owner/repo runs into it. &#N; is an HTML entity.
 ISSUE = re.compile(r"(?<!&)#[0-9]+(?![A-Za-z0-9_])")
 QUALIFIER = re.compile(rf"{OWNER_REPO}$")
@@ -494,7 +495,8 @@ class Linter:
                                         "not Rule, Why and an optional Probe")
             why = next((b[1] for b in bullets if b[0] == "Why"), "")
             if why and not EVIDENCE.search(why):
-                self.report(ref, start, f"rule {key} cites no owner/repo#N in its Why")
+                self.report(ref, start, f"rule {key} cites no owner/repo#N or https:// source "
+                                        "in its Why")
             words = len(" ".join(block).split())
             if words > MAX_RULE_WORDS:
                 self.report(ref, start, f"rule {key} is {words} words, over {MAX_RULE_WORDS}")
