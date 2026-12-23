@@ -44,9 +44,10 @@ round runs and when the loop ends.
   `aidd:verifying-changes/references/mutation.md#verdict-outlives-unchanged-files` does not carry
   across the fixes; derive each number the PR body states from a command run there, its output kept
   beside the body draft (`aidd:shipping-prs/references/commits-and-prs.md#body-states-the-head`);
-  and rerun the trial merges `aidd:shipping-prs/references/merging-main.md#trial-merge-open-prs`
-  calls for, each with its checks
-  (`aidd:shipping-prs/references/merging-main.md#trial-merge-runs-its-checks`).
+  and rerun the trial merges
+  `aidd-dexpace:dexpace-shipping-prs/references/trial-merges.md#trial-merge-open-prs` calls for,
+  each with its checks
+  (`aidd-dexpace:dexpace-shipping-prs/references/trial-merges.md#trial-merge-runs-its-checks`).
 - **Why.** A seventh round's findings sat in the sixth round's fixes: a rewritten test passed a
   mutant stopping a scan at a file's first citing line, and the body counted 14 open PRs sharing a
   file, not six. Trial merges rerun after a fix found a conflict it gave an open PR
@@ -62,8 +63,9 @@ round runs and when the loop ends.
   readers run every angle over each file both `git diff --name-only <merged> HEAD` and
   `git diff --name-only "$b"...<head>` list, `<merged>` the round before's commit and `<head>` the
   PR's unmerged head, and each line citing a rule changed there (`git grep -n -F '#<key>'`); over
-  each fix since, wording included, read by `references/rounds.md#deep-and-broad`; over each
-  unreached or reopened cell, named without findings; and over the PR body, not the whole change
+  each fix since, wording included, read by
+  `aidd:reviewing-prs/references/findings.md#deep-and-broad`; over each unreached or reopened cell,
+  named without findings; and over the PR body, not the whole change
   (`references/later-rounds.md#missed-cell-widens-the-round`).
 - **Why.** Later rounds reread the whole change, though 12 of 13 findings in rounds 3 to 5 sat in
   what moved, the body, a refused clearance or an unlisted member (dexpace/morphic#1522,
@@ -120,9 +122,9 @@ round runs and when the loop ends.
 `narrowed-round-reads-the-fixes`
 
 - **Rule.** A round `references/later-rounds.md#nit-round-checks-its-fixes` narrows runs no angle:
-  it reads CI's run, each fix since by `references/rounds.md#deep-and-broad`, wording included, and
-  each body sentence against the fixes, and runs each open cell, planting only for a fix's test. A
-  merge adds `references/rounds.md#recheck-against-final-tree`.
+  it reads CI's run, each fix since by `aidd:reviewing-prs/references/findings.md#deep-and-broad`,
+  wording included, and each body sentence against the fixes, and runs each open cell, planting only
+  for a fix's test. A merge adds `references/rounds.md#recheck-against-final-tree`.
 - **Why.** Reading each fix only against the tree gave it less than the round it replaced did, and
   "each body sentence against them" named nothing for "them" (dexpace/morphic#1617).
 - **Probe.** The report gives each fix's callers, callees and consumers read, each body sentence

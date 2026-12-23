@@ -1,7 +1,7 @@
-# Assertions, fixtures and corpus reach
+# Assertions and fixture reach
 
 Assert the property the name claims, with inputs that reach the code and an expectation from outside
-it. `<harness>` is the repository's runner of its oracles over one input, where it has one.
+it.
 
 ## Confirm a fixture still reaches its stage after an upstream change
 `fixture-still-reaches-its-stage`
@@ -13,21 +13,7 @@ it. `<harness>` is the repository's runner of its oracles over one input, where 
 - **Why.** Fixtures for the round-trip and order oracles stopped at an unrelated error, and a
   grammar check moved ahead of a float parse shadowed its infinity arm, all while green
   (dexpace/morphic#549, dexpace/morphic#269).
-- **Probe.** `<harness>` on the fixture prints each oracle that fired, with its code, and what each
-  declined; without one, a planted failure at the stage reddens the fixture's test.
-
-## Show a corpus witness for every site a transform handles
-`corpus-witnesses-every-site`
-
-- **Rule.** List the domain a transform branches over (literal kinds, keyword positions, sites
-  writing a reference, fields the code assigns itself, both halves of a rule) and confirm the
-  committed corpus has an input reaching each member. Presence per capability is not coverage per
-  branch.
-- **Why.** Keywords were dropped at declaration level because the corpus wrote them only on
-  properties, and fields the compiler assigns were never non-zero, so the code writing them had no
-  witness (dexpace/morphic#137, dexpace/morphic#119).
-- **Probe.** Grep the code for every site writing the construct, then the corpus for an input
-  reaching each; give each site with no hit a fixture, confirmed by a mutant planted there.
+- **Probe.** A planted failure at the stage reddens the fixture's test.
 
 ## Make a test's name and labels claim only what it reaches
 `test-claims-match-reach`
@@ -68,34 +54,18 @@ it. `<harness>` is the repository's runner of its oracles over one input, where 
 - **Probe.** Feed each guard an input it cannot classify, assert every glob matches a file, fail
   when no comparison ran, and rename a fixture.
 
-## Probe a new distinction where what it compares ignores its property
-`distinction-where-nothing-depends`
-
-- **Rule.** A check telling two things apart by a property matters only where what it compares
-  depends on that property, as text depends on a base only through a relative reference. Run a
-  fixture with the dependent deleted, moved outside what it compares, and made irrelevant (an
-  absolute reference), on `main` and the branch: outputs and diagnostics match unless the change
-  says why not. The probe matches `main` by design, so its control is a build whose check fires
-  without the dependency, which must differ (`references/differentials.md#planted-control`). Test
-  rows pin each form.
-- **Why.** New checks fired on text under another base, and every input testing them wrote a
-  reference: types lost a constraint of a branch writing none, and a description whose reference
-  sat elsewhere or was absolute (dexpace/morphic#1406).
-
-## Assert diagnostics by code, severity and subject, and the whole list
+## Assert errors and warnings by code, severity and subject, and the whole list
 `assert-diagnostics-by-identity-and-completely`
 
-- **Rule.** Assert each diagnostic or error by its stable code, severity, pointer or named subject
-  and per-site count, not by message substring or a generic "something degraded"; assert the full
-  list a call returns (never discard the error or leave diagnostics unasserted), give every emitted
-  diagnostic a case that triggers it, and when matching an external tool's message match only the
-  fragment the code controls.
+- **Rule.** Assert each error, warning or report by its stable code or type, severity and named
+  subject, and how many there are, not by message substring or a generic "something degraded";
+  assert the full list a call returns (never discard the error or leave a warning unasserted), give
+  each one the code emits a case, and match only the fragment of a message the code controls.
 - **Why.** Reworded or duplicated announcements passed substring tests, a dropped
   constraint-reporting call left the suite green, and count-based tests silently changed meaning
   when a split changed the count (dexpace/morphic#382, dexpace/morphic#834).
 - **Probe.** Delete each diagnostic-emitting call and reword each message; the first must redden a
-  test and the second must not. Run the fixture and diff the full diagnostic list against the
-  test's expectation.
+  test and the second must not. Diff the fixture's full list against the test's expectation.
 
 ## Test a consumer on real output through the production entry point
 `exercise-the-production-path`
@@ -243,16 +213,6 @@ it. `<harness>` is the repository's runner of its oracles over one input, where 
 - **Probe.** Plant a comparator returning 0 and a dropped tie-break, run the test 50 times, and
   confirm every run fails; plant a uniformly wrong result and confirm the two-order test fails.
 
-## Name fixtures so the right answer sorts last
-`sort-order-fixture`
-
-- **Rule.** When a change sorts for determinism, give each rule a fixture in which the semantically
-  right site sorts last (declared at `/z`, reused at `/a`).
-- **Why.** Pointer order picked the right site by coincidence in every fixture while the rule was
-  not implemented, which a two-order oracle cannot see (dexpace/morphic#548).
-- **Probe.** Make the code take the first site in sort order instead of applying the rule; the
-  fixture whose right site sorts last reddens.
-
 ## When moving or rewriting tests, keep every case and the right file and package
 `test-moves-preserve-cases-and-scope`
 
@@ -264,17 +224,3 @@ it. `<harness>` is the repository's runner of its oracles over one input, where 
 - **Probe.** Diff the passing case names the runner's verbose output prints before and after, since
   a listing of tests may name no table row; check the package of every touched test file; map each
   private call to its defining file.
-
-## Keep an oracle's equality options from hiding its defect
-`no-equivalence-that-erases-the-distinction`
-
-- **Rule.** An equality, round-trip or order-invariance oracle uses no equivalence option (empty
-  equal to absent, and the like) and excludes no field unless a probe shows the exclusion is
-  needed. Any option or exclusion that erases the distinction the oracle guards turns that oracle
-  blind to exactly its defect.
-- **Why.** The round-trip oracle equated empty and absent and so hid null-versus-`[]` flips, and the
-  order-invariance oracle excluded the naming hint, the very field the order-dependent hint bug
-  lived in (dexpace/morphic#18, dexpace/morphic#375).
-- **Probe.** For each option or ignored field in an oracle, remove it and rerun the corpus; then
-  plant the flip the oracle guards (null against `[]`, a differing hint) and confirm the oracle goes
-  red with the option in place.

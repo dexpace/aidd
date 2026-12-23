@@ -6,22 +6,22 @@ description: Use when writing or restructuring production code (a new type, meth
 # Designing code
 
 Correct comes first: a design that scales and reads well but gives a wrong result has no value.
-Among correct options, code scales with its input, takes the next format, target or caller without
-a rewrite, and stays simple. Lean functional: data in plain values, behaviour in functions of
-explicit inputs returning results and diagnostics, a method only where a type guards its state. The
+Among correct options, code scales with its input, takes the next format, target or caller without a
+rewrite, and stays simple. Lean functional: data in plain values, behaviour in functions of explicit
+inputs returning results and diagnostics, a method only where a type guards its state. The
 repository's own `CLAUDE.md`, `AGENTS.md` and skills come first; the platform's `go-designing-code`
-or `jvm-designing-code` skill adds rules, where the repository enables one.
+or `jvm-designing-code` skill adds rules, where the repository enables one, as
+`compilers-designing-code` does for parsers, code generators and other format tools.
 
 ## What the repository supplies
 
 Read these in its `CLAUDE.md` or `<repository>-designing-code` skill:
 
-- Its invariants and style section, which outrank this skill.
-- Its normative documents and glossary, whose terms names take.
-- Its caps (methods per type, free functions per package, function length) and the layering or
-  architecture checks holding them.
-- Its shared layers, and its budget type for limits, where it has them.
-- A good example in its own code for each row below.
+- Its invariants and style section, which outrank this skill. Without them, follow what the
+  code beside it does.
+- Its specification and glossary, whose terms names take. Without them, the domain's own.
+- Its caps on methods per type and function length, and the layering checks holding them. Without a
+  cap, split a type when its methods stop reading the same state.
 
 ## Before writing
 
@@ -32,15 +32,15 @@ Before changing a layer an open decision or redesign may retire, read that issue
 |---|---|
 | any function | ask what would make it wrong, and refuse that at entry |
 | work on a path every input takes | `aidd:reviewing-prs/references/performance.md#price-common-path` |
-| a transform, check, pass or helper, or state a run shares | `references/design-rules.md#functional-core`, `references/design-rules.md#shared-run-state` |
+| a transform, check, step or helper | `references/design-rules.md#functional-core` |
 | a name or a term | `references/design-rules.md#name-what-it-holds`, `references/design-rules.md#term-an-engineer-would-use`, `references/design-rules.md#one-sense-per-word` |
-| a walk, index, lookup or cache over an input | `references/design-rules.md#read-once-per-run`, `references/design-rules.md#prune-a-visitor-to-its-carriers`, `references/deciding-once.md#remembered-reading-keys-what-it-reads` |
+| a walk, index, lookup or cache over an input | `references/design-rules.md#read-once-per-run`, `references/deciding-once.md#remembered-reading-keys-what-it-reads` |
 | a value with a format, or a state meaning none | `references/design-rules.md#type-the-form` |
 | code in a layer several formats, targets or modules share | `references/design-rules.md#second-user`, `references/deciding-once.md#one-rule-one-implementation` |
 | a wrapper, interface, option, parameter or branch | `references/design-rules.md#no-forwarding-layer`, `references/design-rules.md#no-declaration-without-a-production-caller` |
 | a function another package calls back | `references/design-rules.md#function-crosses-for-a-reason` |
 | a limit, or a map, buffer or loop remote input sizes | `references/design-rules.md#bound-the-product`, `references/design-rules.md#bound-maps-keyed-by-remote-input`, `references/design-rules.md#bound-what-callers-and-servers-size` |
-| a shape a consumer will use | write the job it does and the fact about real input it rests on, and count that fact on real input before choosing |
+| a shape a consumer will use | write the job it does and the fact about real input it rests on, and check that fact on real input before choosing |
 | a rule or fact another module, phase or library already decides | `references/deciding-once.md#decide-once` |
 | a helper or algorithm another site may hold | `references/design-rules.md#share-only-what-means-the-same`, `references/design-rules.md#fallback-suits-the-decision`, `references/design-rules.md#domain-free-code-lives-apart` |
 | an adapter over a third-party client | `references/deciding-once.md#native-defaults-pinned`, `references/boundaries.md#failures-surface-as-the-declared-type` |
@@ -54,8 +54,7 @@ claims to its measurements; proof to `aidd:verifying-changes`, and style to `aid
 
 ## References
 
-- `references/design-rules.md`: functions, types, runs, walks, forms, names, layers, seams,
-  callback refusals, source reads, limits, reuse.
-- `references/deciding-once.md`: facts, rules, folds, memo keys, merged keys, model checks, client
+- `references/design-rules.md`: functions, types, walks, forms, names, layers, seams, limits, reuse.
+- `references/deciding-once.md`: facts, rules, cache keys, merged log keys, model checks, client
   defaults.
 - `references/boundaries.md`: outside values, failures, bodies, closing, secrets.

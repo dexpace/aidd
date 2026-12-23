@@ -19,8 +19,9 @@ chapters by what a change adds, and what detekt leaves of a rule to review. The 
 
 ## Chapters by what a change adds
 
-Each chapter is a file of dexpace/styleguide, named from that repository's root and read by
-`aidd:checking-style`'s command.
+Each chapter is a file of dexpace/styleguide, named from that repository's root. Read its rules'
+bodies, not only their headings, by
+`gh api -H 'Accept: application/vnd.github.raw' repos/dexpace/styleguide/contents/<chapter>`.
 
 | The change adds | Chapters |
 |---|---|

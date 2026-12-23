@@ -18,8 +18,9 @@ change adds, and what Go's linters leave of a rule to review. The repository's o
 ## Chapters by what a change adds
 
 A chapter is named by its number and topic. List the files with
-`gh api repos/dexpace/styleguide/contents/go --jq '.[].name'`, and read one by
-`aidd:checking-style`'s command with `go` as its guide.
+`gh api repos/dexpace/styleguide/contents/go --jq '.[].name'`, and read one, its rules' bodies and
+not only their headings, by
+`gh api -H 'Accept: application/vnd.github.raw' repos/dexpace/styleguide/contents/go/<file>`.
 
 | The change adds | Chapters |
 |---|---|

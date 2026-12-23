@@ -8,9 +8,9 @@ function type.
 `map-range-sorted-before-it-reaches-output`
 
 - **Rule.** Each `range` over a map whose order can reach output, a report's order, a tie or where a
-  budget cuts (`aidd:reviewing-prs/references/determinism.md#charged-walk-sorts-its-map`) ranges
-  over `slices.Sorted(maps.Keys(m))` instead. Go starts each range at a random entry, so one input
-  gives different results from run to run, and a two-order diff of single runs reads that as order
+  budget cuts (`aidd:reviewing-prs/references/determinism.md`) ranges over
+  `slices.Sorted(maps.Keys(m))` instead. Go starts each range at a random entry, so one input gives
+  different results from run to run, and a two-order diff of single runs reads that as order
   dependence or misses it.
 - **Why.** A settlement charged ownership walks inside a map range, changing which member a model
   declared across runs at the cut until its keys were sorted; in 20,000 trials at go1.27.3, 30 runs
@@ -52,7 +52,7 @@ function type.
 ## Carry the Go caches through a simulated CI run, and read what they reuse
 `simulated-run-carries-the-go-caches`
 
-- **Rule.** A simulated CI run (`aidd:reviewing-prs/references/correctness.md#simulate-ci-runs`)
+- **Rule.** A simulated CI run (`aidd:reviewing-prs/references/ci-changes.md#simulate-ci-runs`)
   carries `GOCACHE` and `GOMODCACHE` between runs as the workflow's cache steps do, quotes
   `go test`'s `(cached)` lines, and reads the files each test opened from its
   `-test.testlogfile`, with the environment the test cache keys on held fixed

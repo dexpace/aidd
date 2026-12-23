@@ -13,7 +13,7 @@ names its own folder and how a script opens.
 A rule stays within 150 words by `wc -w`, heading and key included, or becomes two, the first
 citing the second. A cut made to fit the cap never drops a fact the rule's Probe needs or anything
 a closing issue asked for, such as a platform's spelling, a step or an option.
-`aidd:reviewing-prs/references/claims-and-process.md#cut-against-mains-words` checks a cut for
+`references/editing-rules.md#cut-against-mains-words` checks a cut for
 what `main`'s words held, and
 `aidd:shipping-prs/references/closing-issues.md#closing-issue-met-at-its-site` for each step a
 closing issue's Direction asks. No narrative, dates or first person, and no count a command beside

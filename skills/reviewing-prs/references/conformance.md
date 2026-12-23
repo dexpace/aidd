@@ -6,7 +6,7 @@ requirement it falls under, by ID, at every position and in every spelling that 
 covers, and meets each external text the requirement names. Code that disagrees with a requirement
 is a defect in the code, never a reason to read the requirement so that it fits. It loads
 `aidd:verifying-changes`. A repository with no normative specification settles the angle in one
-line, its design documents taking `references/design.md#review-design-rules`.
+line, its design documents taking `references/design-documents.md#review-design-rules`.
 
 1. List the requirements each touched behaviour falls under: grep the specification by its
    subsystem's ID prefix and by the behaviour's own words, read each hit's section whole, and
@@ -18,7 +18,7 @@ line, its design documents taking `references/design.md#review-design-rules`.
    test, over every case its text names: each method, kind, spelling, path and backend it covers.
    A **MUST** the head fails where `$main` passes, or that the change exposes, is an `issue:`; one
    failing alike on `$main` outside the change's mechanism is filed or cited to its open issue
-   (`references/rounds.md#rank-by-what-was-shown`). A **SHOULD** the change departs from is an
+   (`references/findings.md#rank-by-what-was-shown`). A **SHOULD** the change departs from is an
    `issue:` unless the departure is deliberate and documented where the next reader reaches it.
 4. Where a requirement defers to an external text (an RFC, a WHATWG or W3C standard, a semantic
    convention), read the section it names and probe the cases that text adds: each spelling it

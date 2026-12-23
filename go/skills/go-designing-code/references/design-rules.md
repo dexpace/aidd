@@ -37,8 +37,9 @@ holds in Go too.
 `calls-listed-by-callgraph`
 
 - **Rule.** Where `aidd:designing-code` asks for each production call of a function
-  (`aidd:designing-code/references/design-rules.md#production-sets-each-parameter`) or each read off
-  a context (`aidd:designing-code/references/deciding-once.md#context-reads-listed-by-type`), list
+  (`aidd:designing-code/references/design-rules.md#production-sets-each-parameter`) or what a
+  remembered reading reads
+  (`aidd:designing-code/references/deciding-once.md#remembered-reading-keys-what-it-reads`), list
   calls with `callgraph -algo cha`, which reaches a call through a function value; `-algo static`
   skips a closure passed as a value, and a line grep misses a call split over lines or made through
   another name. List a context's exported fields with `go doc`, then grep for each.

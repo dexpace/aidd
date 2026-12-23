@@ -1,0 +1,13 @@
+{
+  "name": "aidd-compilers",
+  "description": "Engineering skills for code that reads, transforms or writes a formal format: compilers, parsers, code generators, schema tools and linters, in any language. Use with aidd.",
+  "author": {
+    "name": "dexpace",
+    "url": "https://github.com/dexpace"
+  },
+  "homepage": "https://github.com/dexpace/aidd",
+  "repository": "https://github.com/dexpace/aidd",
+  "dependencies": [
+    "aidd"
+  ]
+}

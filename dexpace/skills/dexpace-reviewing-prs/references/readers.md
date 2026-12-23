@@ -12,7 +12,7 @@ Who runs a round's angles, and how a delegated reader is briefed, housed and aud
   reader one angle and the code, briefed by `references/readers.md#brief-a-reader-to-its-cells`, in
   a directory of its own (`references/readers.md#reader-owns-its-directory`), with no conclusion of
   yours and, for Correctness, no PR body, so that independent reads stay independent. What returns
-  goes through `references/rounds.md#disprove-each-finding` and
+  goes through `aidd:reviewing-prs/references/findings.md#disprove-each-finding` and
   `references/readers.md#audit-what-a-reader-cleared` before it counts.
 - **Why.** A finding comes back in the same confident register whether or not it holds, as the
   review of twelve PRs counted false alarms in both its readers (dexpace/morphic#1162).
@@ -23,12 +23,13 @@ Who runs a round's angles, and how a delegated reader is briefed, housed and aud
 `fresh-reader-for-the-second-round`
 
 - **Rule.** From the second round, one fresh agent runs the angles, or two in a split round
-  (`references/readers.md#split-whole-reads-from-what-moved`), given the PR, this skill and its own
-  directory holding the merged tree (`references/readers.md#reader-owns-its-directory`), nothing
-  earlier but names of cells to read and what
-  `references/later-rounds.md#nit-round-checks-its-fixes` asks. Its brief follows
+  (`references/readers.md#split-whole-reads-from-what-moved`), given the PR, this skill,
+  `aidd:reviewing-prs` and its own directory holding the merged tree
+  (`references/readers.md#reader-owns-its-directory`), nothing earlier but names of cells to read
+  and what `references/later-rounds.md#nit-round-checks-its-fixes` asks. Its brief follows
   `references/readers.md#brief-a-reader-to-its-cells`. The main session disproves each returned
-  finding and audits each clearance (`references/rounds.md#disprove-each-finding`,
+  finding and audits each clearance
+  (`aidd:reviewing-prs/references/findings.md#disprove-each-finding`,
   `references/readers.md#audit-what-a-reader-cleared`) before it counts. Where no agent can run, the
   main session rereads the merged diff before its own notes.
 - **Why.** Fixes each passed a prototype of its own property and failed a sibling document's
@@ -98,7 +99,7 @@ Who runs a round's angles, and how a delegated reader is briefed, housed and aud
 
 - **Rule.** A delegated reader's brief asks it to bound each command that can outlast a few minutes
   by what it walks or a limit of its own, never the tool's timeout alone, and to build each trial
-  merge by `aidd:shipping-prs/references/merging-main.md#trial-merge-happened`.
+  merge by `aidd-dexpace:dexpace-shipping-prs/references/trial-merges.md#trial-merge-happened`.
 - **Why.** A command of a sixth round returned after 47 minutes despite a 10-minute tool timeout
   (dexpace/morphic#1532, dexpace/morphic#1542).
 - **Probe.** The reader's brief asks both.
@@ -158,8 +159,8 @@ Who runs a round's angles, and how a delegated reader is briefed, housed and aud
 `round-names-loaded-skills`
 
 - **Rule.** A round's report names the skills each of its readers loaded, the main session's
-  included. An angle run without the skills `SKILL.md`'s table names for it, and those the
-  repository supplies for it, leaves its cells unreached, whatever it found.
+  included. An angle run without the skills its reference says it loads, and those the repository
+  supplies for it, leaves its cells unreached, whatever it found.
 - **Why.** Four rounds of three PRs left angles' skills unloaded, three loading the review skill
   alone, while one round asked to name what it loaded loaded every angle's (dexpace/morphic#1937,
   dexpace/morphic#1938, dexpace/morphic#1940).
@@ -169,12 +170,13 @@ Who runs a round's angles, and how a delegated reader is briefed, housed and aud
 ## Read each cell a reader settled against what its rule asks
 `audit-what-a-reader-cleared`
 
-- **Rule.** Before a delegated reader's round counts, read each cell its report settles against
-  the rule that cell answers to, and reopen one settled on less than it asks: a mutant judged
-  equivalent on this tree's inputs alone
+- **Rule.** Before a delegated reader's round counts, read each cell its report settles against the
+  rule that cell answers to, and reopen one settled on less than it asks: a mutant judged equivalent
+  on this tree's inputs alone
   (`aidd:verifying-changes/references/mutation.md#equivalent-means-every-input`), an issue or file
-  read in part, a class sampled (`references/claims-and-process.md#sweep-each-claim-class`). The
-  next round reads it.
+  read in part, a class sampled
+  (`aidd:reviewing-prs/references/claims-and-process.md#sweep-each-claim-class`). The next round
+  reads it.
 - **Why.** A round judged a mutant dropping a path normalization equivalent because no path on the
   tree held a `.` or `..` segment, and the next cleared an issue's asks on lines cut at about 450
   characters; the round after each found a defect there (dexpace/morphic#1522).

@@ -12,10 +12,9 @@ order of the sections below. The repository's own `CLAUDE.md`, `AGENTS.md` and s
 
 ## What the repository supplies
 
-- Its normative documents, such as a specification with requirement IDs, which a design reads and
-  amends where it changes a behaviour they state.
-- Its own overlays of `aidd:reviewing-prs` and `aidd:curating-skills`, which review each slice
-  and place each lesson a tracking issue records.
+- Its specification or design documents, which a design reads and amends where it changes a
+  behaviour they state. Without them, its docs and the issues' own text.
+- Where it tracks work. Without a tracker, the plan is a file the person names.
 
 ## Any change that closes several issues
 
@@ -36,9 +35,8 @@ order of the sections below. The repository's own `CLAUDE.md`, `AGENTS.md` and s
   record of it (`references/large-changes.md#changed-decision-updates-every-record`).
 - **What the work finds** goes to its mechanism's owner with a number
   (`references/large-changes.md#found-issue-goes-to-its-mechanism`); a deferred finding is recorded
-  by symbol (`references/large-changes.md#deferred-finding-by-symbol`). Scope settles by the second
-  review round
-  (`aidd:shipping-prs/references/commits-and-prs.md#scope-settled-by-the-second-round`).
+  by symbol (`references/large-changes.md#deferred-finding-by-symbol`). One found while a pull
+  request is in review joins it only where the fix changes that pull request's own mechanism.
 - **A tracking issue** keeps its state in its body
   (`references/large-changes.md#tracking-issue-state-in-its-body`), and each lesson it records goes
   to the skills by `aidd:curating-skills` before its state is updated.

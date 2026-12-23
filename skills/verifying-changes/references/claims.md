@@ -182,9 +182,8 @@ repository's gate command and `<test one>` its command running one test.
   stable order, and a copied memo gate dropped a condition (dexpace/morphic#270,
   dexpace/morphic#379).
 - **Probe.** Write one case per direction; for neutrality, run the same inputs at the base and the
-  head, each in a throwaway worktree, and diff every output, diagnostic, exception and request
-  sent, and where a report moved, its order
-  (`aidd:reviewing-prs/references/correctness.md#moved-report-order`).
+  head, each in a throwaway worktree, and diff every output, diagnostic, exception and request sent,
+  and where a report moved, its order.
 
 ## A cancellation claim needs a gap probe
 `cancellation-gaps`
