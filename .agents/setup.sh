@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+bin_dir=""
+if command -v uv >/dev/null 2>&1; then
+  uv_dir=$(dirname "$(command -v uv)")
+  [ -w "$uv_dir" ] && bin_dir="$uv_dir"
+fi
+
 if ! command -v python3.14 >/dev/null 2>&1; then
-  bin_dir=$(dirname "$(command -v uv)")
-  if [ -w "$bin_dir" ]; then
+  if [ -n "$bin_dir" ]; then
     UV_PYTHON_BIN_DIR="$bin_dir" uv python install 3.14
   else
     uv python install 3.14
@@ -14,4 +19,12 @@ if ! claude --version >/dev/null 2>&1; then
   npm install --global --no-audit --no-fund @anthropic-ai/claude-code
   claude --version >/dev/null 2>&1 || node "$(npm root -g)/@anthropic-ai/claude-code/install.cjs"
   claude --version >/dev/null
+fi
+
+if ! command -v agy >/dev/null 2>&1; then
+  if [ -n "$bin_dir" ]; then
+    curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- -d "$bin_dir"
+  else
+    curl -fsSL https://antigravity.google/cli/install.sh | bash
+  fi
 fi

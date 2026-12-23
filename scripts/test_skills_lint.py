@@ -130,6 +130,8 @@ def plugin(root: Path, path: str, **manifest) -> None:
         data["dependencies"] = deps
     data.update(manifest)
     write(root, f"{folder}.claude-plugin/plugin.json", json.dumps(data))
+    write(root, f"{folder}.antigravity-plugin/plugin.json",
+          json.dumps({"name": name, "description": f"The {name} plugin."}))
     for sub in skills_lint.LAYOUT:
         write(root, f"{folder}{sub}/.gitkeep", "")
 
@@ -237,8 +239,7 @@ class LintTest(unittest.TestCase):
         plugin(self.root, "go", dependencies=["aidd", "aidd-jvm"])
         plugin(self.root, "jvm", dependencies=[])
         plugin(self.root, "go/cli", dependencies=["aidd-go", "aidd-cli", "aidd"])  # any order
-        write(self.root, "cli/.claude-plugin/plugin.json",
-              json.dumps({"name": "aidd-cli", "description": "x", "dependencies": "aidd"}))
+        plugin(self.root, "cli", dependencies="aidd")
         self.assertEqual(self.lint(), [
             '.claude-plugin/plugin.json: dependencies should be []',
             "cli/.claude-plugin/plugin.json: dependencies is not a list of plugin names",
@@ -251,6 +252,35 @@ class LintTest(unittest.TestCase):
         self.assertEqual(self.lint(), [
             "go/.claude-plugin/plugin.json: sets version, which freezes every repository on it; "
             "leave it out so each commit is a version"])
+
+    def test_antigravity_manifest_is_required_and_held_to_the_plugin(self):
+        (self.root / "go/.antigravity-plugin/plugin.json").unlink()
+        write(self.root, "jvm/.antigravity-plugin/plugin.json", '{"name": "aidd-jvm",}')
+        write(self.root, "cli/.antigravity-plugin/plugin.json", '["aidd-cli"]')
+        write(self.root, "go/cli/.antigravity-plugin/plugin.json",
+              json.dumps({"name": "aidd-wrong", "description": "other", "version": "1.0.0"}))
+        write(self.root, ".antigravity-plugin/plugin.json",
+              json.dumps({"description": "The aidd plugin."}))
+        self.assertEqual(self.lint(), [
+            ".antigravity-plugin/plugin.json: has no name",
+            "cli/.antigravity-plugin/plugin.json: is not a JSON object",
+            "go: plugin folder has no .antigravity-plugin/plugin.json",
+            "go/cli/.antigravity-plugin/plugin.json: name 'aidd-wrong' must be 'aidd-go-cli', "
+            "from its folder",
+            "go/cli/.antigravity-plugin/plugin.json: description differs from "
+            ".claude-plugin/plugin.json",
+            "go/cli/.antigravity-plugin/plugin.json: sets version, which freezes every repository "
+            "on it; leave it out so each commit is a version",
+            "jvm/.antigravity-plugin/plugin.json:1: is not valid JSON: Illegal trailing comma "
+            "before end of object",
+        ])
+
+    def test_an_orphan_antigravity_manifest_is_reported(self):
+        write(self.root, "go/api/.antigravity-plugin/plugin.json",
+              json.dumps({"name": "aidd-go-api", "description": "API skills."}))
+        self.assertEqual(self.lint(), [
+            "go/api/.antigravity-plugin/plugin.json: is in no plugin: go/api has no "
+            ".claude-plugin/plugin.json"])
 
     def test_dependencies_name_only_plugins_that_exist(self):
         shutil.rmtree(self.root / "cli")

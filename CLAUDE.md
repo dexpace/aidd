@@ -14,8 +14,8 @@ A skill lands here when it holds in more than one repository. The first skills c
 
 ## Layout
 
-Every plugin folder has one shape: `.claude-plugin/plugin.json`, then `skills/`, `agents/`,
-`commands/` and `hooks/`, an empty one held by a `.gitkeep`.
+Every plugin folder has one shape: `.claude-plugin/plugin.json`, `.antigravity-plugin/plugin.json`,
+then `skills/`, `agents/`, `commands/` and `hooks/`, an empty one held by a `.gitkeep`.
 
 | Folder | Plugin | Holds what is true of |
 |---|---|---|
@@ -77,8 +77,10 @@ A repository whose `.gitignore` reads `.claude/*` needs `!.claude/settings.json`
 `!.claude/skills/` to commit it. Each person then trusts the folder once, and runs
 `claude plugin install <plugin>@dexpace --scope project` for each plugin the file enables. A
 marketplace `source` may pin a `ref` (a branch, tag or commit) where a repository wants to choose
-when it moves. Claude Code reads plugins; an agent that does not, such as Antigravity, reads only
-the repository's own skills until aidd can copy skills into one.
+when it moves. Antigravity reads each plugin's `.antigravity-plugin/plugin.json` directly
+(`agy plugin install https://github.com/dexpace/aidd`, and `.../tree/main/<plugin>` for a narrower
+plugin), and `.agents/skills.json` registers this repository's root `skills/` for Antigravity
+workspaces.
 
 ## Writing a skill
 
@@ -138,6 +140,7 @@ python3.14 scripts/skills_lint.py
 python3.14 scripts/marketplace.py --check
 python3.14 -m unittest discover -s scripts
 claude plugin validate .
+agy plugin validate .
 ```
 
 `python3.14 scripts/marketplace.py` rewrites the marketplace's local entries, and each skill's
@@ -145,6 +148,9 @@ scripts run their tests with `python3.14 -m unittest discover -s <plugin>/skills
 `claude plugin validate <plugin folder>` checks one plugin, and run on the root checks the
 marketplace too. It warns that no version is set and that `CLAUDE.md` at the root is no plugin
 context, both meant, so CI fails on any other warning instead of passing `--strict`.
+`agy plugin validate <plugin folder>` checks each Antigravity plugin; it warns on no version, root
+`AGENTS.md` and `commands/` (kept for Claude Code's layout), so CI fails on any other warning or
+error.
 
 ## Commits
 

@@ -1,7 +1,8 @@
 # aidd
 
 AI-driven development at dexpace: the agent skills and plugins dexpace repositories share, in one
-place. aidd is the `dexpace` Claude Code plugin marketplace.
+place. aidd is the `dexpace` Claude Code plugin marketplace and ships Antigravity plugin manifests
+alongside it.
 
 ## Plugins
 
@@ -42,6 +43,14 @@ For everyone working in a repository, commit its `.claude/settings.json`:
 
 and add the plugins for its language beside `aidd`. A repository whose `.gitignore` reads
 `.claude/*` also needs `!.claude/settings.json`.
+
+In Antigravity:
+
+```bash
+agy plugin install https://github.com/dexpace/aidd
+# Add platform plugins as needed:
+agy plugin install https://github.com/dexpace/aidd/tree/main/go
+```
 
 ## Using a skill
 

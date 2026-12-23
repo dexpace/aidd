@@ -56,3 +56,26 @@ jobs:
                 "\($f): warning: \(.path): \(.message)"))' validate.json | tee -a findings.txt
           done
           test ! -s findings.txt
+
+      - name: Validate every Antigravity plugin
+        # Three warnings are expected: no plugin sets a version, so each commit is one
+        # (CLAUDE.md, "Layout"), AGENTS.md at the root is for working on aidd, not plugin
+        # context, and commands/ is kept for the Claude Code plugin layout. Any other warning
+        # or error fails the step.
+        run: |
+          curl -fsSL https://antigravity.google/cli/install.sh | bash
+          export PATH="$HOME/.local/bin:$PATH"
+          : > agy-findings.txt
+          for d in . $(find . -mindepth 3 -path '*/.antigravity-plugin/plugin.json' -not -path './.git/*' |
+                       xargs -n1 dirname | xargs -n1 dirname | sort); do
+            agy plugin validate --json "$d" > agy-validate.json || true
+            test -s agy-validate.json || { echo "$d: agy plugin validate printed no report"; exit 1; }
+            jq -r --arg d "$d" '.findings[] |
+              select(.severity == "error" or (.severity == "warning" and (
+                (.file == ".antigravity-plugin/plugin.json" and (.message | startswith("no version:"))) or
+                ($d == "." and .file == "AGENTS.md") or
+                .file == "commands"
+              | not))) |
+              "\($d)/\(.file): \(.severity): \(.message)"' agy-validate.json | tee -a agy-findings.txt
+          done
+          test ! -s agy-findings.txt
