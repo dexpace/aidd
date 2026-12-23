@@ -19,6 +19,11 @@
       "description": "dexpace's own way of working, for its repositories and anyone who wants it: review in rounds, squash-merged and stacked pull requests, its styleguide and its skill format. Use with aidd."
     },
     {
+      "name": "aidd-http-clients",
+      "source": "./domains/http-clients",
+      "description": "Engineering skills for code that sends HTTP requests, such as clients and SDKs, in any language. Use with aidd."
+    },
+    {
       "name": "aidd-language-tooling",
       "source": "./domains/language-tooling",
       "description": "Engineering skills for building language tooling, in any language: compilers, parsers, code generators, schema tools, linters and other code that reads, transforms or writes a formal format. Use with aidd."
@@ -36,7 +41,7 @@
     {
       "name": "aidd-jvm-http-clients",
       "source": "./languages/jvm/http-clients",
-      "description": "Engineering skills for code that sends HTTP requests from the JVM, such as an SDK or a transport adapter, in Java or Kotlin. Use with aidd and aidd-jvm."
+      "description": "Engineering skills for JVM code that wraps an HTTP client for others to call, such as an SDK or a transport adapter, in Java or Kotlin. Use with aidd, aidd-http-clients and aidd-jvm."
     },
     {
       "name": "aidd-jvm-java",

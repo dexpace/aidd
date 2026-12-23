@@ -16,6 +16,7 @@ repository's own rules win wherever they say otherwise.
 | `aidd-jvm-kotlin` | `languages/jvm/kotlin/` | Kotlin on the JVM, and Kotlin called from Java |
 | `aidd-jvm-http-clients` | `languages/jvm/http-clients/` | wrapping an HTTP client on the JVM, as an SDK does |
 | `aidd-language-tooling` | `domains/language-tooling/` | building compilers, parsers, code generators, schema tools or linters, in any language |
+| `aidd-http-clients` | `domains/http-clients/` | code that sends HTTP requests, in any language |
 | `aidd-dexpace` | `dexpace/` | dexpace's own way of working: review in rounds, squash-merged stacks, its styleguide and rule format |
 | `dexpace-styleguide` | [dexpace/styleguide](https://github.com/dexpace/styleguide) | the per-language styleguides |
 
@@ -52,8 +53,8 @@ For everyone working in a repository, commit its `.claude/settings.json`:
 }
 ```
 
-and add the plugins for its language beside `aidd`. A repository whose `.gitignore` reads
-`.claude/*` also needs `!.claude/settings.json`.
+and add the plugins for its language and kind of project beside `aidd`. A repository whose
+`.gitignore` reads `.claude/*` also needs `!.claude/settings.json`.
 
 In Antigravity:
 

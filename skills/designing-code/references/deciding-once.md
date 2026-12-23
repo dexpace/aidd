@@ -2,9 +2,7 @@
 
 Where a fact is decided, once and by one implementation every path reaches: a fact, policy or
 constant; a rule every implementation must honour; what a remembered reading's key holds; the
-precedence of merged log keys; what a model rejects; which side owns a wrapped client's default; and
-the safety checks every request passes. `redirect-safety-at-the-choke-point` holds only for code
-sending HTTP requests, and waits here for a domain plugin to move to (dexpace/aidd#2).
+precedence of merged log keys; what a model rejects; and which side owns a wrapped client's default.
 `references/design-rules.md` holds the other design rules.
 
 ## Decide a fact, policy or constant once, and ask the code that decides it
@@ -104,17 +102,3 @@ sending HTTP requests, and waits here for a domain plugin to move to (dexpace/ai
 - **Probe.** Against a test server, each listed default acts alike through each adapter: for an HTTP
   client, a POST answered 503 with `Retry-After: 0`, then 200, reaches it once, and a gzip body
   reads alike.
-
-## Hold each request-safety property on the path every request takes
-`redirect-safety-at-the-choke-point`
-
-- **Rule.** A safety property every request needs (no internal marker header on the wire, only
-  `http` and `https` targets followed, a followed 303 re-issued as a body-less GET) holds where
-  every request passes, the terminal dispatch or the follow branch, not in an optional step, a
-  default predicate a caller can replace, or a failure a library happens to raise. Test each under
-  the smallest pipeline the code offers and with a follow-everything predicate.
-- **Why.** The internal marker reached a foreign host under the standard preset
-  (dexpace/java-sdk#219); a `file:` target was followed (dexpace/java-sdk#245); a custom predicate
-  re-sent a POST body on 303 (dexpace/java-sdk#246).
-- **Probe.** Through the smallest pipeline, a cross-origin 302 sends no marker, a `file:` `Location`
-  is not followed, and a 303 under a follow-everything predicate sends a body-less GET.

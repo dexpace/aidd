@@ -5,9 +5,10 @@ description: "Use when writing, restructuring or reviewing JVM code that wraps a
 
 # Designing HTTP clients on the JVM
 
-What wrapping an HTTP client asks of JVM code, beyond `aidd-jvm:jvm-designing-code`, whose rules on
-interrupts, timeouts and futures come first. The repository's own `CLAUDE.md`, `AGENTS.md` and
-skills come first of all.
+What wrapping an HTTP client asks of JVM code, beyond
+`aidd-http-clients:http-clients-designing-code`, whose rules on bodies, redirects and credentials
+come first, and `aidd-jvm:jvm-designing-code`, whose rules on interrupts, timeouts and futures do
+too. The repository's own `CLAUDE.md`, `AGENTS.md` and skills come first of all.
 
 ## What the repository supplies
 
