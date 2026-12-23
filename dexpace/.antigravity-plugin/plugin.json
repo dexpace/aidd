@@ -1,0 +1,13 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "aidd-dexpace",
+  "displayName": "aidd dexpace",
+  "description": "dexpace's own way of working, for its repositories and anyone who wants it: review in rounds, squash-merged and stacked pull requests, its styleguide and its skill format. Use with aidd.",
+  "author": {
+    "name": "dexpace",
+    "url": "https://github.com/dexpace"
+  },
+  "homepage": "https://github.com/dexpace/aidd",
+  "repository": "https://github.com/dexpace/aidd",
+  "license": "MIT"
+}

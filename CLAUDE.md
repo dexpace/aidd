@@ -5,9 +5,11 @@ This file guides a coding agent working in this repository. Claude Code loads it
 
 ## What aidd is
 
-aidd (AI-driven development) is the source of truth for the agent skills and plugins dexpace
-repositories share. It is the `dexpace` Claude Code plugin marketplace: a repository enables the
-plugins that fit it, and keeps in its own `.claude/skills` only what is true of it alone.
+aidd (AI-driven development) is a set of agent skills and plugins for any developer, and the source
+of truth for those dexpace repositories share. It is the `dexpace` Claude Code plugin marketplace: a
+repository enables the plugins that fit it, and keeps in its own `.claude/skills` only what is true
+of it alone. Someone who has never heard of dexpace can enable any plugin but `aidd-dexpace` and
+find nothing in it that assumes dexpace.
 
 A skill lands here when it holds in more than one repository. The first skills came out of
 `dexpace/morphic` and `dexpace/java-sdk`, which had grown the same skills apart.
@@ -20,16 +22,25 @@ then `skills/`, `agents/`, `commands/` and `hooks/`, an empty one held by a `.gi
 | Folder | Plugin | Holds what is true of |
 |---|---|---|
 | the root | `aidd` | any language, any kind of project |
-| `<platform>/` | `aidd-<platform>` | one language or runtime (`go/`, `jvm/`) |
-| `<domain>/` | `aidd-<domain>` | one kind of project, in any language (an API, a CLI, an SDK) |
-| `<platform>/<domain>/` | `aidd-<platform>-<domain>` | both |
+| `languages/<language>/` | `aidd-<language>` | one language (`go/`), or a runtime several languages share (`jvm/`) |
+| `languages/<runtime>/<language>/` | `aidd-<runtime>-<language>` | one language of that runtime (`jvm/java/`, `jvm/kotlin/`) |
+| `domains/<domain>/` | `aidd-<domain>` | one kind of project, in any language (`language-tooling/`, an API, a CLI) |
+| `languages/<language>/<domain>/` | `aidd-<language>-<domain>` | one kind of project in one language or runtime (`jvm/http-clients/`) |
+| `dexpace/` | `aidd-dexpace` | how dexpace works: review rounds, squash and stack mechanics, its styleguide, its rule format |
 
-A plugin's name is `aidd` and its folder's path, each `/` a `-`. Its `plugin.json` lists in
-`dependencies` the plugins it narrows (`aidd-go` lists `aidd`; `aidd-go-cli` would list `aidd`,
-`aidd-go` and `aidd-cli`), which Claude Code installs and enables with it. A folder joins
+`languages/` and `domains/` only group plugins: neither is one, and neither holds a skill. What
+every language shares goes in the root, which is for any language already; a plugin at `languages/`
+would be installed with each language below it.
+
+A plugin's name is `aidd` and its folder's path below its group, each `/` a `-`. Its `plugin.json`
+lists in `dependencies` the plugins it narrows (`aidd-go` lists `aidd`; `aidd-go-cli` would list
+`aidd`, `aidd-go` and `aidd-cli`), which Claude Code installs and enables with it. A folder joins
 `.claude-plugin/marketplace.json` once it holds a skill, agent, command or hook:
 `scripts/marketplace.py` writes the local entries from the tree and keeps the others, such as
 `dexpace-styleguide`, as written.
+
+Each `plugin.json`, of either kind, sets `license` to `MIT`, as an installed plugin's folder leaves
+the root's [`LICENSE`](LICENSE) behind.
 
 No `plugin.json` sets `version`, so each commit to `main` is a new version, which a repository
 receives on `claude plugin update` or by auto-update. A `version` would freeze every repository on
@@ -43,10 +54,18 @@ Take the first that fits.
 
 1. **It names one repository's files, commands, invariants or history as its subject.** It stays in
    that repository.
-2. **It holds in any language and any kind of project.** The root.
-3. **It holds for one language or runtime.** That platform's folder.
-4. **It holds for one kind of project.** That domain's folder, or `<platform>/<domain>/` when it
-   holds for one language too.
+2. **It says how dexpace chose to work, where another team could rightly choose otherwise.** A merge
+   strategy, a label policy, a number of review rounds, a style guide: `dexpace/`.
+3. **It holds for one language or runtime.** Its folder in `languages/`, the runtime's when each of
+   its languages would use it.
+4. **It holds for one kind of project.** Its folder in `domains/`, or
+   `languages/<language>/<domain>/` when it holds for one language too.
+5. **It holds in any language and any kind of project.** The root.
+
+The root comes last because a lesson always looks general to whoever just learned it. Before a rule
+goes there, name two projects unlike the one it came from, such as a web service and a mobile app,
+and say what each would do with it. A rule that needs its example changed to fit them is reworded
+first; one that leaves either with nothing to do goes to a narrower folder.
 
 A skill that is mostly general and partly specific is split: the general part here, the rest in the
 narrower plugin or in the repository's own skill.
@@ -56,6 +75,8 @@ narrower plugin or in the repository's own skill.
 A skill here runs in another repository. Its own `CLAUDE.md`, `AGENTS.md` and skills override
 what a skill here says, and a skill here names what it needs the repository to supply, such as its
 gate command or its rule for a breaking change, under a heading **What the repository supplies**.
+Each item there says what to do when the repository supplies nothing, so that a skill works in a
+repository that has never heard of it.
 A repository keeps those answers, and where it departs from the skill, in a skill of its own named
 `<repository>-<skill>`, such as `morphic-shipping-prs` beside `aidd:shipping-prs`.
 
@@ -78,9 +99,10 @@ A repository whose `.gitignore` reads `.claude/*` needs `!.claude/settings.json`
 `claude plugin install <plugin>@dexpace --scope project` for each plugin the file enables. A
 marketplace `source` may pin a `ref` (a branch, tag or commit) where a repository wants to choose
 when it moves. Antigravity reads each plugin's `.antigravity-plugin/plugin.json` directly
-(`agy plugin install https://github.com/dexpace/aidd`, and `.../tree/main/<plugin>` for a narrower
-plugin), and `.agents/skills.json` registers this repository's root `skills/` for Antigravity
-workspaces.
+(`agy plugin install https://github.com/dexpace/aidd`, and `.../tree/main/<plugin folder>` for a
+narrower one). It has no dependencies, so a person installs each plugin a narrower one rests on.
+`.agents/skills.json` registers `skills/` and `dexpace/skills/`, which work here follows, for
+Antigravity workspaces.
 
 ## Writing a skill
 
@@ -101,7 +123,12 @@ A skill is `skills/<name>/` in its plugin's folder: `SKILL.md`, and as it needs 
   with the folder when the skill loads, and `<skill-dir>` in a reference, which nothing replaces.
 - **No one repository.** Write `<base>` for the branch a change targets and `{owner}/{repo}` where
   `gh api` fills them in. A repository's own command is something the skill says the repository
-  supplies.
+  supplies. The lint refuses a dexpace repository named outside `dexpace/` but as
+  evidence.
+- **Effort fits the change.** A skill says what a small change may skip, and a reference that holds
+  only for some changes says which, so that nothing loads it for the others.
+- **Words a newcomer knows.** A term of art, such as *plant* or *oracle*, is defined in the
+  `SKILL.md` that uses it.
 - **Scripts.** Executable Python 3.14, standard library only, opening with
   `#!/usr/bin/env python3.14` and a PEP 723 block, each beside a `test_<name>.py`, run as
   `python3.14 ${CLAUDE_SKILL_DIR}/scripts/<name>.py`.
@@ -115,19 +142,22 @@ A reference holds rules, each in this form:
 `<stable-key>`
 
 - **Rule.** What to do, stated so it can be checked.
-- **Why.** The failure it prevents, citing the issue or pull request whose work showed it.
+- **Why.** The failure it prevents, citing the issue or pull request whose work showed it, or the
+  document that states the fact.
 - **Probe.** The command or planted defect that shows whether it holds, unless the Rule is one.
 ```
 
 - **Evidence is qualified.** A Why cites `owner/repo#N`, never a bare `#N`, which would name an
   issue of whichever repository the skill runs in. A rule ported from a repository keeps its
-  evidence there (`dexpace/morphic#1153`).
+  evidence there (`dexpace/morphic#1153`). A rule resting on what a language, library or tool does
+  links the page that says so, by `https://`, and is run before it lands: the Why says what the run
+  showed.
 - **Citations.** A rule in the same skill is `references/<file>.md#<key>`; one in another skill is
   `<plugin>:<skill>/references/<file>.md#<key>`, and a whole skill is `<plugin>:<skill>`.
 - **A plugin cites only what its users have.** Every repository enabling a plugin also enables the
   plugins it narrows, so a skill cites its own plugin and those alone: the root cites the root,
-  `<platform>/` and `<domain>/` cite themselves and the root, and `<platform>/<domain>/` cites
-  itself, `<platform>/`, `<domain>/` and the root.
+  `aidd-go` and `aidd-cli` cite themselves and the root, and `aidd-go-cli` cites itself, `aidd-go`,
+  `aidd-cli` and the root.
 - **No count a command does not derive**, bar a Why's evidence, and no narrative, dates or first
   person.
 
@@ -154,7 +184,8 @@ error.
 
 ## Commits
 
-Changes follow `aidd:shipping-prs`, the skill this repository ships for the rest: Conventional
+Changes follow `aidd:shipping-prs` and `aidd-dexpace:dexpace-shipping-prs`, and an edited rule
+`aidd-dexpace:dexpace-curating-skills`, the skills this repository ships for the rest: Conventional
 Commits, imperative, at most 72 characters, scoped to the skill or plugin a change touches
 (`feat(shipping-prs): ...`, `ci: ...`), and no session artifacts in any text. A commit or PR may
 carry the attribution lines an agent tool adds, as `aidd:shipping-prs` leaves to each repository.

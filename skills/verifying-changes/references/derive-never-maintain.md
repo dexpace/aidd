@@ -22,12 +22,13 @@ two together both ways.
 `derive-lists-from-their-source`
 
 - **Rule.** A hand-written list of fields, steps, packages, kinds or keys mirroring a type graph, a
-  writer or the tree is derived from it (reflection, the writer's own result; for pins, `references/tests-that-bite.md#pin-hashes-what-is-derived`) or held to it by a
+  writer or the tree is derived from it (reflection, the writer's own result) or held to it by a
   test failing both ways. A completeness test reads declarations, a test claiming "the only X"
   enumerates every X, and a parse discovering targets cross-checks an independent count.
-- **Why.** A hand-written reference-field list drifted behind the model it mirrored, and a
-  predicate restated a writer's construct list without parameters, leaving new members unchecked (dexpace/morphic#119, dexpace/morphic#382). An enum's parser
-  restates each constant in a `when` (dexpace/java-sdk#358).
+- **Why.** A hand-written reference-field list drifted behind the model it mirrored, and a predicate
+  restated a writer's construct list without parameters, leaving new members unchecked
+  (dexpace/morphic#119, dexpace/morphic#382). An enum's parser restates each constant in a `when`
+  (dexpace/java-sdk#358).
 - **Probe.** Add a member to the source without touching the list and confirm a test reddens; remove
   one from the list and confirm the same.
 

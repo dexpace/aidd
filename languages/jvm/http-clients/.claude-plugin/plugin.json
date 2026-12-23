@@ -1,0 +1,15 @@
+{
+  "name": "aidd-jvm-http-clients",
+  "description": "Engineering skills for code that sends HTTP requests from the JVM, such as an SDK or a transport adapter, in Java or Kotlin. Use with aidd and aidd-jvm.",
+  "author": {
+    "name": "dexpace",
+    "url": "https://github.com/dexpace"
+  },
+  "homepage": "https://github.com/dexpace/aidd",
+  "repository": "https://github.com/dexpace/aidd",
+  "license": "MIT",
+  "dependencies": [
+    "aidd",
+    "aidd-jvm"
+  ]
+}

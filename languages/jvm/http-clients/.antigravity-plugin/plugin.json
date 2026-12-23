@@ -1,0 +1,13 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "aidd-jvm-http-clients",
+  "displayName": "aidd JVM HTTP clients",
+  "description": "Engineering skills for code that sends HTTP requests from the JVM, such as an SDK or a transport adapter, in Java or Kotlin. Use with aidd and aidd-jvm.",
+  "author": {
+    "name": "dexpace",
+    "url": "https://github.com/dexpace"
+  },
+  "homepage": "https://github.com/dexpace/aidd",
+  "repository": "https://github.com/dexpace/aidd",
+  "license": "MIT"
+}

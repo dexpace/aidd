@@ -1,0 +1,13 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "aidd-jvm-kotlin",
+  "displayName": "aidd Kotlin",
+  "description": "Engineering skills for Kotlin on the JVM: data classes, platform types, coroutines, what detekt and ktlint leave to review, and Kotlin called from Java. Use with aidd and aidd-jvm.",
+  "author": {
+    "name": "dexpace",
+    "url": "https://github.com/dexpace"
+  },
+  "homepage": "https://github.com/dexpace/aidd",
+  "repository": "https://github.com/dexpace/aidd",
+  "license": "MIT"
+}

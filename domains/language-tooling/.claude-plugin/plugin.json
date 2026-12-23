@@ -1,0 +1,14 @@
+{
+  "name": "aidd-language-tooling",
+  "description": "Engineering skills for building language tooling, in any language: compilers, parsers, code generators, schema tools, linters and other code that reads, transforms or writes a formal format. Use with aidd.",
+  "author": {
+    "name": "dexpace",
+    "url": "https://github.com/dexpace"
+  },
+  "homepage": "https://github.com/dexpace/aidd",
+  "repository": "https://github.com/dexpace/aidd",
+  "license": "MIT",
+  "dependencies": [
+    "aidd"
+  ]
+}

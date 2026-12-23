@@ -1,34 +1,20 @@
 # Claims and process
 
-The last angle: whether every sentence the change writes is true on the final tree, and whether the
-PR ships by the repository's rules. It loads `aidd:shipping-prs`.
+Whether every sentence the change writes is true on the final tree, and whether it ships by the
+repository's rules. It loads `aidd:shipping-prs`.
 
 1. **Claims.** Check every member of each claim class
    (`references/claims-and-process.md#sweep-each-claim-class`), counts by
-   `aidd:verifying-changes/references/derive-never-maintain.md`, a gate sentence at a head with no
-   run by `references/claims-and-process.md#gate-claim-without-a-run`, each edited rule and
-   `SKILL.md` line, a cut to meet a word cap too, against the words it replaced
-   (`references/claims-and-process.md#cut-against-mains-words`) and as an edited rule beside the
-   rule it cites (`references/claims-and-process.md#edited-rule-against-its-neighbours`), and run
-   each command an edited rule prescribes
-   (`references/claims-and-process.md#run-prescribed-commands`), quoting the line holding the fact
-   each Probe asks for (`references/claims-and-process.md#probe-output-holds-its-fact`), with the
-   flags a neighbouring rule passes the same tool
-   (`references/claims-and-process.md#command-keeps-its-neighbours-flags`). Run each guarantee a
-   doc comment states on the input that breaks it
-   (`aidd:verifying-changes/references/claims.md#doc-names-every-outcome`), and each claim the PR
-   body makes on the final tree
+   `aidd:verifying-changes/references/derive-never-maintain.md`, and a gate sentence at a head with
+   no run by `references/claims-and-process.md#gate-claim-without-a-run`. Run each guarantee a doc
+   comment states on the input that breaks it
+   (`aidd:verifying-changes/references/claims.md#doc-names-every-outcome`), each command a document
+   tells its reader to run, and each claim the PR body makes on the final tree
    (`aidd:verifying-changes/references/claims.md#pr-claims-match-evidence`).
-2. **Process.** Run the push checklist in `aidd:shipping-prs` without its push, on the PR's tree
-   and text, its `--pushed` naming the head the setup fetched, or `origin/<branch>` before the PR
-   exists (`aidd:shipping-prs/references/commits-and-prs.md#pushed-subject-is-disclosed`); then
-   hold title, commits, body, labels, scope and added complexity
-   (`references/claims-and-process.md#added-complexity-removed-or-blocked`) to
-   `aidd:shipping-prs/references/commits-and-prs.md`, closing keywords to
-   `aidd:shipping-prs/references/closing-issues.md`, and open PRs to
-   `aidd:shipping-prs/references/merging-main.md#trial-merge-open-prs`, counting a cap they share
-   at each head (`aidd:shipping-prs/references/merging-main.md#trial-merge-runs-its-checks`). An
-   edited body is sent only from its fetch
+2. **Process.** Hold the title, commits, body, scope and added complexity
+   (`references/claims-and-process.md#added-complexity-removed-or-blocked`) to the repository's own
+   rules, then `aidd:shipping-prs/references/commits-and-prs.md`, and closing keywords to
+   `aidd:shipping-prs/references/closing-issues.md`. An edited body is sent only from its fetch
    (`aidd:shipping-prs/references/commits-and-prs.md#send-only-what-the-fetch-produced`).
 3. **Closed issues.** Read each issue the PR closes whole against the diff, its state, comments and
    out-of-scope items included
@@ -36,42 +22,37 @@ PR ships by the repository's rules. It loads `aidd:shipping-prs`.
    Direction against the head
    (`aidd:shipping-prs/references/closing-issues.md#closing-issue-met-at-its-site`), its
    reproduction run on the base and on the head
-   (`aidd:shipping-prs/references/closing-issues.md#closing-issue-reproduction-reruns`), what in
-   the tree still cites it
-   (`aidd:shipping-prs/references/closing-issues.md#closing-issue-cited-in-the-tree`) and what in
-   the tracker does (`references/claims-and-process.md#tracker-on-what-cites-a-closing-issue`), a
-   sidebar link to it (`aidd:shipping-prs/references/closing-issues.md#closing-sidebar-link`), and
-   each choice resting on an open issue against the open PRs settling it
-   (`references/claims-and-process.md#open-issue-against-open-prs`).
+   (`aidd:shipping-prs/references/closing-issues.md#closing-issue-reproduction-reruns`), what in the
+   tree still cites it
+   (`aidd:shipping-prs/references/closing-issues.md#closing-issue-cited-in-the-tree`), and a sidebar
+   link to it (`aidd:shipping-prs/references/closing-issues.md#closing-sidebar-link`).
 
 The matrix is each claim class with the members checked, and each closed issue with its asks.
 
-## Check every class of claim in full, in the first round
+## Check every class of claim in full
 `sweep-each-claim-class`
 
 - **Rule.** Before the first finding, list the change's claim classes and check every member: each
   name against the tree, citation against the item it cites
-  (`references/claims-and-process.md#citation-per-case`), no claim resting on another open PR's
-  head (`gh pr view <N> --json state,headRefOid`), statement about `main`'s code or a library,
-  quoted command run from the root, script run in
-  each context (a subdirectory, each platform branch), body sentence on the final tree, normative
-  sentence (`references/claims-and-process.md#normative-sentence-probed`), construct a rule settles
-  (`references/claims-and-process.md#tracker-on-what-a-rule-settles`) and edited rule
-  (`references/claims-and-process.md#edited-rule-against-its-neighbours`). A class sampled is
-  reported unreviewed, never clean.
+  (`references/claims-and-process.md#citation-per-case`), no claim resting on another open PR's head
+  (`gh pr view <N> --json state,headRefOid`), statement about `main`'s code or a library, quoted
+  command run from the root, script run in each context (a subdirectory, each platform branch), body
+  sentence on the final tree, normative sentence
+  (`references/claims-and-process.md#normative-sentence-probed`), and rule or instruction edited,
+  read beside the others on the same act. A class sampled is reported unreviewed, never clean.
 - **Why.** A review took nine rounds, each sampling a class, as a misattribution sat unsampled
   (dexpace/morphic#1143). Whys pinned claims to moving open PRs (dexpace/morphic#1409,
   dexpace/morphic#1425).
-- **Probe.** The report gives each class and the members checked; fewer than all is a round still
+- **Probe.** The report gives each class and the members checked; fewer than all is a review still
   open.
 
 ## Probe each sentence a change writes in a normative document
 `normative-sentence-probed`
 
-- **Rule.** Each sentence a change adds or edits in a normative document the repository names,
-  Status lines, a requirement's conformance clause and each limit included, is probed in the first
-  round by an input run on the head, with `main` as control. One no run can show yet, as in a
-  design document before its code exists, takes `references/design.md#review-design-rules`.
+- **Rule.** Each sentence a change adds or edits in a specification the repository names, Status
+  lines, a requirement's conformance clause and each limit included, is probed in the first round by
+  an input run on the head, with `main` as control. One no run can show yet, as in a design document
+  before its code exists, takes `references/design-documents.md#review-design-rules`.
 - **Why.** A third round probed about 105 statements in its normative documents and found 13 false,
   11 in the documents and 2 in the code, after two rounds of code review had passed them, its
   reviewer finding no recipe for the work (dexpace/morphic#1940).
@@ -90,130 +71,6 @@ The matrix is each claim class with the members checked, and each closed issue w
   `awk -v pat='<the case>' '/^\040?\040?\040?(\140\140\140|~~~)/{c=!c}!c&&/^#+ /{h=$0} $0 ~ pat {print FNR": "h}' <cited file>`
   prints the entry holding it, which must be the one the citing text sends it to.
 
-## Read an edited rule against those on its acts and constructs
-`edited-rule-against-its-neighbours`
-
-- **Rule.** For a change to the repository's skills or `CLAUDE.md`, name the acts each edited rule
-  governs (commit, push, review) and constructs it names (a keyword, a field, a check), grep both
-  for other rules on each, and read each pair for an instruction one gives and the other forbids,
-  keeping the best of both where they do. A script finds a pair, not a conflict.
-- **Why.** Two rules a PR edited held against the tree, while one gated a push on reading a
-  checklist's output and the other on its exit status (dexpace/morphic#1153,
-  dexpace/morphic#1160). A search by act missed a rule on the same construct
-  (dexpace/morphic#1426).
-- **Probe.** The report lists each edited rule, its acts and constructs and the rules read against
-  it; a rule with none is a round still open.
-
-## Read each cut against the words it replaced, not only beside the rules it cites
-`cut-against-mains-words`
-
-- **Rule.** Where the change shortens or rewords a rule or a `SKILL.md` read-through, as a word cap
-  forces, read `git diff --word-diff "$b"...<head> -- <the skills' files>` and place each removed
-  span: carried into the head's text, or a change of meaning the PR states and wants. A span that
-  is neither is a condition the cut dropped.
-- **Why.** A cut fitting a mutation rule within 150 words dropped "a timeout" from the runs giving
-  no verdict, so a new clause on crashes read a timeout's expiry as a kill. Rounds reading cut
-  lines beside the rules they cite passed it, and the word diff against `main` showed it
-  (dexpace/morphic#1619).
-- **Probe.** The report lists each removed span beside where it went, or the stated change it
-  makes.
-
-## Run each command an edited rule prescribes
-`run-prescribed-commands`
-
-- **Rule.** For each command an edited Rule or Probe prescribes, run it on the head from the root,
-  each placeholder filled with a real value, then with the hardest it admits, such as a pattern
-  holding a backslash, a name holding a bracket, a value holding a plus, a path given as a glob, a
-  PR stacked on another, a directory an earlier run left full. Quote each exit status. One that
-  cannot run here, like a macOS tool on Linux, is named not run, with the reason.
-- **Why.** A rewritten Probe joined two flags its tool refuses together, and passed review on
-  reading (dexpace/morphic#1364). Three `git grep` Probes matched nothing, or were refused, on such
-  values until they took `-F` (dexpace/morphic#1532).
-- **Probe.** The report lists each prescribed command with its exit status.
-
-## Quote the output line holding the fact each edited Probe asks for
-`probe-output-holds-its-fact`
-
-- **Rule.** For each edited Probe, name the fact its sentence asks for, such as a time, a count, a
-  listed name or a verdict, and quote the line of its command's output, run by
-  `references/claims-and-process.md#run-prescribed-commands`, holding that fact. A command whose
-  output cannot hold the fact leaves the Probe unrunnable as written, an `issue:` whatever its exit
-  status.
-- **Why.** A Probe asked for each comment since a tracking issue's last body edit, and named
-  `gh issue view <N> --json body`, which exits 0 while no field that command offers holds an edit
-  time (dexpace/morphic#2407).
-- **Probe.** For a body's last edit time, `gh issue view <N> --json body` prints the body alone,
-  and `gh issue view <N> --json 2>&1 | grep -ciE 'edit'` prints 0.
-
-## Pass a tool the flags a neighbouring rule passes it
-`command-keeps-its-neighbours-flags`
-
-- **Rule.** For each tool a command in an edited rule runs, list the other rules running it
-  (`git grep -nF '<tool>' -- <the skills' files> CLAUDE.md`) and compare the flags. Each flag a
-  neighbour passes for the same reading, such as one lifting a default cutoff, is passed too, or
-  the edited rule says why not.
-- **Why.** A profiling Probe read a total off its tool's summary without the flag lifting the node
-  cutoff that the rule before it passes, and on one profile printed 9.57 s where those stacks held
-  10.14 s, as the tool dropped 137 nodes (dexpace/morphic#1667).
-- **Probe.** The report lists each edited command beside each neighbour's call of its tool, and each
-  flag only one of them passes, with its reason.
-
-## Search the tracker for each construct a rule settles
-`tracker-on-what-a-rule-settles`
-
-- **Rule.** For each construct a change's rule decides, run
-  `gh issue list --state all --limit 1000 --search "<construct>"`. Each open issue on it is closed
-  by the change, cited as left open, or answered with why the change departs from it. A limitation
-  the body states is searched on what it names
-  (`aidd:shipping-prs/references/commits-and-prs.md#limitation-searched-on-what-it-names`).
-- **Why.** A rule keyed a stream on a content lacking a field an open issue expects on each stream,
-  and another rule left an issue on its construct unnamed; the PR named neither until a later
-  revision, and no pass would have looked for them (dexpace/morphic#601, dexpace/morphic#630,
-  dexpace/morphic#1167, dexpace/morphic#1170).
-- **Probe.** The report lists each construct, the issues its search returned, and what the change
-  does about each. Then `references/claims-and-process.md#tracker-on-what-cites-a-closing-issue`.
-
-## Search the tracker for what cites the PR or its closing issues
-`tracker-on-what-cites-a-closing-issue`
-
-- **Rule.** For each closing issue (keyword or sidebar link) and the PR's own number, run
-  `gh issue list --state all --limit 1000 --search "#<N> in:body"`, and settle each open hit as
-  `references/claims-and-process.md#tracker-on-what-a-rule-settles` settles a construct's. Run it
-  before judging universal body claims or calling a nearby defect unfiled.
-- **Why.** A review called a nearby defect unfiled and passed a claim that a loop branch "is
-  reported once", while two open issues held the defect and contradicted the claim, both citing the
-  issue the PR closed; construct searches found them only with their words (dexpace/morphic#1514,
-  dexpace/morphic#1566, dexpace/morphic#1570, dexpace/morphic#1669).
-- **Probe.** Also run `gh pr list --state open --limit 1000 --search "#<N> in:body"`
-  (`references/claims-and-process.md#open-prs-citing-the-change`), listing each number, open hit
-  and resolution.
-
-## Also search open PRs that cite the PR or its closing issues
-`open-prs-citing-the-change`
-
-- **Rule.** For each closing issue and the PR's own number, run both
-  `gh issue list --state all --limit 1000 --search "#<N> in:body"` and
-  `gh pr list --state open --limit 1000 --search "#<N> in:body"`. Read each open PR's sentence about
-  the change; where it states an interaction, rerun the change's stated measurements on the tree
-  merged with that PR, and rank a contradiction an `issue:` naming what each merge order owes.
-- **Why.** The issue search returned two issues while the PR search returned three open PRs, one of
-  them stating a contradiction without a text conflict (dexpace/morphic#2277).
-- **Probe.** Both commands for each number, with each open PR's interaction sentence beside its
-  merged-tree check.
-
-## Check a choice resting on an open issue against the open PRs settling it
-`open-issue-against-open-prs`
-
-- **Rule.** When a change rests on an open issue, list open PRs whose bodies reference or close it,
-  stacked ones included, as `closingIssuesReferences` covers PRs into `main` alone:
-  `gh pr list --state open --limit 1000 --search "#<N> in:body" --json number,baseRefName`.
-  Read each one's answer before clearing the choice; a disagreement is an `issue:` naming what each
-  merge order owes.
-- **Why.** A PR kept a version while renaming two keys, citing an issue as open, while another PR
-  closed that issue with the rule that such a rename moves the version, and the two merged without
-  a conflict (dexpace/morphic#1327, dexpace/morphic#1351, dexpace/morphic#429).
-- **Probe.** The search above, for each issue the change cites as open.
-
 ## Remove added complexity in the change or name what blocks its removal
 `added-complexity-removed-or-blocked`
 
@@ -231,11 +88,11 @@ The matrix is each claim class with the members checked, and each closed issue w
 `gate-claim-without-a-run`
 
 - **Rule.** A body sentence saying a gate check passes, at a head with no CI run yet, as before the
-  first push or a fix's push, is reported unverified with the commit it names, and read against
-  CI's run once a push makes one. Its author runs it before writing it; a review does not rerun the
-  gate (`references/rounds.md#ci-is-the-gate`), but may run `<test one package>` or one target a
+  first push or a fix's push, is reported unverified with the commit it names, and read against CI's
+  run once a push makes one. Its author runs it before writing it; a review does not rerun the gate
+  (`references/findings.md#ci-is-the-gate`), but may run one package's tests or one target a
   sentence's claim turns on, as a probe.
-- **Why.** `references/rounds.md#ci-is-the-gate` forbade the run that executing every body sentence
-  on the final tree asked for, at a review planned before any push (dexpace/morphic#1596).
-- **Probe.** `references/rounds.md#gate-run-by-workflow`'s command at the head, beside the commit
-  each such sentence names.
+- **Why.** `references/findings.md#ci-is-the-gate` forbade the run that executing every body
+  sentence on the final tree asked for, at a review planned before any push (dexpace/morphic#1596).
+- **Probe.** `gh run list --commit "$(git rev-parse <head>)"`, or the host's own list of runs,
+  beside the commit each such sentence names.

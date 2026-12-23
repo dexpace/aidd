@@ -8,25 +8,29 @@ CLAUDE.md gives.
 Usage: python3.14 scripts/skills_lint.py [--root DIR]
 
 A plugin folder is any directory, the root included, holding .claude-plugin/plugin.json, and a skill
-is <plugin folder>/skills/<name>/SKILL.md. The lint checks:
+is <plugin folder>/skills/<name>/SKILL.md. languages/ and domains/ only group plugin folders:
+neither is a plugin, and a plugin's name leaves them out. The lint checks:
 
-- each plugin's name, aidd for the root and aidd-<path> with each / a - elsewhere; its dependencies,
-  the plugins it narrows; no version, so each commit is one; its companion
-  .antigravity-plugin/plugin.json matching name and description with no version; and its skills/,
-  agents/, commands/ and hooks/ folders;
+- each plugin's place, the root, dexpace/ or below languages/ or domains/; its name, aidd for the
+  root and aidd-<path below its group> with each / a - elsewhere; its dependencies, the plugins it
+  narrows; no version, so each commit is one; its companion .antigravity-plugin/plugin.json,
+  matching name and description with no version; and its skills/, agents/, commands/ and hooks/
+  folders;
 - each SKILL.md's frontmatter: a name that is its folder's, unique across every plugin; a
   description within 500 characters starting "Use when"; no field the Agent Skills specification
   lacks;
 - sizes by wc -w: a SKILL.md body within 500 words, a reference within 4,000, a rule within 150;
 - no $ before a digit in a SKILL.md body, which the skill loader replaces with an argument;
 - each rule in references/*.md: a "## " heading, its `key`, then Rule, Why and an optional Probe
-  bullet; keys unique in their file; each Why citing owner/repo#N;
+  bullet; keys unique in their file; each Why citing owner/repo#N or an https:// source;
 - no bare #N outside code, which would name an issue of whichever repository runs the skill;
 - each citation resolving: references/<file>.md[#<key>] in the citing skill, and
   <plugin>:<skill>[/references/<file>.md#<key>] in a plugin the citing one narrows;
 - each path into the skill's folder existing: scripts/ or references/ in a code span, and anything
   after ${CLAUDE_SKILL_DIR}/ (SKILL.md only) or <skill-dir>/ (a reference);
 - no path naming one machine or session;
+- in every plugin but dexpace/, no dexpace repository named but as evidence, dexpace/repo#N or
+  @revision, as its skills must work for someone who has none;
 - each script: Python 3.14 by its first line and PEP 723 block, executable, beside a
   test_<name>.py, importing the standard library and its sibling scripts only.
 
@@ -59,6 +63,10 @@ SHEBANG = f"#!/usr/bin/env python{PYTHON}\n"
 REQUIRES = f'# /// script\n# requires-python = ">={PYTHON}"\n# ///\n'
 ROOT_PLUGIN = "aidd"
 LAYOUT = ("skills", "agents", "commands", "hooks")
+# The folders that only group plugin folders, by what each plugin in one holds for.
+GROUPS = ("languages", "domains")
+# The one plugin beside the root that no group holds: how dexpace works.
+HOUSE_FOLDER = "dexpace"
 SKIP_DIRS = {".git", "__pycache__"}
 # The Agent Skills specification's frontmatter fields; any other key is a typo.
 FIELDS = ("name", "description", "license", "compatibility", "metadata", "allowed-tools")
@@ -78,11 +86,15 @@ SINGLE_QUOTED = re.compile(r"'((?:[^']|'')*)'(?:[ \t]+#.*)?")
 POSITIONAL = re.compile(r"\$[0-9]")
 
 OWNER_REPO = r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"
-# Evidence a Why cites: an issue or pull request qualified by its repository.
-EVIDENCE = re.compile(rf"{OWNER_REPO}#[0-9]+")
+# Evidence a Why cites: an issue or pull request qualified by its repository, or the document that
+# states the fact.
+EVIDENCE = re.compile(rf"{OWNER_REPO}#[0-9]+|https://[^\s)]+")
 # An issue number, which is bare unless owner/repo runs into it. &#N; is an HTML entity.
 ISSUE = re.compile(r"(?<!&)#[0-9]+(?![A-Za-z0-9_])")
 QUALIFIER = re.compile(rf"{OWNER_REPO}$")
+
+# A repository of this organization named outright, not as evidence (#N, or @ a revision).
+HOUSE_REPO = re.compile(r"\bdexpace/[A-Za-z0-9_-]+(?![A-Za-z0-9_#@-])")
 
 # Only a name of aidd's own is a plugin to resolve, so type:bug or https: is none.
 PLUGIN = r"aidd(?:-[a-z0-9]+)*"
@@ -134,16 +146,30 @@ def read(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace")
 
 
+def below_group(path: str) -> str:
+    """Return a plugin folder's path without the group holding it: languages/go gives go. A path in
+    no group, or naming a group alone, is returned as it is."""
+    group, _, rest = path.partition("/")
+    return rest if group in GROUPS and rest else path
+
+
+def in_place(path: str) -> bool:
+    """Report whether a plugin folder may sit at path: the root, dexpace/, or below a group."""
+    return path in ("", HOUSE_FOLDER) or below_group(path) != path
+
+
 def expected_name(path: str) -> str:
-    """Return the name a plugin folder's path gives it: aidd, then each segment after a -."""
-    return "-".join([ROOT_PLUGIN, *path.split("/")]) if path else ROOT_PLUGIN
+    """Return the name a plugin folder's path gives it: aidd, then each segment below its group
+    after a -."""
+    return "-".join([ROOT_PLUGIN, *below_group(path).split("/")]) if path else ROOT_PLUGIN
 
 
 def narrowed(path: str) -> set[str]:
-    """Return the folder path of each plugin a plugin at path may cite: its own, and each made by
-    leaving segments out of it, the root's ("") among them: go/cli gives go/cli, go, cli and "".
+    """Return, each by its path below its group, the plugins a plugin at path may cite: its own, and
+    each made by leaving segments out of it, the root's ("") among them: languages/go/cli gives
+    go/cli, go, cli and "", wherever cli is grouped.
     """
-    parts = path.split("/") if path else []
+    parts = below_group(path).split("/") if path else []
     return {"/".join(c) for n in range(len(parts) + 1) for c in itertools.combinations(parts, n)}
 
 
@@ -176,7 +202,8 @@ def unowned_skills(root: Path, plugins: set[str]) -> list[Path]:
 
 
 def orphan_antigravity_manifests(root: Path, plugins: set[str]) -> list[Path]:
-    """Return each .antigravity-plugin/plugin.json whose folder has no .claude-plugin/plugin.json."""
+    """Return each .antigravity-plugin/plugin.json whose folder has no .claude-plugin/plugin.json
+    beside it."""
     found = []
     for dirpath, dirnames, _ in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
@@ -299,7 +326,9 @@ class Linter:
             self.check_plugin(plugin, manifest)
         for skill in unowned_skills(self.root, set(paths)):
             folder = skill.parent.parent.parent.relative_to(self.root).as_posix()
-            self.report(skill, None, f"is in no plugin: {folder} has no .claude-plugin/plugin.json")
+            why = ("only groups plugin folders" if folder in GROUPS
+                   else "has no .claude-plugin/plugin.json")
+            self.report(skill, None, f"is in no plugin: {folder} {why}")
         for manifest in orphan_antigravity_manifests(self.root, set(paths)):
             folder = manifest.parent.parent.relative_to(self.root).as_posix()
             self.report(manifest, None,
@@ -341,7 +370,7 @@ class Linter:
             other = self.by_name[name].path or "."
             self.report(manifest, None, f"its folder names it {name}, as {other} does")
         self.by_name.setdefault(name, plugin)
-        self.by_path[path] = plugin
+        self.by_path.setdefault(below_group(path), plugin)
         self.plugins.append(plugin)
         return data if isinstance(data, dict) else {}
 
@@ -353,7 +382,12 @@ class Linter:
         if isinstance(name, str) and name != plugin.name:
             self.report(manifest, None, f"name {name!r} must be {plugin.name!r}, from its folder")
         deps = data.get("dependencies", [])
-        narrows = sorted(self.by_path[p].name for p in narrowed(plugin.path) - {plugin.path}
+        if not in_place(plugin.path):
+            groups = " or ".join(f"{g}/" for g in GROUPS)
+            self.report(manifest, None, f"a plugin folder sits below {groups}, bar the root and "
+                                        f"{HOUSE_FOLDER}/")
+        narrows = sorted(self.by_path[p].name
+                         for p in narrowed(plugin.path) - {below_group(plugin.path)}
                          if p in self.by_path)
         if not isinstance(deps, list) or not all(isinstance(d, str) for d in deps):
             self.report(manifest, None, "dependencies is not a list of plugin names")
@@ -509,7 +543,8 @@ class Linter:
                                         "not Rule, Why and an optional Probe")
             why = next((b[1] for b in bullets if b[0] == "Why"), "")
             if why and not EVIDENCE.search(why):
-                self.report(ref, start, f"rule {key} cites no owner/repo#N in its Why")
+                self.report(ref, start, f"rule {key} cites no owner/repo#N or https:// source "
+                                        "in its Why")
             words = len(" ".join(block).split())
             if words > MAX_RULE_WORDS:
                 self.report(ref, start, f"rule {key} is {words} words, over {MAX_RULE_WORDS}")
@@ -526,6 +561,9 @@ class Linter:
                                   "write <skill-dir> in a reference")
             for m in SKILL_DIR.finditer(line):
                 self.check_skill_path(d, f, i, m.group(1), m.group(2) or "")
+            if plugin.path != HOUSE_FOLDER and (m := HOUSE_REPO.search(line)):
+                self.report(f, i, f"names {m.group()}, which only dexpace has; name what "
+                                  "the repository supplies, or move the rule to dexpace/")
             if code:
                 continue
             if unmatched_backtick_runs(line) % 2:
@@ -591,7 +629,7 @@ class Linter:
         if target is None:
             self.report(f, i, f"no plugin named {name}")
             return None
-        if target.path not in narrowed(plugin.path):
+        if below_group(target.path) not in narrowed(plugin.path):
             self.report(f, i, f"{plugin.name} cites {name}, which it does not narrow")
         if skill not in target.skills:
             self.report(f, i, f"plugin {name} has no skill {skill}")
