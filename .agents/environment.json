@@ -1,0 +1,3 @@
+{
+  "install": "set -euo pipefail; touch \"$HOME/.bashrc\"; if grep -q 'case \\$- in' \"$HOME/.bashrc\"; then sed -i.bak '/case \\$- in/,/esac/d' \"$HOME/.bashrc\" && rm -f \"$HOME/.bashrc.bak\"; fi; grep -qxF 'export PATH=\"$HOME/.local/bin:$PATH\"' \"$HOME/.bashrc\" || echo 'export PATH=\"$HOME/.local/bin:$PATH\"' >> \"$HOME/.bashrc\"; export PATH=\"$HOME/.local/bin:$PATH\"; command -v python3.14 >/dev/null 2>&1 || uv python install 3.14; if ! claude --version >/dev/null 2>&1; then npm install --global --no-audit --no-fund @anthropic-ai/claude-code; claude --version >/dev/null 2>&1 || node \"$(npm root -g)/@anthropic-ai/claude-code/install.cjs\"; fi; python3.14 --version && claude --version"
+}
