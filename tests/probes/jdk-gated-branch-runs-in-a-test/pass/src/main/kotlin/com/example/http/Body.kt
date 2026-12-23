@@ -3,8 +3,8 @@ package com.example.http
 import java.io.Closeable
 import java.io.InputStream
 
-// Main sources that name nothing the probe looks for: Closeable is not the JDK 21 type, and no
-// property here is a version.
+// Main sources that name nothing the Probe looks for: Closeable is not the type HttpClient
+// implements from JDK 21, and no property here is a version.
 class Body(private val stream: InputStream) : Closeable {
     override fun close() = stream.close()
 

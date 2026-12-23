@@ -10,25 +10,30 @@ Usage: python3.14 scripts/probes.py [--root DIR] [KEY ...]
 tests/probes/<key>/ holds the fixtures of the rule whose key is <key>. Each directory <case>/ in
 it is a tree, and <case>.expected beside it the lines the rule's Probe prints on that tree, in any
 order: by convention pass/ is a tree it lists nothing on, pass.expected empty, and fail/ one
-holding each case it must list. Every entry of tests/probes/<key>/ is a case or its .expected,
-and has the other. With KEYs, only those rules' fixtures run.
+holding each case it must list. At least one case expects a line, as a Probe that never prints one
+passes every other. Every entry of tests/probes/<key>/ is a case or its .expected, and has the
+other. With KEYs, only those rules' fixtures run.
 
 The Probe is read from the reference that holds the rule, the one
 <plugin folder>/skills/<skill>/references/*.md whose rule has `<key>` under its "## " heading, so
 a fixture tests the command as written: the first code span of the rule's "- **Probe.**" bullet.
 Each tree is copied into a fresh git repository and committed, and the command run from its root
-by bash -c with LC_ALL=C and stdin empty. Git reads no system or user configuration, excludes or
-attributes file, and no GIT_* variable of the caller's, such as the GIT_DIR a hook runs with; bash
-reads no BASH_ENV or CDPATH. So nothing of the machine's changes what a Probe prints.
+by bash -c with LC_ALL=C, stdin empty and, of the caller's environment, KEPT alone: no GIT_DIR a
+hook runs with, BASH_ENV or exported function. Git reads no system or user configuration, excludes
+or attributes file, and no template. What a Probe prints then rests on its tree and on the tools
+PATH finds. A Probe whose first code span is no whole command, or holds a placeholder such as
+<base>, cannot take fixtures.
 
-A case fails on each line the Probe prints that its .expected lacks or lacks that the .expected
-holds, and on anything the Probe writes to stderr: a command git or the shell refuses prints
-nothing to stdout, as the Probe does on a tree with nothing to list.
+A case fails on each line the Probe prints that its .expected does not hold, on each line its
+.expected holds that the Probe does not print, and on anything the Probe writes to stderr: a
+command git or the shell refuses prints nothing to stdout, as the Probe does on a tree with nothing
+to list.
 
 Prints each failing case, the reference and line of its Probe, the command, and the lines missing,
 unexpected and written to stderr, then a summary line. Exit 0 when every case matches, 1 when one
 does not, 2 when it cannot run: no fixture, an entry of tests/probes laid out otherwise, a key no
-reference or more than one holds, a rule with no Probe code span, or git or bash missing.
+reference or more than one holds, a rule with no Probe code span, a Probe running past TIMEOUT
+seconds, or git or bash missing.
 """
 
 import argparse
@@ -47,6 +52,7 @@ import skills_lint
 FIXTURES = "tests/probes"
 EXPECTED = ".expected"
 PROBE_BULLET = "Probe"
+TIMEOUT = 60  # seconds for one command, which on a fixture takes well under one
 # Configuration every git command in a case reads, the Probe's included: an identity to commit
 # the tree with, the branch name a Probe may expect, and no excludes or attributes file, which git
 # reads from the machine whatever GIT_CONFIG_GLOBAL says, and which could keep a fixture's file
@@ -58,8 +64,9 @@ GIT_CONFIG = {
     "core.excludesFile": os.devnull,
     "core.attributesFile": os.devnull,
 }
-# Variables bash acts on unasked: BASH_ENV names a file it runs first, CDPATH moves and echoes cd.
-SHELL_VARIABLES = ("BASH_ENV", "CDPATH")
+# All a case reads of the caller's environment. Bash and git act on many more unasked: BASH_ENV,
+# CDPATH, SHELLOPTS, an exported function named grep, GIT_DIR.
+KEPT = ("PATH", "HOME", "TMPDIR")
 
 
 class CannotRun(Exception):
@@ -151,6 +158,9 @@ def layout(d: Path) -> tuple[list[str], list[str]]:
             problems.append(f"{rel}: has no tree {stem}/ beside it")
     if not trees:
         problems.append(f"{FIXTURES}/{d.name}: holds no case")
+    elif not any((d / f"{n}{EXPECTED}").stat().st_size for n in trees & outputs):
+        problems.append(f"{FIXTURES}/{d.name}: no case expects a line, so a Probe that never "
+                        "prints one passes")
     return sorted(trees & outputs), problems
 
 
@@ -185,12 +195,11 @@ def cases(root: Path, keys: list[str]) -> tuple[list[Case], list[str]]:
 
 
 def environment() -> dict[str, str]:
-    """Return the environment a case's git and bash run in: the caller's, less each GIT_*
-    variable and SHELL_VARIABLES, with LC_ALL=C and git held to GIT_CONFIG."""
-    env = {k: v for k, v in os.environ.items()
-           if not k.startswith("GIT_") and k not in SHELL_VARIABLES}
-    env |= {"LC_ALL": "C", "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
-            "GIT_CONFIG_COUNT": str(len(GIT_CONFIG))}
+    """Return the environment a case's git and bash run in: the caller's KEPT variables, LC_ALL=C
+    and git held to GIT_CONFIG."""
+    env = {k: os.environ[k] for k in KEPT if k in os.environ}
+    env |= {"LC_ALL": "C", "GIT_CONFIG_NOSYSTEM": "1", "GIT_ATTR_NOSYSTEM": "1",
+            "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_COUNT": str(len(GIT_CONFIG))}
     for i, (key, value) in enumerate(GIT_CONFIG.items()):
         env |= {f"GIT_CONFIG_KEY_{i}": key, f"GIT_CONFIG_VALUE_{i}": value}
     return env
@@ -199,7 +208,8 @@ def environment() -> dict[str, str]:
 def call(repo: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
     """Run args in repo, in environment(), with stdin empty, and return what it printed."""
     return subprocess.run(args, cwd=repo, env=environment(), stdin=subprocess.DEVNULL,
-                          capture_output=True, encoding="utf-8", errors="replace", check=check)
+                          capture_output=True, encoding="utf-8", errors="replace", check=check,
+                          timeout=TIMEOUT)
 
 
 def run(case: Case) -> subprocess.CompletedProcess[str]:
@@ -208,12 +218,17 @@ def run(case: Case) -> subprocess.CompletedProcess[str]:
         repo = Path(tmp) / "repo"
         shutil.copytree(case.tree, repo, symlinks=True)
         try:
-            call(repo, "git", "init", "-q")
+            call(repo, "git", "init", "-q", "--template=")
             call(repo, "git", "add", "--all")
             call(repo, "git", "commit", "-q", "--allow-empty", "-m", "fixture")
         except subprocess.CalledProcessError as e:
             raise CannotRun(f"{case.name}: {' '.join(e.cmd)} failed: {e.stderr.strip()}") from e
-        return call(repo, "bash", "-c", case.probe.command, check=False)
+        try:
+            return call(repo, "bash", "-c", case.probe.command, check=False)
+        except subprocess.TimeoutExpired as e:
+            p = case.probe
+            raise CannotRun(f"{case.name}: the Probe of {p.reference}:{p.line} ran past "
+                            f"{TIMEOUT} seconds: {p.command}") from e
 
 
 def verdict(case: Case, result: subprocess.CompletedProcess[str]) -> list[str]:

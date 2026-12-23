@@ -4,3 +4,4 @@ internal/sys/sys.go
 internal/term/raw.go
 internal/winsys/winsys.go
 poll.go
+tagged.go

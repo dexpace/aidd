@@ -98,7 +98,8 @@ class ProbesTest(unittest.TestCase):
 
     def test_anything_on_stderr_fails_a_case_whose_stdout_matches(self):
         # git refuses the pathspec and prints nothing to stdout, as on a tree with no mark.
-        self.write_probe("- **Probe.** `git grep -l -E '^MARK' -- ':(nosuchmagic)*.txt'` lists none.")
+        self.write_probe("- **Probe.** `git grep -l -E '^MARK' -- ':(nosuchmagic)*.txt'` lists "
+                         "none.")
         code, out, _ = self.run_main()
         self.assertEqual(code, 1)
         self.assertIn("tests/probes/no-marks/pass: the Probe of", out)
@@ -123,7 +124,7 @@ class ProbesTest(unittest.TestCase):
         write(self.root, "skills/noting/references/other.md",
               rule("- **Probe.** `echo wrong` lists none.", key="other-rule"))
         write(self.root, "tests/probes/other-rule/pass/x.txt", "x\n")
-        write(self.root, "tests/probes/other-rule/pass.expected", "")
+        write(self.root, "tests/probes/other-rule/pass.expected", "right\n")
         self.assertEqual(self.run_main("no-marks")[0], 0)
         code, out, _ = self.run_main()
         self.assertEqual(code, 1)
@@ -133,15 +134,43 @@ class ProbesTest(unittest.TestCase):
     def test_the_callers_git_and_shell_settings_do_not_reach_a_case(self):
         # Each would change what a case prints: a hook's GIT_DIR points git at another repository,
         # the user's git config colours git grep's names, their excludes file keeps the notes out
-        # of the repository, and BASH_ENV prints first.
+        # of the repository, BASH_ENV prints first, SHELLOPTS traces each command to stderr, and an
+        # exported function takes git's place.
         home = Path(self.enterContext(tempfile.TemporaryDirectory()))
         write(home, ".gitconfig", "[color]\n\tgrep = always\n")
         write(home, ".config/git/ignore", "*.txt\n")
         write(home, "bash_env", "echo from BASH_ENV\n")
         env = {"HOME": str(home), "XDG_CONFIG_HOME": str(home / ".config"),
-               "GIT_DIR": str(home / "nowhere"), "BASH_ENV": str(home / "bash_env")}
+               "GIT_DIR": str(home / "nowhere"), "BASH_ENV": str(home / "bash_env"),
+               "SHELLOPTS": "xtrace", "BASH_FUNC_git%%": "() { echo from a function; }"}
         with mock.patch.dict(os.environ, env):
             self.assertEqual(self.run_main()[0], 0)
+
+    def test_a_case_runs_in_bash_on_a_committed_tree_in_a_fixed_environment(self):
+        home = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        write(home, ".config/git/attributes", "*.txt binary\n")
+        (self.root / "tests/probes/no-marks/fail/link.txt").symlink_to("a.txt")
+        self.write_probe("- **Probe.** `git grep -I -l MARK -- '*.txt' >/dev/null || echo unread;"
+                         " cat; echo $LC_ALL $CDPATH ${BASH_VERSION:+bash}"
+                         " $(git branch --show-current) $(git status --short)"
+                         " $(git log --format=%s) $(readlink link.txt)`")
+        write(self.root, "tests/probes/no-marks/pass.expected", "C bash main fixture\n")
+        write(self.root, "tests/probes/no-marks/fail.expected", "C bash main fixture a.txt\n")
+        env = {"HOME": str(home), "LC_ALL": "en_US.UTF-8", "CDPATH": "/"}
+        with mock.patch.dict(os.environ, env):
+            self.assertEqual(self.run_main()[:2],
+                             (0, "probes: 2 case(s) of 1 rule(s) print what they expect\n"))
+
+    def test_git_reads_no_system_attributes_file_in_a_case(self):
+        self.write_probe(f"- **Probe.** `{PROBE}; git var GIT_ATTR_SYSTEM` prints no path.")
+        self.assertEqual(self.run_main()[0], 0)
+
+    def test_a_probe_that_never_ends_stops_the_run(self):
+        self.write_probe("- **Probe.** `tail -f note.txt a.txt 2>&1` lists none.")
+        with mock.patch.object(probes, "TIMEOUT", 0.5):
+            code, _, err = self.run_main()
+        self.assertEqual(code, 2)
+        self.assertIn("the Probe of skills/noting/references/notes.md:8 ran past 0.5 seconds", err)
 
     def test_a_case_that_cannot_run_stops_the_run_before_any_does(self):
         def remove(rel: str):
@@ -176,6 +205,8 @@ class ProbesTest(unittest.TestCase):
              f"{fixtures}/pass: has no pass.expected beside it"),
             ("an .expected with no tree", add(f"{fixtures}/extra.expected"), (),
              f"{fixtures}/extra.expected: has no tree extra/ beside it"),
+            ("no case expecting a line", add(f"{fixtures}/fail.expected"), (),
+             f"{fixtures}: no case expects a line"),
             ("a file that is neither", add(f"{fixtures}/notes.md"), (),
              f"{fixtures}/notes.md: is neither a case's tree nor its .expected"),
         ]:

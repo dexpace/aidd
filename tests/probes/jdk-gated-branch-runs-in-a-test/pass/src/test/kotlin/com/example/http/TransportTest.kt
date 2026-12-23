@@ -3,7 +3,7 @@ package com.example.http
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-// Test sources: a test may name what main sources may not gate on.
+// Test sources, which the Probe leaves out: a gate here is no production branch.
 class TransportTest {
     @Test
     fun closesOnJdk21() {
