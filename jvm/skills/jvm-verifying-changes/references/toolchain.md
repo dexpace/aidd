@@ -43,5 +43,5 @@ A scoped Gradle run answers for the tasks it ran, on the JDK it ran on. Each rul
   open response bodies; the module's tests ran only on JDK 11, so the hang ran in no test
   (dexpace/java-sdk#242).
 - **Probe.** `git grep -n -E 'AutoCloseable|Runtime\.version\(\)|"java\.([[:alnum:]]+\.)*version"' -- ':(glob)**/src/main/**/*.kt' ':(glob)**/src/main/**/*.java'`
-  lists the candidates; each gated branch has a test task whose `javaLauncher` takes it, or a run
-  by hand the PR names.
+  lists the candidates, bar a branch gated by reflection or a caught `LinkageError`; each gated
+  branch has a test task whose `javaLauncher` takes it, or a run by hand the PR names.
