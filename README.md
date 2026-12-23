@@ -1,7 +1,9 @@
 # aidd
 
-AI-driven development at dexpace: the agent skills and plugins dexpace repositories share, in one
-place. aidd is the `dexpace` Claude Code plugin marketplace.
+Agent skills for designing, verifying, reviewing and shipping code, in any language and any kind of
+project. aidd (AI-driven development) is published by dexpace as the `dexpace` Claude Code plugin
+marketplace: enable the plugins that fit your work, and your repository's own rules win wherever
+they say otherwise.
 
 ## Plugins
 
@@ -10,13 +12,19 @@ place. aidd is the `dexpace` Claude Code plugin marketplace.
 | `aidd` | the root | any language and any kind of project |
 | `aidd-go` | `go/` | Go |
 | `aidd-jvm` | `jvm/` | Java and Kotlin on the JVM |
+| `aidd-compilers` | `compilers/` | parsers, compilers, code generators, schema tools and linters, in any language |
+| `aidd-dexpace` | `dexpace/` | dexpace's own way of working: review in rounds, squash-merged stacks, its styleguide and rule format |
 | `dexpace-styleguide` | [dexpace/styleguide](https://github.com/dexpace/styleguide) | the per-language styleguides |
 
 A plugin for one language or kind of project depends on the plugins it narrows, so `aidd-go`
 brings `aidd` with it. The marketplace lists a plugin once it holds something:
 `.claude-plugin/marketplace.json` is the current list, and `claude plugin details <plugin>@dexpace`
-lists a plugin's skills and what each costs a session. A platform plugin's skills are the
-`<platform>-` halves of the root's, such as `go-verifying-changes` beside `verifying-changes`.
+lists a plugin's skills and what each costs a session. A narrower plugin's skills are the halves of
+the root's that hold there alone, under its folder's name, such as `go-verifying-changes` beside
+`verifying-changes`.
+
+Most people want `aidd` and the plugin for their language. `aidd-dexpace` is how one team works:
+enable it if you want its exhaustive reviews, and leave it off otherwise.
 
 ## Install
 
@@ -45,9 +53,9 @@ and add the plugins for its language beside `aidd`. A repository whose `.gitigno
 
 ## Using a skill
 
-A skill loads when its description matches the work, or by name: `/aidd:shipping-prs`. Each one
-says what it needs the repository to supply, such as its gate command, and the repository's own
-`CLAUDE.md` and skills win wherever they say otherwise.
+A skill loads when its description matches the work, or by name: `/aidd:shipping-prs`. The root
+skills need no setup: each lists what a repository can supply, such as its gate command, and what it
+does without it. To set one, say it in your repository's `CLAUDE.md`.
 
 ## Contributing
 

@@ -5,9 +5,11 @@ This file guides a coding agent working in this repository. Claude Code loads it
 
 ## What aidd is
 
-aidd (AI-driven development) is the source of truth for the agent skills and plugins dexpace
-repositories share. It is the `dexpace` Claude Code plugin marketplace: a repository enables the
-plugins that fit it, and keeps in its own `.claude/skills` only what is true of it alone.
+aidd (AI-driven development) is a set of agent skills and plugins for any developer, and the source
+of truth for those dexpace repositories share. It is the `dexpace` Claude Code plugin marketplace: a
+repository enables the plugins that fit it, and keeps in its own `.claude/skills` only what is true
+of it alone. Someone who has never heard of dexpace can enable any plugin but `aidd-dexpace` and
+find nothing in it that assumes dexpace, bar what the platform plugins still hold.
 
 A skill lands here when it holds in more than one repository. The first skills came out of
 `dexpace/morphic` and `dexpace/java-sdk`, which had grown the same skills apart.
@@ -22,7 +24,9 @@ Every plugin folder has one shape: `.claude-plugin/plugin.json`, then `skills/`,
 | the root | `aidd` | any language, any kind of project |
 | `<platform>/` | `aidd-<platform>` | one language or runtime (`go/`, `jvm/`) |
 | `<domain>/` | `aidd-<domain>` | one kind of project, in any language (an API, a CLI, an SDK) |
+| `compilers/` | `aidd-compilers` | a domain: code that reads, transforms or writes a formal format |
 | `<platform>/<domain>/` | `aidd-<platform>-<domain>` | both |
+| `dexpace/` | `aidd-dexpace` | how dexpace works: review rounds, squash and stack mechanics, its styleguide, its rule format |
 
 A plugin's name is `aidd` and its folder's path, each `/` a `-`. Its `plugin.json` lists in
 `dependencies` the plugins it narrows (`aidd-go` lists `aidd`; `aidd-go-cli` would list `aidd`,
@@ -43,10 +47,17 @@ Take the first that fits.
 
 1. **It names one repository's files, commands, invariants or history as its subject.** It stays in
    that repository.
-2. **It holds in any language and any kind of project.** The root.
+2. **It says how dexpace chose to work, where another team could rightly choose otherwise.** A merge
+   strategy, a label policy, a number of review rounds, a style guide: `dexpace/`.
 3. **It holds for one language or runtime.** That platform's folder.
 4. **It holds for one kind of project.** That domain's folder, or `<platform>/<domain>/` when it
    holds for one language too.
+5. **It holds in any language and any kind of project.** The root.
+
+The root comes last because a lesson always looks general to whoever just learned it. Before a rule
+goes there, name two projects unlike the one it came from, such as a web service and a mobile app,
+and say what each would do with it. A rule that needs its example changed to fit them is reworded
+first; one that leaves either with nothing to do goes to a narrower folder.
 
 A skill that is mostly general and partly specific is split: the general part here, the rest in the
 narrower plugin or in the repository's own skill.
@@ -56,6 +67,8 @@ narrower plugin or in the repository's own skill.
 A skill here runs in another repository. Its own `CLAUDE.md`, `AGENTS.md` and skills override
 what a skill here says, and a skill here names what it needs the repository to supply, such as its
 gate command or its rule for a breaking change, under a heading **What the repository supplies**.
+Each item there says what to do when the repository supplies nothing, so that a skill works in a
+repository that has never heard of it.
 A repository keeps those answers, and where it departs from the skill, in a skill of its own named
 `<repository>-<skill>`, such as `morphic-shipping-prs` beside `aidd:shipping-prs`.
 
@@ -99,7 +112,11 @@ A skill is `skills/<name>/` in its plugin's folder: `SKILL.md`, and as it needs 
   with the folder when the skill loads, and `<skill-dir>` in a reference, which nothing replaces.
 - **No one repository.** Write `<base>` for the branch a change targets and `{owner}/{repo}` where
   `gh api` fills them in. A repository's own command is something the skill says the repository
-  supplies.
+  supplies. The lint refuses a dexpace repository named in the root but as evidence.
+- **Effort fits the change.** A skill says what a small change may skip, and a reference that holds
+  only for some changes says which, so that nothing loads it for the others.
+- **Words a newcomer knows.** A term of art, such as *plant* or *oracle*, is defined in the
+  `SKILL.md` that uses it.
 - **Scripts.** Executable Python 3.14, standard library only, opening with
   `#!/usr/bin/env python3.14` and a PEP 723 block, each beside a `test_<name>.py`, run as
   `python3.14 ${CLAUDE_SKILL_DIR}/scripts/<name>.py`.
@@ -148,7 +165,8 @@ context, both meant, so CI fails on any other warning instead of passing `--stri
 
 ## Commits
 
-Changes follow `aidd:shipping-prs`, the skill this repository ships for the rest: Conventional
+Changes follow `aidd:shipping-prs` and `aidd-dexpace:dexpace-shipping-prs`, and an edited rule
+`aidd-dexpace:dexpace-curating-skills`, the skills this repository ships for the rest: Conventional
 Commits, imperative, at most 72 characters, scoped to the skill or plugin a change touches
 (`feat(shipping-prs): ...`, `ci: ...`), and no session artifacts in any text. A commit or PR may
 carry the attribution lines an agent tool adds, as `aidd:shipping-prs` leaves to each repository.
