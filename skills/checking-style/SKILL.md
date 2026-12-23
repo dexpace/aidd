@@ -40,7 +40,8 @@ at most a `suggestion:`.
 2. Read the parts of the guide for what the change adds: a name, a type, an error, a test, a
    comment. The language's own skill, such as `go-checking-style`, `java-checking-style` or
    `kotlin-checking-style`, where the repository enables one, says what its tools leave to review.
-3. Where a line looks like a breach, read the rule's exceptions, then the repository's departures.
+3. Where a line looks like a breach, read the rule's exceptions, then the repository's departures:
+   one is followed, not reported.
 4. A finding names the rule, the file and line, and what the rule says, ranked by
    `aidd:reviewing-prs/references/findings.md#rank-by-what-was-shown`.
 

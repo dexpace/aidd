@@ -22,9 +22,11 @@ repository's own `CLAUDE.md`, `AGENTS.md` and skills come first.
 Take the first that fits. A tracker's, plan's or handoff's lessons take it too, before its state
 next changes (`references/recorded-lessons.md#recorded-lesson-goes-to-the-skills`).
 
-1. **A check.** If a test or lint can catch it, write or propose that check.
+1. **A check.** If a test or lint can catch it, write or propose that check. A proposed one keeps a
+   rule naming its issue until it lands.
 2. **A script**, only to hold an invariant through a crash, count or compare exactly, or check every
-   member of a large set no one command lists. Otherwise the command goes beside the rule.
+   member of a large set no one command lists, printing facts, not verdicts. Otherwise the command
+   goes beside the rule.
 3. **A rule in a skill**, the narrowest whose trigger fires when the lesson applies. If none does,
    widen a description or add a skill: a rule no trigger reaches is never read.
 4. **`CLAUDE.md` or `AGENTS.md`**, for what every session needs, as each line costs every session.

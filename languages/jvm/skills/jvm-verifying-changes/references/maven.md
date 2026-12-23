@@ -9,15 +9,16 @@ A Maven run answers for the phase it reached, in the modules it built. Each rule
 
 - **Rule.** Run one test as
   `mvn test -pl <module> -am -Dtest='<Class>#<method>' -Dsurefire.failIfNoSpecifiedTests=false`. A
-  kill is a `<class>.<method> ... <<< FAILURE!` line, or
-  `<<< ERROR!` for an exception, from a mutant that compiled. `COMPILATION ERROR`, `Tests run: 0`, a
-  module failing before Surefire ran and a run an outer `timeout` ended are no verdict. As that flag
-  lets a misspelt test pass, see its class in `<module>/target/surefire-reports/TEST-<FQCN>.xml`.
-  Maven reruns tests each time, so it needs no rerun flag.
+  kill is a `<class>.<method> ... <<< FAILURE!` line, or `<<< ERROR!` for an exception, from a
+  mutant that compiled. `COMPILATION ERROR`, `Tests run: 0`, a module failing before Surefire ran
+  and a run an outer `timeout` ended are no verdict. As that flag lets a misspelt test pass, delete
+  `<module>/target/surefire-reports/TEST-<FQCN>.xml` before each run and see it written again: a run
+  matching nothing leaves the last one's.
 - **Why.** Without the flag, `-am` fails in the first sibling holding no such test, with
   `No tests matching pattern`, before the module under test
   (https://maven.apache.org/surefire/maven-surefire-plugin/test-mojo.html).
-- **Probe.** A misspelt `-Dtest` with the flag exits 0 and writes no report.
+- **Probe.** A misspelt method exits 0 over a planted defect, and with the report deleted first
+  writes none.
 
 ## Build a module's siblings with it, or test their last install
 `module-run-builds-its-siblings`

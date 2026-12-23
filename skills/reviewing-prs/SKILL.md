@@ -11,26 +11,28 @@ The repository's own `CLAUDE.md`, `AGENTS.md` and skills come first.
 
 - Its gate. Without one named, the CI run on the change's head
   (`references/findings.md#ci-is-the-gate`).
-- Its specification, for the angle naming it. Without one, its docs.
+- Its specification, if any. Without one, its docs.
 - Whether findings get posted. Without a rule, report them here and post only when asked
   (`references/findings.md#posted-findings`).
 
 ## Read the tree as it will merge
 
 ```bash
-git fetch origin "+pull/<N>/head:refs/review/<N>" "+refs/heads/<base>:refs/remotes/origin/<base>"
-b=$(git rev-parse origin/<base>) main=$b
-git worktree add --detach <dir> refs/review/<N> && git -C <dir> merge --no-edit "$b"
+git fetch origin "+pull/<N>/head:refs/review/<N>" "+refs/heads/<base>:refs/remotes/origin/<base>" \
+  "+refs/heads/<default>:refs/remotes/origin/<default>" &&
+  { [ "$(git rev-parse --is-shallow-repository)" = false ] || git fetch --unshallow origin; } &&
+  b=$(git rev-parse origin/<base>) && main=$(git rev-parse origin/<default>) &&
+  git worktree add --detach <dir> refs/review/<N> && git -C <dir> merge --no-edit "$b"
 ```
 
-`$b` is the branch the change targets and `$main` the default branch, one commit unless the change
-is stacked. A local branch is added by its name, uncommitted work is read in place by
-`git diff HEAD`, and another host has its own ref for `pull/<N>/head`. A conflict is a finding.
+`$b` is the branch the change targets and `$main` the default one. A local branch is added by its
+name, uncommitted work read in place by `git diff HEAD`; another host has its own ref for
+`pull/<N>/head`. A conflict is a finding.
 
 ## Match the review to the change
 
 Run each angle whose row the change meets, Correctness first, loading its reference only then. Name
-those left out in a line.
+the rest in a line.
 
 | Angle | Run it when the change |
 |---|---|
@@ -52,7 +54,7 @@ those left out in a line.
 
 `go-reviewing-prs`, `jvm-reviewing-prs` and `language-tooling-reviewing-prs` add to these where the
 repository enables them. An angle ends by naming its **matrix**, the items it must check, each a
-**cell**: use it as a checklist, and report any cell left unchecked.
+**cell**: report any left unchecked.
 
 ## Findings
 

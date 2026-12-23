@@ -27,7 +27,7 @@ repository enables one. The repository's own `CLAUDE.md`, `AGENTS.md` and skills
 | a timeout, or a `Duration` converted to a number | `references/design-rules.md#short-timeout-rounds-up` |
 | work handed to another thread | `references/design-rules.md#blocking-work-names-its-executor` |
 | a method returning a `CompletableFuture` | `references/design-rules.md#cancel-reaches-the-work`; it fails through the future, throwing only for a caller's bad argument |
-| a read loop over an `InputStream`, a channel or another source | `references/design-rules.md#pump-rejects-zero-read` |
+| a read loop over an `InputStream`, a channel or another source, or a call copying one | `references/design-rules.md#pump-rejects-zero-read`, `references/design-rules.md#library-copy-trusts-its-stream` |
 | a failure raised while another is in flight | `aidd:designing-code/references/boundaries.md#secondary-failure-keeps-the-original` |
 | a `Stream` over closeable resources | its release registered with `onClose` (`aidd:designing-code/references/boundaries.md#views-release-on-every-exit`) |
 | `Duration` or `*Exact` arithmetic on a number from outside | `aidd:designing-code/references/boundaries.md#outside-numbers-cannot-overflow`: `Duration.ofMinutes`, `toNanos` and `multiplyExact` throw `ArithmeticException` |

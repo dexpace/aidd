@@ -23,6 +23,7 @@ first.
 | test T catches defect D | `go test -count=1 -run '^T$' ./<pkg>` on the plant prints `--- FAIL: T` (`references/mutation.md#go-test-lines-that-are-no-verdict`) |
 | test T catches D, tree unwritten | plant through `go test -overlay` (`references/mutation.md#overlay-before-a-copy`), within `references/mutation.md#overlay-reaches-the-compiler-alone` |
 | race-free | `go test -race -count=1 ./<pkg>` per touched package (`references/toolchain.md#race-before-done`); a planted race's rate by `references/mutation.md#race-detector-kill-rate` |
+| builds on each system it targets | `GOOS=<os> go vet ./...` for each, since a plain run reads no other system's files |
 | covered | each package's own tests, through the gate's judge (`references/toolchain.md#coverage-per-package`) |
 | a library canary bites | `references/mutation.md#library-mutants-modfile` |
 | a run was cached or not | `references/toolchain.md#cache-probe-holds-the-environment` |

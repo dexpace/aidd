@@ -56,6 +56,7 @@ git fetch -q origin "+refs/heads/$h:refs/remotes/origin/$h" 2>/dev/null
 
 - Run the branch's first review round before its first push
   (`aidd-dexpace:dexpace-reviewing-prs`); the opened PR's review is its second.
+- Work in a worktree of your own, as another session can move a shared one's branch.
 - Merge a stacked branch's base, then `origin/main`; never rebase a pushed branch.
 - The body holds Summary, Test plan and, where a break puts `!` in the title, Breaking.
 - Open the PR without labels (`references/commits-and-prs.md#pr-takes-no-labels`), and settle its

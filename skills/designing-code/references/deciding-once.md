@@ -61,8 +61,8 @@ sending HTTP requests, and waits here for a domain plugin to move to (dexpace/ai
   by.
 - **Why.** A memo keyed a decision by schema alone while reading the context's dialect rules,
   leaking the first caller's dialect across documents (dexpace/morphic#1996, dexpace/morphic#2093).
-- **Probe.** List what the reading and its callees read beyond their arguments; each that can differ
-  between callers sits in the key.
+- **Probe.** List everything the result depends on, the reading's own arguments and what it and its
+  callees read beside them; each that can differ between callers sits in the key.
 
 ## Decide once the precedence of the keys a log event merges from several sources
 `one-precedence-for-merged-keys`

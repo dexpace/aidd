@@ -27,9 +27,11 @@ gh api repos/dexpace/styleguide/contents/<guide> --jq '.[].name'
 gh api -H 'Accept: application/vnd.github.raw' repos/dexpace/styleguide/contents/<guide>/<file> | grep -n '^### '
 ```
 
-A repository holding the styleguide as a submodule may read its copy, at the revision it pins. Which
-chapters a change calls for is in `references/go.md` for Go and `references/kotlin.md` for Kotlin;
-for another language, read the guide's list.
+Read each rule to its **Enforcement** line: the heading only finds it, and its exceptions are in its
+body. A finding names the guide and the rule's number. A repository holding the styleguide as a
+submodule may read its copy, at the revision it pins. Which chapters a change calls for is in
+`references/go.md` for Go and `references/kotlin.md` for Kotlin; for another language, read the
+guide's list.
 
 ## References
 

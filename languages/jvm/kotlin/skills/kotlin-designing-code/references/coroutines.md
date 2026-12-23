@@ -6,15 +6,17 @@ by its own rules.
 ## Let `CancellationException` out of every catch around suspending code
 `cancellation-is-rethrown`
 
-- **Rule.** A `catch (e: Exception)`, a `catch (e: Throwable)` or a `runCatching` around a suspend
-  call rethrows `CancellationException` first, or catches the failures it can handle by name.
-  `withTimeout` throws a subtype of it, so code answering its own timeout uses `withTimeoutOrNull`.
-  A loop that suspends nowhere calls `ensureActive()` each turn.
+- **Rule.** A `runCatching` or a `catch` of `Throwable`, `Exception`, `RuntimeException` or
+  `IllegalStateException` around a suspend call rethrows `CancellationException` first, as on the
+  JVM that extends all four. Else catch by name the failures it can handle. `withTimeout` throws a
+  subtype of it, so code answering its own timeout uses `withTimeoutOrNull`. A loop that suspends
+  nowhere calls `ensureActive()` each turn.
 - **Why.** A coroutine cancelled in its first of three turns ran all three, `runCatching` around its
-  `delay` having swallowed the cancellation; with the exception rethrown it ran none further
+  `delay` having swallowed the cancellation; with the exception rethrown it ran none further. A
+  `catch (e: IllegalStateException)` let one run on too
   (https://kotlinlang.org/docs/cancellation-and-timeouts.html).
-- **Probe.** `git grep -nE 'runCatching|catch \((e|t|_|ex): (Exception|Throwable)' -- '*.kt'` lists the
-  sites; cancel a coroutine inside each, and the code after it does not run.
+- **Probe.** `git grep -nE 'runCatching|catch \((e|t|_|ex): (Throwable|(Runtime|IllegalState)?Exception)\)' -- '*.kt'`
+  lists the sites; cancel a coroutine inside each, and the code after it does not run.
 
 ## Run a blocking call from a coroutine where a cancel can interrupt it
 `blocking-call-is-interruptible`

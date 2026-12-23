@@ -1,7 +1,8 @@
 # Findings
 
 What a finding rests on, how it is ranked and disproved, how a fix is chosen and checked, and what
-is posted. Each angle's reference says what to look for.
+is posted. Each angle's reference says what to look for. A limitation the change states is still an
+`issue:` where a valid input shows the head worse than the base.
 
 ## Read the gate from CI, and run locally only what CI cannot
 `ci-is-the-gate`

@@ -116,7 +116,8 @@ Where Java's standard library or syntax does other than it reads. Each Why gives
   (https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html); JDK 18 made
   UTF-8 the default (https://openjdk.org/jeps/400).
 - **Probe.** Run the tests with `-Duser.language=tr`, and on JDK 17 or earlier with
-  `-Dfile.encoding=ISO-8859-1`: each passes.
+  `-Dfile.encoding=ISO-8859-1`: each passes. Gradle passes these on; Maven's test JVM takes them
+  only through `-DargLine=-Duser.language=tr`, so have one test print `Locale.getDefault()`.
 
 ## Hold a moment as an `Instant`, and read the time from a `Clock`
 `moment-is-an-instant`

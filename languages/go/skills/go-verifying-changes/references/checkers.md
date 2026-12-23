@@ -8,7 +8,7 @@ analyzer, architecture test or source scan of its own reads only the first rule.
 `golangci-lint-caps-off`
 
 - **Rule.** Run a probe of a golangci-lint rule as
-  `golangci-lint run --allow-serial-runners --enable-only <linter> --max-same-issues=0 --max-issues-per-linter=0 --uniq-by-line=false <packages>`:
+  `golangci-lint run --allow-serial-runners --enable-only <linters> --max-same-issues=0 --max-issues-per-linter=0 --uniq-by-line=false <packages>`:
   by default it reports at most three findings of one text, fifty of one linter and one of any line,
   and says nothing of the rest
   (`aidd:verifying-changes/references/checkers.md#lint-probe-lists-every-finding`).

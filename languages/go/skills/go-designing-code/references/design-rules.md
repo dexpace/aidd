@@ -13,7 +13,9 @@ names a repository's work, it gives what a run on go1.27.5 showed.
   returned.
 - **Why.** Wrapped with `%w`, a missing file matched `fs.ErrNotExist` by `errors.Is` and not by
   `==`; wrapped with `%v`, by neither (https://pkg.go.dev/errors).
-- **Probe.** `golangci-lint run --default none -E errorlint ./...` lists each comparison and verb.
+- **Probe.** golangci-lint's `errorlint`, run by
+  `aidd-go:go-verifying-changes/references/checkers.md#golangci-lint-caps-off`, lists each
+  comparison and verb.
 
 ## Return a literal `nil`, never a nil pointer, as an error
 `nil-pointer-is-no-nil-error`
@@ -23,8 +25,9 @@ names a repository's work, it gives what a run on go1.27.5 showed.
   type, which is not nil. Declare results and helpers as `error`, not as the concrete type.
 - **Why.** `var e *MyError; return e` from a function returning `error` passed the caller's
   `err != nil` (https://go.dev/doc/faq).
-- **Probe.** `git grep -nE '^func .*\) \(?([^()]*, )?\*[A-Za-z]*Err(or)?\)? +\{' -- '*.go'` lists the
-  functions returning a concrete error; a test of each caller asserts `err == nil` on success.
+- **Probe.** `git grep -nE '^func .*\) \(?([^()]*, )?\*[A-Za-z.]*Err(or)?\)? +\{' -- '*.go'` lists
+  the functions returning a concrete error so named; a test of each caller asserts `err == nil` on
+  success.
 
 ## Give each goroutine a way out before starting it
 `goroutine-has-a-way-out`
@@ -117,8 +120,9 @@ names a repository's work, it gives what a run on go1.27.5 showed.
   the difference of two parsed times.
 - **Why.** A time was not `==` to itself after `Round(0)` or `UTC()`, and was `Equal` to both
   (https://pkg.go.dev/time).
-- **Probe.** `golangci-lint run --default none -E staticcheck ./...` reports a `time.Time` compared
-  by `==` as QF1009.
+- **Probe.** golangci-lint's `staticcheck`, run by
+  `aidd-go:go-verifying-changes/references/checkers.md#golangci-lint-caps-off`, reports each
+  `time.Time` compared by `==` as QF1009.
 
 ## Read what a loop's closure captures by the module's `go` line
 `go-line-decides-the-loop-variable`

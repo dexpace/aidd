@@ -41,9 +41,13 @@ angle's **matrix** is all its cells, each filled by a run or a reason, or named 
 
 One reader runs the angles in order unless asked to fan out
 (`references/readers.md#fan-out-an-angle-to-a-reader`). The Claims and process angle also runs the
-push checklist of `aidd-dexpace:dexpace-shipping-prs` without its push, and
+push checklist of `aidd-dexpace:dexpace-shipping-prs` without its push, its `--pushed` naming the
+head the setup fetched, or `origin/<branch>` before the PR exists
+(`aidd-dexpace:dexpace-shipping-prs/references/commits-and-prs.md#pushed-subject-is-disclosed`), and
 `aidd-dexpace:dexpace-shipping-prs/references/trial-merges.md#trial-merge-open-prs`. A change to a
-skill takes `aidd-dexpace:dexpace-curating-skills/references/editing-rules.md`.
+skill takes `aidd-dexpace:dexpace-curating-skills/references/editing-rules.md`,
+`aidd-dexpace:dexpace-curating-skills/references/rule-format.md#heading-matches-the-rule` and
+`aidd-dexpace:dexpace-curating-skills/references/rule-format.md#each-rule-is-routed`.
 
 ## Report
 

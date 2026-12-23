@@ -19,9 +19,10 @@ Defaults that make a check look stricter than it is. A rule here yields to the r
 
 - **Rule.** Without a configuration, golangci-lint 2 runs `errcheck`, `govet`, `ineffassign`,
   `staticcheck` and `unused`. A cause wrapped with `%v`, an error compared by `==`, a response body
-  left open and a request with no context pass it: hold those in review, or run
-  `golangci-lint run --default none -E errorlint,bodyclose,noctx ./...` and read the change's lines.
-  `golangci-lint linters` prints what a repository's configuration turns on.
+  left open and a request with no context pass it: hold those in review, or run `errorlint`,
+  `bodyclose` and `noctx` by
+  `aidd-go:go-verifying-changes/references/checkers.md#golangci-lint-caps-off` and read the change's
+  lines. `golangci-lint linters` prints what a repository's configuration turns on.
 - **Why.** A file holding the first three drew no finding on them from the defaults, and one on each
   from `errorlint` or `bodyclose` (https://golangci-lint.run/docs/linters/).
 - **Probe.** Plant `err == io.EOF` over a wrapped error in a throwaway worktree: the gate fails, or

@@ -6,17 +6,30 @@ What the JVM's own threads, futures and streams do that surprises, in Java and K
 ## End a read loop on -1, and know what a 0-byte read means there
 `pump-rejects-zero-read`
 
-- **Rule.** Copy a stream by the library's own call where it has one: `transferTo`, `readAllBytes`,
-  Kotlin's `copyTo`. A loop written by hand over a blocking stream ends on `-1`, advances on a
-  positive count, and throws `IOException` on `0` for a non-empty buffer, which the stream's
-  contract forbids: testing only `!= -1` spins there, and ending on `0` truncates. On a non-blocking
-  channel `0` means nothing is ready: go back to the selector.
+- **Rule.** A loop over a blocking stream ends on `-1`, advances on a positive count, and throws
+  `IOException` on `0` for a non-empty buffer, which the stream's contract forbids: testing only
+  `!= -1` spins there, and ending on `0` truncates. On a non-blocking channel `0` means nothing is
+  ready: go back to the selector. A library call in the loop's place takes
+  `references/design-rules.md#library-copy-trusts-its-stream`.
 - **Why.** A pump took `0` as end of stream (dexpace/java-sdk#13) and a drain spun on it
   (dexpace/java-sdk#14); a non-blocking `Pipe` source asked for 16 bytes returns 0
   (https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/channels/ReadableByteChannel.html).
 - **Probe.** `git grep -n -A2 -E 'while \(.*\.read\(|= *[[:alnum:]_]+\.read\(' -- '*.java' '*.kt'`
   lists the loops; a source returning `0` for a non-empty buffer makes each blocking one fail at
   once.
+
+## Copy by a library call only a stream known to keep its contract
+`library-copy-trusts-its-stream`
+
+- **Rule.** `transferTo`, `readAllBytes`, `readNBytes` and Kotlin's `copyTo` loop until `-1`, so they
+  spin for ever on a stream returning `0`. Call them on a stream the JDK, or a library known to keep
+  the contract, made. For one a caller or a plug-in supplies, keep the guarded loop of
+  `references/design-rules.md#pump-rejects-zero-read`, and never replace it by one of these.
+- **Why.** Over a stream whose `read` returned 0, each was still running when stopped, after
+  millions of reads
+  (https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/InputStream.html).
+- **Probe.** `git grep -nE '(transferTo|readAllBytes|readNBytes|copyTo)\(' -- '*.java' '*.kt'` lists
+  the calls; each whose stream comes from outside gives way to the loop.
 
 ## Tell cancellation from a timeout by the interrupt flag, never by type alone
 `interrupt-or-timeout-by-flag`
