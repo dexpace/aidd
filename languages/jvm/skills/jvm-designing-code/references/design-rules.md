@@ -1,118 +1,89 @@
 # JVM design rules
 
-The rules only the JVM has, for Kotlin and Java: what a builder accepts; what a Java caller needs of
-Kotlin; how a suppressed failure is attached; how a read loop ends; how interrupts and cancellation
-travel. `aidd:designing-code` holds every other design rule, and holds on the JVM too.
+What the JVM's own threads, futures and streams do that surprises, in Java and Kotlin alike.
+`aidd:designing-code` holds every other design rule, and holds on the JVM too.
 
-## Reject at build() what no call can honour, and drop nothing silently
-`builder-rejects-unusable-settings`
-
-- **Rule.** `build()` rejects a setting that would make each call throw or that the implementation
-  cannot apply, with an `IllegalArgumentException` naming it: a zero or negative timeout, a negative
-  count, a proxy type it cannot route. A positive duration under the native unit clamps up to it,
-  never truncating to zero. A value dropped for a fallback the specification names is logged at
-  WARN.
-- **Why.** A negative retry count meant "use the default" until dexpace/java-sdk#209; a zero
-  response timeout builds and every request throws, and one client drops a sub-millisecond timeout
-  (dexpace/java-sdk#329); a SOCKS proxy on the JDK transport goes direct, unlogged
-  (dexpace/java-sdk#278).
-- **Probe.** Build with a zero timeout, a negative count and a proxy type the implementation cannot
-  route: each `build()` throws, never the first call.
-
-## Declare each checked exception with `@Throws` for Java callers
-`throws-declared-for-java-callers`
-
-- **Rule.** Kotlin code a Java caller reaches declares each checked exception it can throw with
-  `@Throws`, constructors included: without it `javac` refuses a `catch` of that exception, and the
-  failure escapes the caller's handler. A checked exception the contract does not name is mapped to
-  one it does, with the original as cause, as a `URISyntaxException` maps to `IOException`
-  (`aidd:designing-code/references/boundaries.md#failures-surface-as-the-declared-type`).
-- **Why.** Java cannot catch the `NoSuchFileException` a file body's constructor throws
-  (dexpace/java-sdk#298).
-- **Probe.** A Java test calling each public member inside `try { … } catch (<checked exception> e)`
-  compiles.
-
-## Check a Java implementation's return for null inside the scope that releases the resource
-`java-null-inside-the-release-scope`
-
-- **Rule.** Where Kotlin calls a `fun interface` or SPI a Java class may implement while it holds a
-  response or stream, it checks each return declared non-null for `null` inside the scope that
-  closes the resource, and fails naming the implementation. Kotlin inserts no null check on such a
-  return, so the `NullPointerException` or `NoWhenBranchMatchedException` is thrown outside that
-  scope and the resource stays open.
-- **Why.** A Java event mapper returning `null` fails with `NoWhenBranchMatchedException` and leaves
-  the stream open (dexpace/java-sdk#309); a Java pagination strategy returning `null` throws
-  `NullPointerException` and leaks the page response (dexpace/java-sdk#477).
-- **Probe.** An implementation built by `java.lang.reflect.Proxy` to return `null`, over a
-  close-counting resource: the call fails naming it, and the resource is closed once.
-
-## Attach a suppressed failure through Kotlin's extension, never the JDK member's reference
-`add-suppressed-skips-self`
-
-- **Rule.** Attach a secondary failure
-  (`aidd:designing-code/references/boundaries.md#secondary-failure-keeps-the-original`) by calling
-  `t.addSuppressed(x)`, Kotlin's extension that skips `x === t`, never through the reference
-  `t::addSuppressed`, the JDK member that throws on self-suppression.
-- **Why.** A retry step's `exception::addSuppressed` threw on a reused exception
-  (dexpace/java-sdk#222, dexpace/java-sdk#508).
-- **Probe.** `git grep -n '::addSuppressed' -- ':(glob)**/src/main/**'` lists none; a cleanup that throws the
-  in-flight instance leaves the original surfacing.
-
-## End a read loop on -1 only, and throw on a 0-byte read
+## End a read loop on -1, and know what a 0-byte read means there
 `pump-rejects-zero-read`
 
-- **Rule.** A loop pumping an `InputStream`, a channel or a `Source` handles three results: `-1`
-  ends it, a positive count advances it, and `0` for a positive request throws `IOException` naming
-  the contract violation. A loop testing only `!= -1` or `< 0` spins; one ending on `0` truncates.
-  A test's zero-read source is the buffered type itself, where a wrapper reads a wrapped `0` as
-  `-1`.
-- **Why.** A pump took `0` as end of stream until dexpace/java-sdk#13; a body drain spun until
-  dexpace/java-sdk#80 (dexpace/java-sdk#14); an error-body buffer and a discard loop still spin
-  (dexpace/java-sdk#476).
-- **Probe.** `git grep -n -A2 -E 'while \(.*\.read\(|= *[[:alnum:]_]+\.read\(' -- ':(glob)**/src/main/**'`
-  lists the loops, each with a zero check; a source returning `0` for a positive request makes
-  each fail at once.
+- **Rule.** Copy a stream by the library's own call where it has one: `transferTo`, `readAllBytes`,
+  Kotlin's `copyTo`. A loop written by hand over a blocking stream ends on `-1`, advances on a
+  positive count, and throws `IOException` on `0` for a non-empty buffer, which the stream's
+  contract forbids: testing only `!= -1` spins there, and ending on `0` truncates. On a non-blocking
+  channel `0` means nothing is ready: go back to the selector.
+- **Why.** A pump took `0` as end of stream (dexpace/java-sdk#13) and a drain spun on it
+  (dexpace/java-sdk#14); a non-blocking `Pipe` source asked for 16 bytes returns 0
+  (https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/channels/ReadableByteChannel.html).
+- **Probe.** `git grep -n -A2 -E 'while \(.*\.read\(|= *[[:alnum:]_]+\.read\(' -- '*.java' '*.kt'`
+  lists the loops; a source returning `0` for a non-empty buffer makes each blocking one fail at
+  once.
 
 ## Tell cancellation from a timeout by the interrupt flag, never by type alone
 `interrupt-or-timeout-by-flag`
 
 - **Rule.** Code mapping an I/O failure decides cancellation by
-  `Thread.currentThread().isInterrupted` or a flag the cancel path set, never by type alone: a
+  `Thread.currentThread().isInterrupted()` or a flag the cancel path set, never by type alone: a
   `SocketTimeoutException`, a subtype of `InterruptedIOException`, and an `InterruptedIOException`
   with no interrupt pending are retryable timeouts that leave the flag clear. A
-  `ClosedByInterruptException`, an `IOException` but no `InterruptedIOException`, maps to
-  `InterruptedIOException` with the flag kept. A test drives each.
+  `ClosedByInterruptException`, an `IOException` but no `InterruptedIOException`, is a cancellation
+  too. A test drives each.
 - **Why.** A transport set the caller's flag on a read timeout until dexpace/java-sdk#209; a retry
   step sets it after a client's `InterruptedIOException("timeout")` and stops retrying
   (dexpace/java-sdk#248); an interrupt during a file body's write surfaces as a retryable
   `ClosedByInterruptException` (dexpace/java-sdk#297).
-- **Probe.** A retry step whose client throws one `InterruptedIOException("timeout")` on a clear flag
-  retries and leaves the flag clear; on an interrupted thread, a file body's write fails as
-  `InterruptedIOException`.
+- **Probe.** `InterruptedIOException("timeout")` on a clear flag reads as a timeout and leaves it
+  clear; a `FileChannel` write on an interrupted thread reads as a cancellation.
 
-## Set the interrupt flag only to restore one this code caught, and check it before each re-send
+## Set the interrupt flag only to restore one this code caught, and check it in each loop
 `interrupt-flag-only-restored`
 
 - **Rule.** A blocking call catching `InterruptedException` restores the flag and fails as its
   contract says (`InterruptedIOException` from I/O). Code calls `Thread.currentThread().interrupt()`
   only to restore an interrupt it caught, and clears the flag only on a thread it interrupted; a
-  `catch (Throwable)` around user code restores the flag before it completes a future. A retry loop
-  checks the flag before every re-send, zero-delay ones included.
+  `catch (Throwable)` around user code restores the flag before it completes a future. A loop that
+  retries, polls or drains checks the flag before each turn, those with no delay included.
 - **Why.** A future helper cleared the caller's flag when its executor ran the task inline
   (dexpace/java-sdk#259); a zero-delay retry kept re-sending on an interrupted thread
   (dexpace/java-sdk#283); an async token fetch left an interrupted caller's flag clear
   (dexpace/java-sdk#294).
-- **Probe.** A self-interrupting task run through an inline executor leaves the caller's flag set;
-  on an interrupted thread, a zero-delay retry over repeated 503s sends once.
+- **Probe.** A self-interrupting task run through an inline executor leaves the caller's flag set.
 
 ## Return the future whose cancel reaches the work
 `cancel-reaches-the-work`
 
-- **Rule.** A public method returning a `CompletableFuture` hands back the future its cancel hook
-  watches, or one whose completion settles that future. A `thenApply`, `thenCompose` or `handle`
-  derivative cancels only itself and leaves the worker, walk, attempt or timer running.
+- **Rule.** `CompletableFuture.cancel(true)` completes that one future and interrupts nothing: a
+  `supplyAsync` task runs on, and a `thenApply`, `thenCompose` or `handle` derivative cancels only
+  itself. Where a cancel must stop the work, submit the task to an executor, keep its `Future`, and
+  cancel that from the returned future's `whenComplete` when `isCancelled()`; hand back that future,
+  not a derivative. Where a cancel only abandons the result, the documentation says so.
 - **Why.** A paginator's collect-all returned its walk's future through `thenApply`, so cancelling
-  it reached neither the in-flight page nor the walk, while its for-each, returning the walk's own
-  future, aborted both (dexpace/java-sdk#237).
-- **Probe.** `cancel(true)` on the returned future interrupts the task; return a `thenApply { it }`
-  of it instead and the task keeps running.
+  it reached neither the page in flight nor the walk (dexpace/java-sdk#237);
+  https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html
+  says `mayInterruptIfRunning` has no effect.
+- **Probe.** `cancel(true)` on the returned future interrupts a task blocked behind it; return a
+  derivative instead and the task runs on.
+
+## Name an executor for work that blocks
+`blocking-work-names-its-executor`
+
+- **Rule.** Pass an executor to each `supplyAsync`, `runAsync` or `*Async` stage whose task blocks,
+  one sized for blocking or giving each task a virtual thread, and make no blocking call in a
+  `parallelStream()`. With none named they share `ForkJoinPool.commonPool()`, which the whole
+  process gets, at about one thread per processor. Code that creates an executor closes it.
+- **Why.** On four processors, three blocked tasks left an unrelated `supplyAsync` queued past 500
+  ms
+  (https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html).
+- **Probe.** `git grep -nE '(supplyAsync|runAsync|(then|handle|when)[A-Za-z]*Async)\(|parallelStream\(' -- '*.java' '*.kt'`
+  lists each site; one whose task blocks names its executor.
+
+## Round a short timeout up, since zero often means none
+`short-timeout-rounds-up`
+
+- **Rule.** Converting a positive `Duration` to the unit an API takes gives at least one of that
+  unit. `toMillis()`, `toSeconds()` and `TimeUnit` conversions truncate to 0, which
+  `Socket.setSoTimeout`, `URLConnection.setReadTimeout` and JDBC's `setQueryTimeout` read as no
+  limit. A zero or negative timeout a caller passes is refused, or documented as no limit.
+- **Why.** A client dropped a sub-millisecond timeout (dexpace/java-sdk#329);
+  `Duration.ofNanos(500_000).toMillis()` is 0, and a socket given 0 waits for ever
+  (https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/Socket.html).
+- **Probe.** Given that duration against a peer that never answers, the call times out.

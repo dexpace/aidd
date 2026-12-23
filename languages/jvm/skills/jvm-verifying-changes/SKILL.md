@@ -1,43 +1,41 @@
 ---
 name: jvm-verifying-changes
-description: "Use when verifying a change to Kotlin or Java code built by Gradle, beside aidd:verifying-changes: planting a defect and reading a Gradle test run as a verdict, checking a class's bytecode target, coverage per class, a JDK-gated branch, a gate a build script disables, a Jackson adapter, a test's waits, or a Java sample in a doc."
+description: "Use when verifying a change to Java or Kotlin code, beside aidd:verifying-changes: planting a defect and reading a Gradle or Maven test run as a verdict, running one module of several, checking that a new test ran, a class's bytecode target, coverage per class, a JDK-gated branch, a gate a build script disables, a Jackson adapter, or a test's waits."
 ---
 
 # Verifying JVM changes
 
-`aidd:verifying-changes` holds the method; this skill holds what Gradle, the JDK, JUnit and Jackson
-do to it. The repository's own `CLAUDE.md`, `AGENTS.md` and skills come first.
+`aidd:verifying-changes` holds the method; this skill holds what the build tool, the JDK, JUnit and
+Jackson do to it. Read `references/gradle.md` or `references/maven.md`, whichever the repository
+builds with, and not the other. The repository's own `CLAUDE.md`, `AGENTS.md` and skills come first.
 
 ## What the repository supplies
 
-- `<module>` and `<FQCN>`: the Gradle module and the test class a run names.
-- The scope of `./gradlew build` it accepts offline or without a JDK it provisions.
-- Each module's Java target, and the JDKs its test tasks run on.
-- Its failsafe wait for tests, and its convention for an interrupted blocking call.
+- `<gate>`: its whole build. Without one named, `./gradlew build` or `mvn verify` at the root, with
+  the wrapper (`./mvnw`) where it has one.
+- `<module>` and `<FQCN>`: the module and the test class a run names.
+- The JDKs its tests run on. Without a list, those its CI configuration sets up.
+- Its longest wait in a test. Without a rule, 30 seconds.
 
 ## Claim → probe
 
 | Claim | Probe |
 |---|---|
-| test T catches defect D | plant D by `aidd:verifying-changes/references/mutation.md#plant-in-a-throwaway-worktree`; `./gradlew :<module>:test --tests '<FQCN>' --rerun` prints T `FAILED` (`references/mutation.md#gradle-lines-that-are-no-verdict`), and the clean run's report counts its tests (`references/mutation.md#junit-report-counts-the-run`) |
-| a module targets Java N | `javap -v -cp <module>/build/classes/kotlin/main <class>` prints `major version: 52` for Java 8, 55 for 11, 65 for 21 |
-| covered | each changed class in the per-class coverage report (`./gradlew koverHtmlReport` under Kover), not the aggregate floor |
-| an interrupt is honoured | a test interrupts the thread blocked in the call and asserts the interrupt flag and the exception the repository's convention names |
-| a cancel reaches the work | cancel the returned future and assert the native call stopped (`aidd-jvm:jvm-designing-code/references/design-rules.md#cancel-reaches-the-work`) |
-| a JDK-gated branch works | `references/toolchain.md#jdk-gated-branch-runs-in-a-test` |
-| a gate ran | `--console=plain` shows no `SKIPPED` (`references/toolchain.md#gradle-plain-console-shows-skipped`) |
-| done | the root `./gradlew build` on the final head (`references/toolchain.md#module-build-skips-root-tasks`) |
-
-## Habits
-
-- Iterate with `./gradlew :<module>:test --tests '<FQCN>'` on the touched modules; read a verdict
-  only from a `--rerun`.
-- Read each test's outcome in its JUnit report, not the task's status.
+| test T catches defect D | plant D by `aidd:verifying-changes/references/mutation.md#plant-in-a-throwaway-worktree`; Gradle's lines by `references/gradle.md#gradle-lines-that-are-no-verdict`, Maven's by `references/maven.md#maven-lines-that-are-no-verdict` |
+| the new test ran | `references/tests-that-bite.md#new-test-appears-in-the-report` |
+| one module's run saw another's change | Gradle builds it; Maven only by `references/maven.md#module-run-builds-its-siblings` |
+| a module runs on JDK N | `aidd-jvm:jvm-reviewing-prs/references/jvm-angles.md#class-files-at-the-modules-target` |
+| covered | each changed class in the per-class report, JaCoCo's or Kover's, not the aggregate floor |
+| an interrupt is honoured | a test interrupts the thread blocked in the call and asserts the flag and the failure the contract names |
+| a cancel reaches the work | `aidd-jvm:jvm-designing-code/references/design-rules.md#cancel-reaches-the-work` |
+| a JDK-gated branch works | `references/tests-that-bite.md#jdk-gated-branch-runs-in-a-test` |
+| a gate ran | `references/gradle.md#gradle-plain-console-shows-skipped`, `references/maven.md#verify-is-the-gate` |
+| done | `<gate>` on the final head |
 
 ## References
 
-- `references/mutation.md`: Gradle test verdicts and JUnit reports.
-- `references/toolchain.md`: a module's build against the root's, disabled gates and the plain
-  console, JDK-gated branches.
-- `references/tests-that-bite.md`: Jackson adapter routes, bounded waits.
-- `references/claims.md`: Java samples in docs.
+- `references/gradle.md`: Gradle's test verdicts and reports, a module's build against the root's,
+  disabled gates.
+- `references/maven.md`: Maven's test verdicts and reports, one module of several, phases.
+- `references/tests-that-bite.md`: tests that never run, JDK-gated branches, bounded waits, Jackson
+  adapters.

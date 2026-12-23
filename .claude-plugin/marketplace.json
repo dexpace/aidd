@@ -31,7 +31,17 @@
     {
       "name": "aidd-jvm",
       "source": "./languages/jvm",
-      "description": "dexpace engineering skills for Java and Kotlin on the JVM. Use with aidd."
+      "description": "Engineering skills for the JVM, true of Java and Kotlin alike: threads, interrupts, futures, class files, and what Gradle and Maven report. Use with aidd and the plugin for your language."
+    },
+    {
+      "name": "aidd-jvm-http-clients",
+      "source": "./languages/jvm/http-clients",
+      "description": "Engineering skills for code that sends HTTP requests from the JVM, such as an SDK or a transport adapter, in Java or Kotlin. Use with aidd and aidd-jvm."
+    },
+    {
+      "name": "aidd-jvm-kotlin",
+      "source": "./languages/jvm/kotlin",
+      "description": "Engineering skills for Kotlin on the JVM: data classes, platform types, coroutines, what detekt and ktlint leave to review, and Kotlin called from Java. Use with aidd and aidd-jvm."
     },
     {
       "name": "dexpace-styleguide",

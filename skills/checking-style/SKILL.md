@@ -38,8 +38,8 @@ at most a `suggestion:`.
    a check the guide asks for, review holds the guide's value
    (`references/enforcement.md#loosened-tool-left-to-review`).
 2. Read the parts of the guide for what the change adds: a name, a type, an error, a test, a
-   comment. The platform's `go-checking-style` or `jvm-checking-style` skill, where the repository
-   enables one, lists them for its language.
+   comment. The language's own skill, such as `go-checking-style`, `java-checking-style` or
+   `kotlin-checking-style`, where the repository enables one, says what its tools leave to review.
 3. Where a line looks like a breach, read the rule's exceptions, then the repository's departures.
 4. A finding names the rule, the file and line, and what the rule says, ranked by
    `aidd:reviewing-prs/references/findings.md#rank-by-what-was-shown`.

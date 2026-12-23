@@ -9,8 +9,8 @@ Correct comes first: a design that scales and reads well but gives a wrong resul
 Among correct options, code scales with its input, takes the next format, target or caller without a
 rewrite, and stays simple. Lean functional: data in plain values, behaviour in functions of explicit
 inputs returning results and diagnostics, a method only where a type guards its state. The
-repository's own `CLAUDE.md`, `AGENTS.md` and skills come first; the platform's `go-designing-code`
-or `jvm-designing-code` skill adds rules, where the repository enables one, as
+repository's own `CLAUDE.md`, `AGENTS.md` and skills come first; the language's own skill, such as
+`go-designing-code` or `java-designing-code`, adds rules where the repository enables one, as
 `language-tooling-designing-code` does for parsers, code generators and other format tools.
 
 ## What the repository supplies

@@ -1,6 +1,6 @@
 {
   "name": "aidd-jvm",
-  "description": "dexpace engineering skills for Java and Kotlin on the JVM. Use with aidd.",
+  "description": "Engineering skills for the JVM, true of Java and Kotlin alike: threads, interrupts, futures, class files, and what Gradle and Maven report. Use with aidd and the plugin for your language.",
   "author": {
     "name": "dexpace",
     "url": "https://github.com/dexpace"

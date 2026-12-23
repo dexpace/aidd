@@ -11,7 +11,9 @@ they say otherwise.
 |---|---|---|
 | `aidd` | the root | any language and any kind of project |
 | `aidd-go` | `languages/go/` | Go |
-| `aidd-jvm` | `languages/jvm/` | Java and Kotlin on the JVM |
+| `aidd-jvm` | `languages/jvm/` | what Java and Kotlin share: threads, futures, class files, Gradle and Maven |
+| `aidd-jvm-kotlin` | `languages/jvm/kotlin/` | Kotlin on the JVM, and Kotlin called from Java |
+| `aidd-jvm-http-clients` | `languages/jvm/http-clients/` | wrapping an HTTP client on the JVM, as an SDK does |
 | `aidd-language-tooling` | `domains/language-tooling/` | building compilers, parsers, code generators, schema tools or linters, in any language |
 | `aidd-dexpace` | `dexpace/` | dexpace's own way of working: review in rounds, squash-merged stacks, its styleguide and rule format |
 | `dexpace-styleguide` | [dexpace/styleguide](https://github.com/dexpace/styleguide) | the per-language styleguides |
@@ -23,8 +25,9 @@ lists a plugin's skills and what each costs a session. A narrower plugin's skill
 the root's that hold there alone, under its folder's name, such as `go-verifying-changes` beside
 `verifying-changes`.
 
-Most people want `aidd` and the plugin for their language. `aidd-dexpace` is how one team works:
-enable it if you want its exhaustive reviews, and leave it off otherwise.
+Most people want the plugin for their language, which installs what it rests on: `aidd-jvm-java`
+brings `aidd-jvm` and `aidd`. `aidd-dexpace` is how one team works: enable it if you want its
+exhaustive reviews, and leave it off otherwise.
 
 ## Install
 
