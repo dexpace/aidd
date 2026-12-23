@@ -1,22 +1,23 @@
 # HTTP client design rules
 
 What code that sends HTTP requests does with a value it places in a URL path, a body it encodes,
-sends, sends again or decodes, a stream it reads, a response it drops or returns, and a request it
-re-aims where a response says. `aidd:designing-code` holds every other design rule, and holds here
-too.
+sends, sends again or decodes, a stream it reads, and a request it re-aims where a response says.
+`aidd:designing-code` holds every other design rule, and holds here too.
+`charset-from-the-media-type` and `no-read-ahead-on-a-live-source` hold for a server as well, and
+stay here until a plugin covers one.
 
 ## Reject `.` and `..` as a value placed in a URL path
 `path-parameter-rejects-dot-segments`
 
 - **Rule.** Code placing a caller- or server-supplied value into a URL path rejects a value equal to
   `.` or `..`. Percent-encoding the dots is no defence: URL libraries normalise `%2e%2e` as `..`.
-  Where `%` passes through unescaped, as a reserved expansion would, the encoded spellings are
-  rejected too.
+  Where `/` or `%` passes through unescaped, as in a reserved expansion, each segment of the value
+  is checked, encoded spellings included.
 - **Why.** A request assembler turned `id=".."` under `/accounts/{id}/statements` into
   `/accounts/../statements`, which the HTTP client normalised to another resource
   (dexpace/java-sdk#267).
 - **Probe.** Fill a path template's parameter with `..`, then `.`, then `%2e%2e` where `%` passes
-  through: building the request fails for each.
+  through and `x/../../y` where `/` does: building the request fails for each.
 
 ## Encode and decode body text in the charset its media type declares
 `charset-from-the-media-type`
@@ -54,7 +55,7 @@ too.
   (dexpace/java-sdk#13); a transport's fallback re-drove a consumed body (dexpace/java-sdk#82);
   every pagination strategy sends the first request's one-shot body again for page 2
   (dexpace/java-sdk#319).
-- **Probe.** Drive each re-sending path with a one-shot body over a stream without mark support: the
+- **Probe.** Drive each re-sending path with a one-shot body over a stream that cannot rewind: the
   second send declines, and no write runs twice.
 
 ## Read no byte past what the consumer asked for on a live source
@@ -69,22 +70,6 @@ too.
   (dexpace/java-sdk#448).
 - **Probe.** Give the parser a source that throws once its bytes are served: it returns the unit for
   every delimiter spelling.
-
-## Close each response a path drops, and leave open the one it returns
-`close-what-you-abandon`
-
-- **Rule.** At each exit of code holding a response or other closeable (a throw from a caller's
-  predicate, hook, logger or request rebuild, a transform to failure, a cycle or cap stop), what the
-  code drops is closed before the exit, a close failure attached to the one in flight, and what it
-  returns stays open. One close-on-throw guard spans the region, not one per call, and a test per
-  exit counts closes
-  (`aidd:verifying-changes/references/tests-that-bite.md#failure-path-tests-count-closes`).
-- **Why.** A redirect step leaked the 3xx when rebuilding the request threw, then closed the one it
-  returned on a cycle (dexpace/java-sdk@b86a98c, dexpace/java-sdk@796d9b6); a throwing retry
-  predicate leaked until dexpace/java-sdk#13; a throwing redirect predicate still leaks it
-  (dexpace/java-sdk#282).
-- **Probe.** A throwing caller predicate over a 302 whose body counts closes surfaces with one
-  close.
 
 ## Send no credential with a request re-aimed off the seed origin by a response
 `credentials-stay-with-the-seed-origin`
@@ -104,12 +89,12 @@ too.
 `redirect-safety-at-the-choke-point`
 
 - **Rule.** A safety property every request needs (no internal marker header on the wire, only
-  `http` and `https` targets followed, a followed 303 re-issued as a body-less GET) holds where
-  every request passes, the terminal dispatch or the follow branch, not in an optional step, a
-  default predicate a caller can replace, or a failure a library happens to raise. Test each under
-  the smallest pipeline the code offers and with a follow-everything predicate.
+  `http` and `https` targets followed, a followed 303 re-issued body-less, as GET unless a HEAD)
+  holds where every request passes, the terminal dispatch or the follow branch, not in an optional
+  step, a default predicate a caller can replace, or a failure a library happens to raise. Test each
+  under the smallest pipeline the code offers and with a follow-everything predicate.
 - **Why.** The internal marker reached a foreign host under the standard preset
   (dexpace/java-sdk#219); a `file:` target was followed (dexpace/java-sdk#245); a custom predicate
   re-sent a POST body on 303 (dexpace/java-sdk#246).
 - **Probe.** Through the smallest pipeline, a cross-origin 302 sends no marker, a `file:` `Location`
-  is not followed, and a 303 under a follow-everything predicate sends a body-less GET.
+  is not followed, and a POST's 303 under a follow-everything predicate sends a body-less GET.

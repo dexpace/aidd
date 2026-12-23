@@ -21,11 +21,9 @@ cost where it has one.
    inputs, and run them on both trees. A crash or exhaustion on the head that `main` survives is an
    `issue:`.
 4. Close each resource the change opens (a response body, a stream, a connection, a page, an
-   executor, a file) on every path: success, each failure, cancellation and abandonment, what a path
-   drops closed before it exits and what it returns left open
-   (`aidd:designing-code/references/boundaries.md#views-release-on-every-exit`,
-   `aidd:designing-code/references/boundaries.md#close-once-guard-in-finally`), the code's own
-   resources only, as one the caller brought is the caller's to close.
+   executor, a file) on every path: success, each failure, cancellation and abandonment
+   (`aidd:designing-code/references/boundaries.md#close-what-you-abandon`), the code's own resources
+   only, as one the caller brought is the caller's to close.
 5. Throw or return each callee's failure, a plugged-in provider's and a foreign library's included,
    and read what the caller gets: its type, its message, and whether the original is kept as the
    cause. A crash in code the package does not own becomes an error at the boundary the repository

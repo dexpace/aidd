@@ -6,10 +6,15 @@ description: "Use when writing, restructuring or reviewing code that sends HTTP 
 # Designing HTTP clients
 
 The HTTP-client part of `aidd:designing-code`, which comes first: its rules hold here, and this
-skill adds the rules only code that sends HTTP requests needs. In a review it serves the robustness
-angle (`aidd:reviewing-prs/references/robustness.md`). The repository's own `CLAUDE.md`, `AGENTS.md`
-and skills come first of all. The `jvm-http-clients-designing-code` skill, where the repository
+skill adds those on what such code sends and receives. In a review it serves the robustness angle
+(`aidd:reviewing-prs/references/robustness.md`). The repository's own `CLAUDE.md`, `AGENTS.md` and
+skills come first of all. The `jvm-http-clients-designing-code` skill, where the repository
 enables it, adds what the JVM asks.
+
+A **native client** is the HTTP library the code calls, and an **adapter** the code wrapping one. A
+**one-shot** body can be written only once; a **replayable** one can be written again. The **seed
+origin** is the scheme, host and port of the first request, before any redirect or next page. An
+**internal marker** is a header the code adds for its own steps to read, never for the server.
 
 ## What the repository supplies
 
@@ -21,7 +26,8 @@ enables it, adds what the JVM asks.
 - Where every request passes (its terminal dispatch), the smallest pipeline it offers, and each
   transport adapter. Without one named, each function that calls the native client.
 - How a credential is set, and the headers that can carry one. Without a list, `Authorization`,
-  `Proxy-Authorization`, `Cookie`, and every header the code fills from a secret.
+  `Cookie`, every header the code fills from a secret, and `Proxy-Authorization`, which goes to the
+  proxy alone, on a followed request too.
 - The test server its probes run against. Without one, a server on a loopback port that records what
   it receives.
 
@@ -34,7 +40,7 @@ enables it, adds what the JVM asks.
 | a body written through a pipe or a native client's sink | `references/design-rules.md#body-write-failure-aborts` |
 | a path that may send a request again (a retry, a redirect, an authentication replay, a next page, a fallback) | `references/design-rules.md#one-shot-body-written-once` |
 | a parser, preview or wrapper over a response's stream | `references/design-rules.md#no-read-ahead-on-a-live-source` |
-| an exit from code holding a response | `references/design-rules.md#close-what-you-abandon` |
+| an exit from code holding a response | `aidd:designing-code/references/boundaries.md#close-what-you-abandon` |
 | an iterable or stream over pages, responses or events | `aidd:designing-code/references/boundaries.md#views-release-on-every-exit` |
 | a request to a URL a response supplied | `references/design-rules.md#credentials-stay-with-the-seed-origin`, `references/design-rules.md#redirect-safety-at-the-choke-point` |
 | a check or header rule every request needs | `references/design-rules.md#redirect-safety-at-the-choke-point` |
@@ -44,4 +50,4 @@ enables it, adds what the JVM asks.
 ## References
 
 - `references/design-rules.md`: values in a URL path, body charsets, failed and repeated body
-  writes, live streams, dropped responses, and credentials and safety checks across redirects.
+  writes, live streams, and credentials and safety checks across redirects.

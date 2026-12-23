@@ -11,8 +11,8 @@ rewrite, and stays simple. Lean functional: data in plain values, behaviour in f
 inputs returning results and diagnostics, a method only where a type guards its state. The
 repository's own `CLAUDE.md`, `AGENTS.md` and skills come first; the language's own skill, such as
 `go-designing-code` or `java-designing-code`, adds rules where the repository enables one, as
-`language-tooling-designing-code` does for parsers and code generators, and
-`http-clients-designing-code` for code that sends HTTP requests.
+`language-tooling-designing-code` does for parsers and other format tools, and
+`http-clients-designing-code` for code sending HTTP requests.
 
 ## What the repository supplies
 

@@ -1,10 +1,10 @@
 # Boundaries
 
 What code does where it meets the outside: a value or number it does not define; how a failure
-surfaces, and what a failure raised while handling one keeps; how a view or close guard is
+surfaces, and what a failure raised while handling one keeps; how a resource, view or close guard is
 released; and where a secret may go. `references/design-rules.md` and
 `references/deciding-once.md` hold the other design rules, and the `http-clients-designing-code`
-skill, where the repository enables it, those on sending requests and handling their responses.
+skill, where the repository enables it, those on sending requests and reading their responses.
 
 ## Map a value from outside the code with a branch for unknown values
 `total-mapping-of-foreign-values`
@@ -57,6 +57,22 @@ skill, where the repository enables it, those on sending requests and handling t
   404's type (dexpace/java-sdk#255).
 - **Probe.** Make each cleanup a change adds throw while a failure is in flight: the original
   surfaces, the cleanup's failure attached.
+
+## Close each resource a path drops, and leave open the one it returns
+`close-what-you-abandon`
+
+- **Rule.** At each exit of code holding a response or other closeable (a throw from a caller's
+  predicate, hook, logger or request rebuild, a transform to failure, a cycle or cap stop), what the
+  code drops is closed before the exit, a close failure attached to the one in flight, and what it
+  returns stays open. One close-on-throw guard spans the region, not one per call, and a test per
+  exit counts closes
+  (`aidd:verifying-changes/references/tests-that-bite.md#failure-path-tests-count-closes`).
+- **Why.** A redirect step leaked the 3xx when rebuilding the request threw, then closed the one it
+  returned on a cycle (dexpace/java-sdk@b86a98c, dexpace/java-sdk@796d9b6); a throwing retry
+  predicate leaked until dexpace/java-sdk#13; a throwing redirect predicate still leaks it
+  (dexpace/java-sdk#282).
+- **Probe.** A throwing caller predicate over a 302 whose body counts closes surfaces with one
+  close.
 
 ## Release a resource-holding view on every exit, a short-circuited stream included
 `views-release-on-every-exit`
