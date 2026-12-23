@@ -1,4 +1,4 @@
-# Correctness of compilers and format tools
+# Correctness of language tooling
 
 What `aidd:reviewing-prs/references/correctness.md` and
 `aidd:reviewing-prs/references/robustness.md` run on a change to a report's place, a query, a

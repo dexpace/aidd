@@ -8,7 +8,7 @@ description: Use when writing or changing a test, a verifier, a lint or architec
 A result holds only when something outside could disagree: a planted defect, a probe, a run of the
 default branch, another order or thread. The repository's own `CLAUDE.md`, `AGENTS.md` and skills
 come first; where it enables them, `go-verifying-changes`, `jvm-verifying-changes` and
-`compilers-verifying-changes` add their own probes.
+`language-tooling-verifying-changes` add their own probes.
 
 ## Terms
 

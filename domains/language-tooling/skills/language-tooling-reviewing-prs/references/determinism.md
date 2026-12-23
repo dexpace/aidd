@@ -7,14 +7,14 @@ collected input settles the angle in one line.
 
 1. Diff the two declaration orders of each construct the change handles, its reports compared as a
    sorted multiset and as a sequence
-   (`aidd-compilers:compilers-verifying-changes/references/differentials.md#two-order-diagnostics`), and each sequence
-   the change builds holding two elements
+   (`aidd-language-tooling:language-tooling-verifying-changes/references/differentials.md#two-order-diagnostics`),
+   and each sequence the change builds holding two elements
    (`references/determinism.md#ordered-result-needs-two-elements`). Declare a fixture meant to guard
    an order fix in the order that was wrong, as one already in the right order cannot see the fix.
 2. Diff by hand each order the repository's order oracle forgives or never permutes that the change
-   decides (`aidd-compilers:compilers-verifying-changes/references/differentials.md#order-oracle-reads-what-it-compares`),
-   and each verdict a limit decides
-   (`references/determinism.md#two-orders-at-every-limit`).
+   decides
+   (`aidd-language-tooling:language-tooling-verifying-changes/references/differentials.md#order-oracle-reads-what-it-compares`),
+   and each verdict a limit decides (`references/determinism.md#two-orders-at-every-limit`).
 3. Give each node the change mints an identifier namespace apart from every position the input can
    also name, as two nodes on one position make the output depend on which came first.
 4. Search the change for mutable global state, a hash table's iteration order reaching output or a
@@ -22,7 +22,7 @@ collected input settles the angle in one line.
    derived form rather than its source, and time, randomness or the environment reaching a result.
 5. Run the repository's oracles over each input the review writes, reading each oracle's verdict:
    one that declined the input asked it nothing
-   (`aidd-compilers:compilers-verifying-changes/references/differentials.md#order-oracle-errors`).
+   (`aidd-language-tooling:language-tooling-verifying-changes/references/differentials.md#order-oracle-errors`).
 6. Where the change orders, dedupes or breaks a tie by a position, or folds what a reference
    brings, compose two files at the same positions in both orders
    (`references/determinism.md#orders-across-two-documents`).
@@ -36,7 +36,7 @@ The matrix is each construct and fact by order and limit, with the diff each pro
   both declaration orders at each limit from below the input's cost to above it, and diff the
   verdicts and reports (`references/determinism.md#charged-walk-sorts-its-map`). A memo reused
   across charged walks takes
-  `aidd-compilers:compilers-verifying-changes/references/differentials.md#memo-across-charged-walks`.
+  `aidd-language-tooling:language-tooling-verifying-changes/references/differentials.md#memo-across-charged-walks`.
   An order oracle run at the default limits alone passes such a verdict on any input whose cost is
   far from them.
 - **Why.** An input's first entry of one kind went uncharged, so the order of two entries decided

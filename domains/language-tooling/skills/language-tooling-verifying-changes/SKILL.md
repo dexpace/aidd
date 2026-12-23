@@ -1,9 +1,9 @@
 ---
-name: compilers-verifying-changes
+name: language-tooling-verifying-changes
 description: "Use when verifying a change to a parser, compiler, code generator, schema converter or linter, beside aidd:verifying-changes: comparing a base build with the head over a corpus, writing or trusting a generator or an order oracle, checking that declaration order changes nothing, claiming two spellings read alike, changing what is refused, or choosing the fixtures a transform needs."
 ---
 
-# Verifying compilers and format tools
+# Verifying language tooling
 
 The half of `aidd:verifying-changes` that holds only for code taking a document in one formal format
 and producing another. `aidd:verifying-changes` comes first and defines a plant and a control; the

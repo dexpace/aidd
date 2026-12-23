@@ -50,9 +50,9 @@ those left out in a line.
 | `references/ci-changes.md` | edits CI, a cache or a scheduled job |
 | `references/design-documents.md` | edits a specification or design document |
 
-The platform's `go-reviewing-prs` or `jvm-reviewing-prs`, and `compilers-reviewing-prs`, add to
-these where the repository enables them. An angle ends by naming its **matrix**, the items it must
-check, each a **cell**: use it as a checklist, and report any cell left unchecked.
+The platform's `go-reviewing-prs` or `jvm-reviewing-prs`, and `language-tooling-reviewing-prs`, add
+to these where the repository enables them. An angle ends by naming its **matrix**, the items it
+must check, each a **cell**: use it as a checklist, and report any cell left unchecked.
 
 ## Findings
 

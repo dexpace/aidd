@@ -17,5 +17,5 @@ The angle that holds one input to one output, on any run and machine. It loads
    (`aidd:verifying-changes/references/assertions-and-reach.md#ordering-tests-pin-the-order`).
 
 Where the input is a document whose declarations may come in any order, the
-`compilers-reviewing-prs` skill, where the repository enables it, carries this angle further. The
-matrix is each unordered source with where its order goes, and both runs.
+`language-tooling-reviewing-prs` skill, where the repository enables it, carries this angle further.
+The matrix is each unordered source with where its order goes, and both runs.

@@ -148,8 +148,8 @@ How to compare two builds, two orders or two spellings over many inputs without 
 - **Rule.** Where a walk charged to a budget reuses a result another walk memoized, the memo records
   what reading it spent and charges that to each reuse, since a reuse charging nothing lets whether
   a walk runs out turn on which walk read first. Otherwise the change shows one verdict by
-  `aidd-compilers:compilers-reviewing-prs/references/determinism.md#two-orders-at-every-limit`, at
-  the first reader's spend and one below it.
+  `aidd-language-tooling:language-tooling-reviewing-prs/references/determinism.md#two-orders-at-every-limit`,
+  at the first reader's spend and one below it.
 - **Why.** The order oracle passes a charge turning on order at default budgets
   (dexpace/morphic#1519), and a memo reused across charged walks is one such charge
   (dexpace/morphic#2348).

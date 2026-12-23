@@ -1,4 +1,4 @@
-# Design rules for compilers and format tools
+# Design rules for language tooling
 
 What only code taking one formal format to another needs: how a package's phases stay apart, what a
 run shares, what a build may read, how several declarations of one thing fold, what a memo's key

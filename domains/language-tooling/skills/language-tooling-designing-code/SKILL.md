@@ -1,9 +1,9 @@
 ---
-name: compilers-designing-code
+name: language-tooling-designing-code
 description: "Use when writing or restructuring code that reads, transforms or writes a formal format (a parser, compiler, code generator, schema converter or linter), beside aidd:designing-code: a pass or visitor over the input, state one run shares, one declaration's output built from another's, merging several declarations of one thing, a memo a pass keeps, a budget charged inside a walk, or a package mixing phases."
 ---
 
-# Designing compilers and format tools
+# Designing language tooling
 
 The half of `aidd:designing-code` that holds only for code taking a document in one formal format
 and producing another document, a model or a report. `aidd:designing-code` comes first; the

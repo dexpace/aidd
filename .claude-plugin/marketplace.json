@@ -19,9 +19,9 @@
       "description": "dexpace's own way of working, for its repositories and anyone who wants it: review in rounds, squash-merged and stacked pull requests, its styleguide and its skill format. Use with aidd."
     },
     {
-      "name": "aidd-compilers",
-      "source": "./domains/compilers",
-      "description": "Engineering skills for code that reads, transforms or writes a formal format: compilers, parsers, code generators, schema tools and linters, in any language. Use with aidd."
+      "name": "aidd-language-tooling",
+      "source": "./domains/language-tooling",
+      "description": "Engineering skills for building language tooling, in any language: compilers, parsers, code generators, schema tools, linters and other code that reads, transforms or writes a formal format. Use with aidd."
     },
     {
       "name": "aidd-go",

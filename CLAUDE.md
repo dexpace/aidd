@@ -24,7 +24,7 @@ Every plugin folder has one shape: `.claude-plugin/plugin.json`, then `skills/`,
 | the root | `aidd` | any language, any kind of project |
 | `languages/<language>/` | `aidd-<language>` | one language (`go/`), or a runtime several languages share (`jvm/`) |
 | `languages/<runtime>/<language>/` | `aidd-<runtime>-<language>` | one language of that runtime (`jvm/java/`) |
-| `domains/<domain>/` | `aidd-<domain>` | one kind of project, in any language (`compilers/`, an API, a CLI) |
+| `domains/<domain>/` | `aidd-<domain>` | one kind of project, in any language (`language-tooling/`, an API, a CLI) |
 | `languages/<language>/<domain>/` | `aidd-<language>-<domain>` | one kind of project in one language |
 | `dexpace/` | `aidd-dexpace` | how dexpace works: review rounds, squash and stack mechanics, its styleguide, its rule format |
 
