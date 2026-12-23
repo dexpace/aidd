@@ -129,7 +129,7 @@ repository's build, lint and test commands.
 - **Why.** A merge brought in a comparison of two references whose field the branch had made a
   pointer, comparing identity where it meant value; build, vet, architecture tests and goldens
   passed the merge (dexpace/morphic#1677).
-- **Probe.** `git diff origin/main...HEAD` lists each type the branch changed; grep the merged
+- **Probe.** `git diff origin/<base>...HEAD` lists each type the branch changed; grep the merged
   tree's new lines for each.
 
 ## Read the normative text before changing a test the merge reddens
@@ -180,7 +180,7 @@ repository's build, lint and test commands.
   in, against that PR as it landed: the sentence was written against the PR as it was then.
 - **Why.** A Why said two issues never appeared in a PR, true of the revision it quoted and false
   of the merge, which named both (dexpace/morphic#1169).
-- **Probe.** `git diff origin/main...HEAD | grep -n '^+.*#<N>'` for each PR the merge brought in.
+- **Probe.** `git diff origin/<base>...HEAD | grep -n '^+.*#<N>'` for each PR the merge brought in.
 
 ## Confirm a merge commit has both parents
 `merge-commit-has-two-parents`

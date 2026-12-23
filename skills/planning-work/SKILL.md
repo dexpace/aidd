@@ -14,9 +14,8 @@ order of the sections below. The repository's own `CLAUDE.md`, `AGENTS.md` and s
 
 - Its normative documents, such as a specification with requirement IDs, which a design reads and
   amends where it changes a behaviour they state.
-- Its review skill, which reviews each slice and each pull request.
-- Where a lesson a tracking issue records goes: its own skills, or an aidd skill when the lesson
-  holds in other repositories too.
+- Its own overlays of `aidd:reviewing-prs` and `aidd:curating-skills`, which review each slice
+  and place each lesson a tracking issue records.
 
 ## Any change that closes several issues
 
@@ -42,7 +41,7 @@ order of the sections below. The repository's own `CLAUDE.md`, `AGENTS.md` and s
   (`aidd:shipping-prs/references/commits-and-prs.md#scope-settled-by-the-second-round`).
 - **A tracking issue** keeps its state in its body
   (`references/large-changes.md#tracking-issue-state-in-its-body`), and each lesson it records goes
-  to the skills before its state is updated.
+  to the skills by `aidd:curating-skills` before its state is updated.
 
 ## A change built in slices or in parallel parts
 

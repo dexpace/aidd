@@ -145,8 +145,8 @@ here yields to the repository's own.
   notes are ignored before the first commit that would add them.
 - **Why.** Plans and temporary rewrite notes were committed toward `main` (dexpace/morphic#5,
   dexpace/morphic#119).
-- **Probe.** `git diff --stat origin/main...HEAD`, matching each path to the PR title, and
-  `git diff --name-only --diff-filter=A origin/main...HEAD | grep -iE 'plan|notes|rewrite'`.
+- **Probe.** `git diff --stat origin/<base>...HEAD`, matching each path to the PR title, and
+  `git diff --name-only --diff-filter=A origin/<base>...HEAD | grep -iE 'plan|notes|rewrite'`.
 
 ## Open a pull request without labels
 `pr-takes-no-labels`
@@ -238,8 +238,8 @@ here yields to the repository's own.
 
 - **Rule.** When a finished diff becomes several commits, build each commit's tree from whole file
   states rather than hunk subsets, check that the last tree equals the working tree, and build and
-  run the touched tests in a detached worktree of each commit. A test-first commit fails only on
-  the assertion its fix turns green.
+  run the touched tests in a detached worktree of each commit. A test-first commit fails only as
+  `aidd:verifying-changes/references/tests-that-bite.md#test-first-against-a-stand-in` allows.
 - **Why.** Hunk subsets applied with `git apply --unidiff-zero` produced trees that did not parse
   (dexpace/morphic#948); a helper split from its caller failed a reachability test on two trees
   (dexpace/morphic#1141).
@@ -304,6 +304,36 @@ here yields to the repository's own.
 - **Why.** The checklist grepped the body that the edit after the push replaced, so a sentence
   written for that push reached the live body unread (dexpace/morphic#1589).
 - **Probe.** An edit adding a line the pattern holds stops the chain before its send.
+
+## Fetch a branch into its remote-tracking ref by refspec
+`fetch-into-the-tracking-ref`
+
+- **Rule.** A command that fetches a branch and then reads `origin/<branch>` names that ref in a
+  refspec, `git fetch origin "+refs/heads/<branch>:refs/remotes/origin/<branch>"`. A single-branch
+  clone, which `git clone --depth 1` makes, fills only the refs its fetch refspec lists, so a branch
+  fetched or pushed by name alone leaves `origin/<branch>` missing or stale. Such a fetch of the
+  pushed branch gates nothing: before its first push it fails, and the read holds every commit.
+- **Why.** In a `--depth 1` clone, `git fetch origin main "$base"` exited 0 and left
+  `origin/$base` unresolved, so a review's setup stopped (dexpace/aidd#1).
+- **Probe.** In a `--depth 1` clone,
+  `git fetch -q origin <branch> && git rev-parse --verify -q origin/<branch>` prints nothing; with
+  the refspec, it prints the branch's commit. A shallow clone also takes
+  `references/commits-and-prs.md#deepen-a-shallow-clone`.
+
+## Complete a shallow clone before a merge reads its history
+`deepen-a-shallow-clone`
+
+- **Rule.** A merge, `git merge-tree` or `--is-ancestor` check reads the commits back to the merge
+  base, which a shallow clone lacks where the fork point lies past its shallow boundary: the merge
+  refuses "unrelated histories", and `merge-tree` exits 128, which a conflict check reads as a
+  conflict. Where `git rev-parse --is-shallow-repository` prints `true`, run
+  `git fetch --unshallow origin` first, or where refused `git fetch --deepen=<n> origin` until
+  `git merge-base <a> <b>` prints a commit.
+- **Why.** In a `--depth 1` clone whose `main` had moved two commits past a PR's fork point, the
+  review setup's merge exited 128 and the push checklist reported a false conflict with `main`
+  (dexpace/aidd#1).
+- **Probe.** In such a clone, `git merge-base origin/main origin/<branch>` exits 1, and prints the
+  fork point after `git fetch --unshallow origin`.
 
 ## A conflicting PR gets no CI run
 `conflicting-pr-has-no-run`

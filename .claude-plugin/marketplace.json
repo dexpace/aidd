@@ -11,7 +11,17 @@
     {
       "name": "aidd",
       "source": "./",
-      "description": "dexpace engineering skills for any language and any kind of project: shipping changes, planning work."
+      "description": "dexpace engineering skills for any language and any kind of project: shipping, planning, designing, verifying and reviewing changes, checking style, and curating skills."
+    },
+    {
+      "name": "aidd-go",
+      "source": "./go",
+      "description": "dexpace engineering skills for Go repositories. Use with aidd."
+    },
+    {
+      "name": "aidd-jvm",
+      "source": "./jvm",
+      "description": "dexpace engineering skills for Java and Kotlin on the JVM. Use with aidd."
     },
     {
       "name": "dexpace-styleguide",
