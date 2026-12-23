@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "aidd-go",
   "displayName": "aidd Go",
-  "description": "dexpace engineering skills for Go repositories. Use with aidd.",
+  "description": "Engineering skills for Go: designing, verifying and reviewing changes, and what gofmt, go vet and golangci-lint leave to review. Use with aidd.",
   "author": {
     "name": "dexpace",
     "url": "https://github.com/dexpace"

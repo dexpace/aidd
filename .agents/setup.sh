@@ -28,3 +28,11 @@ if ! command -v agy >/dev/null 2>&1; then
     curl -fsSL https://antigravity.google/cli/install.sh | bash
   fi
 fi
+
+# uv and agy install into ~/.local/bin, which may not be on PATH.
+for tool in python3.14 claude agy; do
+  command -v "$tool" >/dev/null 2>&1 || {
+    echo "setup.sh: $tool is not on PATH; add ~/.local/bin to it" >&2
+    exit 1
+  }
+done

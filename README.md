@@ -65,13 +65,14 @@ agy plugin install https://github.com/dexpace/aidd/tree/main/languages/go
 
 Antigravity installs no dependencies, so install each plugin a narrower one rests on too, by its
 folder in the table above: `aidd-jvm-java` needs `languages/jvm` and the root beside
-`languages/jvm/java`.
+`languages/jvm/java`. Run the same command again to update.
 
 ## Using a skill
 
 A skill loads when its description matches the work, or by name: `/aidd:shipping-prs`. The root
 skills need no setup: each lists what a repository can supply, such as its gate command, and what it
-does without it. To set one, say it in your repository's `CLAUDE.md`.
+does without it. To set one, say it in your repository's `CLAUDE.md`, or in its `AGENTS.md` for
+Antigravity, which does not read `CLAUDE.md`.
 
 ## Contributing
 

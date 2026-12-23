@@ -227,6 +227,8 @@ class LintTest(unittest.TestCase):
             "comma before "
             "end of object",
             'domains/cli/.claude-plugin/plugin.json: dependencies should be ["aidd"]',
+            "languages/go/.antigravity-plugin/plugin.json: description differs from "
+            ".claude-plugin/plugin.json",
             'languages/jvm/.claude-plugin/plugin.json: dependencies should be ["aidd"]',
         ])
 
@@ -296,11 +298,26 @@ class LintTest(unittest.TestCase):
             "'aidd-go-cli', from its folder",
             "languages/go/cli/.antigravity-plugin/plugin.json: description differs from "
             ".claude-plugin/plugin.json",
-            "languages/go/cli/.antigravity-plugin/plugin.json: sets version, which freezes every "
-            "repository on it; leave it out so each commit is a version",
+            "languages/go/cli/.antigravity-plugin/plugin.json: version differs from "
+            ".claude-plugin/plugin.json",
             "languages/jvm/.antigravity-plugin/plugin.json:1: is not valid JSON: Illegal trailing "
             "comma before end of object",
         ])
+
+    def test_the_two_manifests_hold_the_same_fields_bar_the_one_sided(self):
+        shared = {"license": "MIT", "author": {"name": "dexpace"}}
+        plugin(self.root, "languages/go", **shared)
+        manifest = {"name": "aidd-go", "description": "The aidd-go plugin.", **shared}
+        write(self.root, "languages/go/.antigravity-plugin/plugin.json",
+              json.dumps(manifest | {"$schema": "https://example.com/s", "displayName": "aidd Go"}))
+        self.assertEqual(self.lint(), [])
+        del manifest["description"], manifest["license"]
+        manifest |= {"author": {"name": "other"}, "homepage": "https://example.com"}
+        write(self.root, "languages/go/.antigravity-plugin/plugin.json", json.dumps(manifest))
+        self.assertEqual(self.lint(), [
+            f"languages/go/.antigravity-plugin/plugin.json: {key} differs from "
+            ".claude-plugin/plugin.json"
+            for key in ("author", "description", "homepage", "license")])
 
     def test_an_orphan_antigravity_manifest_is_reported(self):
         write(self.root, "languages/go/api/.antigravity-plugin/plugin.json",

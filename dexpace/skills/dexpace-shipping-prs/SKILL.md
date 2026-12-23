@@ -42,6 +42,7 @@ grep -niE "${art:?}" "$o"; grep -nE "${ids:?}" "$o"
 (`gh pr view N --json title,body --jq '.title, .body'`). Where the repository forbids attribution,
 grep for it too. With every hit fixed or justified, push behind `<checks>` and the subject check
 (`references/commits-and-prs.md#pushed-subject-is-disclosed`); `<title>` serves until the PR opens.
+Where the script's path below starts with a variable, write this skill's folder in its place.
 
 ```bash
 t=$(gh pr view N --json title --jq .title 2>/dev/null) || t="<title>"

@@ -61,24 +61,28 @@ jobs:
           test ! -s findings.txt
 
       - name: Validate every Antigravity plugin
-        # Three warnings are expected: no plugin sets a version, so each commit is one
-        # (CLAUDE.md, "Layout"), AGENTS.md at the root is for working on aidd, not plugin
-        # context, and commands/ is kept for the Claude Code plugin layout. Any other warning
-        # or error fails the step.
+        # Three warnings are expected: no plugin sets a version (CLAUDE.md, "Layout"), AGENTS.md at
+        # the root is for working on aidd, not plugin context, and an empty commands/ is kept for
+        # the Claude Code plugin layout. Any other finding above a note fails the step, as does
+        # agy's own exit status.
         run: |
           curl -fsSL https://antigravity.google/cli/install.sh | bash
           export PATH="$HOME/.local/bin:$PATH"
+          agy --version
           : > agy-findings.txt
           for d in . $(find . -mindepth 3 -path '*/.antigravity-plugin/plugin.json' -not -path './.git/*' |
                        xargs -n1 dirname | xargs -n1 dirname | sort); do
-            agy plugin validate --json "$d" > agy-validate.json || true
+            agy plugin validate --json "$d" > agy-validate.json ||
+              echo "$d: agy plugin validate exited $?" | tee -a agy-findings.txt
             test -s agy-validate.json || { echo "$d: agy plugin validate printed no report"; exit 1; }
-            jq -r --arg d "$d" '.findings[] |
-              select(.severity == "error" or (.severity == "warning" and (
+            commands=$(find "$d/commands" -type f ! -name .gitkeep | wc -l)
+            jq -r --arg d "$d" --argjson commands "$commands" '.findings[] |
+              select(.severity != "note") |
+              select((.severity == "warning" and (
                 (.file == ".antigravity-plugin/plugin.json" and (.message | startswith("no version:"))) or
                 ($d == "." and .file == "AGENTS.md") or
-                .file == "commands"
-              | not))) |
+                (.file == "commands" and $commands == 0)
+              )) | not) |
               "\($d)/\(.file): \(.severity): \(.message)"' agy-validate.json | tee -a agy-findings.txt
           done
           test ! -s agy-findings.txt
