@@ -553,17 +553,22 @@ class LintTest(unittest.TestCase):
         self.assertEqual(skills_lint.narrowed("go"), {"go", ""})
         self.assertEqual(skills_lint.narrowed("languages/go/cli"), {"go/cli", "go", "cli", ""})
 
-    def test_the_root_names_a_dexpace_repository_only_as_evidence(self):
+    def test_only_the_dexpace_plugin_names_a_dexpace_repository_but_as_evidence(self):
         named = ("Read dexpace/styleguide, then dexpace/aidd.\n"
                  "```sh\ngh api repos/dexpace/styleguide/contents/go\n```\n")
         evidence = "Seen in dexpace/morphic#12 and dexpace/java-sdk@c1fe733, and at dexpace.\n"
         self.append("skills/shipping-prs/SKILL.md", evidence + named)
-        self.append("languages/go/skills/verifying-changes/SKILL.md", named)
+        self.append("languages/go/skills/verifying-changes/SKILL.md",
+                    evidence + "See dexpace/aidd.\n")
+        plugin(self.root, "dexpace")
+        write(self.root, "dexpace/skills/house/SKILL.md",
+              JVM_SKILL.replace("jvm-builds", "house") + named)
         why = ("which only dexpace has; name what the repository supplies, or move the rule to "
                "dexpace/")
         self.assertEqual(self.lint(), [
-            f"skills/shipping-prs/SKILL.md:22: the root names dexpace/styleguide, {why}",
-            f"skills/shipping-prs/SKILL.md:24: the root names dexpace/styleguide, {why}",
+            f"skills/shipping-prs/SKILL.md:22: names dexpace/styleguide, {why}",
+            f"skills/shipping-prs/SKILL.md:24: names dexpace/styleguide, {why}",
+            f"languages/go/skills/verifying-changes/SKILL.md:8: names dexpace/aidd, {why}",
         ])
 
     # 9. Paths into the skill's folder.

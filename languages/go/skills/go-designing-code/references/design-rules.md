@@ -1,8 +1,148 @@
 # Go design rules
 
-The Go forms of `aidd:designing-code`'s probes, and the rules only Go has: struct field order, what a
-`recover` reaches, and build constraints. `aidd:designing-code` holds every other design rule, and
-holds in Go too.
+Where Go does other than it reads, and the Go forms of `aidd:designing-code`'s probes. Unless a Why
+names a repository's work, it gives what a run on go1.27.5 showed.
+
+## Wrap an error with `%w`, and match it with `errors.Is` or `errors.As`
+`error-wrapped-and-matched`
+
+- **Rule.** An error passed up gains what the caller does not know,
+  `fmt.Errorf("load %s: %w", path, err)`, and is matched by `errors.Is` for a value and `errors.As`
+  for a type, never by `==`, a type assertion or its text. `%v` in place of `%w` is a choice to hide
+  the cause from callers, said in the doc comment. An error is handled or returned, not logged and
+  returned.
+- **Why.** Wrapped with `%w`, a missing file matched `fs.ErrNotExist` by `errors.Is` and not by
+  `==`; wrapped with `%v`, by neither (https://pkg.go.dev/errors).
+- **Probe.** `golangci-lint run --default none -E errorlint ./...` lists each comparison and verb.
+
+## Return a literal `nil`, never a nil pointer, as an error
+`nil-pointer-is-no-nil-error`
+
+- **Rule.** A function returning `error`, or any interface, returns the word `nil` on success. A nil
+  `*MyError` held in a variable of that type and returned as `error` makes an interface holding a
+  type, which is not nil. Declare results and helpers as `error`, not as the concrete type.
+- **Why.** `var e *MyError; return e` from a function returning `error` passed the caller's
+  `err != nil` (https://go.dev/doc/faq).
+- **Probe.** `git grep -nE '^func .*\) \(?([^()]*, )?\*[A-Za-z]*Err(or)?\)? +\{' -- '*.go'` lists the
+  functions returning a concrete error; a test of each caller asserts `err == nil` on success.
+
+## Give each goroutine a way out before starting it
+`goroutine-has-a-way-out`
+
+- **Rule.** Before `go`, name what ends the goroutine and who waits for it. One that sends its
+  result uses a channel with room for it, or selects on `ctx.Done()` beside the send, since the
+  receiver may have left. One that loops returns on `ctx.Done()` or a closed channel. Its caller
+  waits, by `errgroup`, a `WaitGroup` or the channel, or documents that it does not.
+- **Why.** Twenty calls that timed out waiting on an unbuffered channel left twenty goroutines
+  blocked on the send; with a buffer of one, none (https://pkg.go.dev/context).
+- **Probe.** Cancel each call early in a loop, and compare `runtime.NumGoroutine()` before and
+  after.
+
+## Take a context first, pass it on, and call its cancel
+`context-first-and-cancelled`
+
+- **Rule.** A function that waits, or calls one that does, takes `ctx context.Context` as its first
+  parameter and passes that one on: not `context.Background()`, which drops the caller's cancel and
+  deadline, and not one kept in a struct. The function that makes a context defers its cancel. Work
+  meant to outlive the call takes `context.WithoutCancel(ctx)` with a deadline of its own.
+- **Why.** A discarded cancel function passed `go test` and drew `lostcancel` from `go vet`, the
+  context's timer and children living until the parent ends (https://pkg.go.dev/context).
+- **Probe.** `git grep -nE 'context\.(Background|TODO)\(\)' -- '*.go' ':!*_test.go'` lists each root;
+  only `main`, an entry point or a detached task holds one.
+
+## Give each network call and server a deadline
+`network-call-has-a-deadline`
+
+- **Rule.** An HTTP request carries a context with a deadline or goes through a client with
+  `Timeout` set; `http.Get`, `http.DefaultClient` and a zero `http.Client` wait for ever. A server
+  sets `ReadHeaderTimeout` and `IdleTimeout`, which `http.ListenAndServe` cannot. A dial, a query
+  and a subprocess take their `Context` form. A response's body is closed once `err` is nil, and
+  read through `io.LimitReader` where the peer is not trusted.
+- **Why.** `http.Get` to a server that accepted and never answered was still waiting when the test
+  gave up; the same request with a 50 ms context failed on time (https://pkg.go.dev/net/http).
+- **Probe.** Point each call at a listener that accepts and never writes: it returns.
+
+## Copy a slice before keeping or appending to part of it
+`append-may-write-the-source`
+
+- **Rule.** `append` to a slice cut from another writes into the shared array while there is room.
+  Before appending to a part, or keeping one the caller may change, take `slices.Clone(part)`, or
+  cap it with `s[low:high:high]` so that `append` must allocate. A function storing a slice or map
+  it was given copies it, or documents that it takes it over. A small part of a large buffer kept
+  for long is cloned too, as it holds the whole array.
+- **Why.** `append(a[:2], 9)` changed the third element of `a`; through `a[:2:2]` or a clone it did
+  not (https://go.dev/blog/slices-intro).
+- **Probe.** Append to the part and compare the source with a copy taken before.
+
+## Release in a function of its own what a loop acquires
+`defer-runs-at-function-end`
+
+- **Rule.** A deferred call runs when its function returns, not at the end of a block or an
+  iteration, and its arguments are read where it is written. A loop that opens something moves its
+  body into a function, or closes without `defer` on each path. A defer needing a final value takes
+  a closure: `defer func() { log(n) }()`.
+- **Why.** Three resources opened and deferred in a loop were all open when it ended, and a deferred
+  `Println(x)` printed the value `x` had at the `defer` (https://go.dev/doc/effective_go).
+- **Probe.** `git grep -nE -A6 '^[[:space:]]+for ' -- '*.go' | grep 'defer '` lists candidates.
+
+## Read the error of the flush and the close that finish a write
+`write-failure-arrives-at-close`
+
+- **Rule.** Something written is written once `Flush` and `Close` return nil. Call `Flush` on a
+  `bufio.Writer`, and `Close` on a gzip, tar or CSV writer, before closing what is beneath, and
+  return the error of each: `defer f.Close()` alone drops it. For a file, name the result and join
+  the errors in the deferred closure, `err = errors.Join(err, f.Close())`. Reading needs only the
+  `defer`.
+- **Why.** A `bufio.Writer` whose file was closed first left the file empty, with no error until a
+  late `Flush` (https://pkg.go.dev/bufio).
+- **Probe.** Write through a writer whose `Close` fails: the function returns that error.
+
+## Hold a type with a lock by pointer, everywhere
+`lock-is-never-copied`
+
+- **Rule.** A type holding a `sync.Mutex`, `WaitGroup`, `Once` or an `atomic` value is used by
+  pointer: every method has a pointer receiver, and it is not passed, returned, ranged over or
+  stored by value. Unexported, the lock sits beside the fields it guards, with a comment naming
+  them.
+- **Why.** `Inc` on a value receiver locked and counted in a copy, leaving the original at 0;
+  `go test` passed it, and `go vet` reported `passes lock by value` (https://pkg.go.dev/sync).
+- **Probe.** `go vet -copylocks ./...` prints nothing.
+
+## Compare times with `Equal`, and store them without the monotonic reading
+`times-compared-by-equal`
+
+- **Rule.** Two `time.Time`s are the same instant by `t.Equal(u)`: `==`, and a struct or map key
+  holding one, also compare the location and the monotonic clock. A key, or a value compared after a
+  round trip, is normalized first, `t.UTC().Round(0)`. Elapsed time is `time.Since(start)`, never
+  the difference of two parsed times.
+- **Why.** A time was not `==` to itself after `Round(0)` or `UTC()`, and was `Equal` to both
+  (https://pkg.go.dev/time).
+- **Probe.** `golangci-lint run --default none -E staticcheck ./...` reports a `time.Time` compared
+  by `==` as QF1009.
+
+## Read what a loop's closure captures by the module's `go` line
+`go-line-decides-the-loop-variable`
+
+- **Rule.** Since Go 1.22 each iteration has its own loop variable, in a module whose `go.mod` says
+  `go 1.22` or later, whatever toolchain builds it. In an older module, a closure, goroutine or
+  pointer taken in a loop copies the variable first (`i := i`). Raising the `go` line across 1.22
+  changes what such loops do: run the tests before and after, and drop the copies only then.
+- **Why.** One program built by go1.27.5 printed `3 3 3` under `go 1.21` and `0 1 2` under `go 1.22`
+  (https://go.dev/blog/loopvar-preview).
+- **Probe.** `go list -m -f '{{.GoVersion}}'` prints the line the module is read by.
+
+## Count on a `recover` barrier only for what it reaches
+`catch-reaches-one-goroutine`
+
+- **Rule.** A `recover` catches a panic on its own goroutine only. Before relying on a barrier to
+  contain code it runs, list what that code can do that no `recover` traps: panic on a goroutine it
+  starts, as a library starting one per node does; overflow the stack; write a map concurrently;
+  call `os.Exit`. What the barrier cannot reach is refused before the call, or run in a child
+  process.
+- **Why.** A reference cycle overflowed the stack, a fatal error no recovery traps, so it had to be
+  prevented before the parser ran (dexpace/morphic#19).
+- **Probe.** Plant the failure on a goroutine the called code starts, in a child process, and read
+  how the process ended.
 
 ## Count a Go type's methods by receiver and its functions by any parameter
 `methods-and-functions-over-a-type`
@@ -20,19 +160,6 @@ holds in Go too.
   `git grep -hE '^func [[:alnum:]_]+(\[[^]]*\])?\(([^()]*[ ,])?\*?<Type>(\[[^]]*\])?[,)]' -- ':(glob)<dir>/*.go' ':!*_test.go'`
   lists functions.
 
-## Hold each one-letter parameter, field and local a change adds
-`one-letter-names-by-kind`
-
-- **Rule.** Hold each one-letter name the Probe lists (a parameter, struct field, `:=` or `var`
-  local) to
-  `aidd:designing-code/references/design-rules.md#name-what-it-holds`. The Probe passes a receiver,
-  a `for` statement's first variable, `t *testing.T` and its kin, and a parameter list's leading pair
-  sharing a type (`(k, v string)`); reading lines, it misses a wrapped signature's parameter not
-  opening its line. Go's idioms `ctx`, `err`, `tc` for a table case, and `pkg`/`pkgs` stay.
-- **Why.** A probe reading only an unwrapped function with no receiver listed 1 of 6 one-letter
-  names (dexpace/morphic#2393); `tc` and `pkg`/`pkgs` stay as unambiguous (dexpace/morphic#2416).
-- **Probe.** `git diff origin/<base>...HEAD -- '*.go' | grep -nE -e '^\+.*func( \([^()]*\))?( [[:alnum:]_]+)?(\[.*\])?\(([^()][^()]+, )?[a-z] [][*.]*[[:alpha:]]' -e '^\+[[:space:]]+[a-z](, [a-z])* +[][*.]*[[:alpha:]]' -e '^\+[[:space:]]+((if|switch|case) |for [[:alnum:]_]+, )?([[:alnum:]_]+, )*[a-z](, [[:alnum:]_]+)* := ' -e '^\+[[:space:]]*var ([[:alnum:]_]+, )*[a-z][ ,]' | grep -vE '\([tbfm] \*?testing\.[[:alpha:]]+(, ([[:alnum:]_]{2,}|_)( [^,()]+)?)*\)'`.
-
 ## List a Go function's calls and a context's reads by call graph, never a line grep
 `calls-listed-by-callgraph`
 
@@ -47,44 +174,3 @@ holds in Go too.
   and a line grep missed split and value calls (dexpace/morphic#2379).
 - **Probe.** `go run golang.org/x/tools/cmd/callgraph@latest -algo cha -format '{{.Filename}}:{{.Line}} {{.Callee}}' ./... | grep -E '\.<function>(\[.*\])?$'`
   lists each call, a value call under each function of its signature.
-
-## Order a new or grown production struct's fields for size, where the repository orders them so
-`fields-in-optimal-size-order`
-
-- **Rule.** Where the repository orders fields for size, a production struct a change adds or grows
-  orders its fields to the size `fieldalignment` reports as optimal, a serialized model's structs
-  included, and keeps that order over the one a document lists. An encoder writing members in
-  declaration order, as `encoding/json/v2` does, moves golden outputs with the reorder while the
-  schema and its version stay.
-- **Why.** Packing two model structs moved 50 goldens in member order alone; a revert to the order
-  the model's document lists was undone at the maintainer's request (dexpace/morphic#1388).
-- **Probe.** Over each package the change touches,
-  `go run golang.org/x/tools/go/analysis/passes/fieldalignment/cmd/fieldalignment@latest -test=false ./<package> 2>&1 | grep -vE 'pointer data|^exit status 3$'`
-  prints no error and names no struct the change adds or grows.
-
-## Count on a `recover` barrier only for what it reaches
-`catch-reaches-one-goroutine`
-
-- **Rule.** A `recover` catches a panic on its own goroutine only. Before relying on a barrier to
-  contain code it runs, list what that code can do that no `recover` traps: panic on a goroutine it
-  starts, as a library starting one per node does; overflow the stack; write a map concurrently;
-  call `os.Exit`. What the barrier cannot reach is refused before the call, or run in a child
-  process.
-- **Why.** A reference cycle overflowed the stack, a fatal error no recovery traps, so it had to be
-  prevented before the parser ran (dexpace/morphic#19).
-- **Probe.** Plant the failure on a goroutine the called code starts, in a child process, and read
-  how the process ended.
-
-## Keep build constraints out of production files where checks load packages whole
-`no-build-constrained-production-file`
-
-- **Rule.** Where the repository's analyses or tests load its packages whole on one system,
-  production code holds no file only some systems build (`//go:build`, `// +build`, a `_<goos>.go` or
-  `_<goarch>.go` name): they read none of the others' files. Select by a value tests pass per
-  system. Where only a constrained file reaches an API, an issue records the decision
-  (dexpace/morphic#1318).
-- **Why.** OS-tagged production files passed `go build` and package tests, then failed two
-  architecture tests that read packages whole (dexpace/morphic#409, dexpace/morphic#1839).
-- **Probe.** `git grep -l -z -E '^//(go:build| \+build) ' -- '*.go' ':!*_test.go' ':(exclude,glob)**/testdata/**' ':(exclude,glob)**/vendor/*/**' ':(exclude,glob)**/[._]*/**' ':(exclude,glob)**/[._]*.go' | xargs -0 -r grep -L -E '^//(go:build| \+build) (ignore|tools)$'`
-  lists none, and no production file name ends in a system or architecture `go tool dist list`
-  names.

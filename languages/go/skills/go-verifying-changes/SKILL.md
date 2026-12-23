@@ -11,9 +11,10 @@ first.
 
 ## What the repository supplies
 
-- `<gate>`: its gate command, and whether it runs the race detector.
-- Its coverage judge, run over a profile as the gate runs it.
-- The golangci-lint version it pins, and its procedure for a dependency update.
+- `<gate>`: its gate command. Without one named, what CI runs, else `go vet ./... && go test ./...`.
+- Its coverage check, run over a profile. Without one, `go tool cover -func`.
+- The golangci-lint version it pins. Without a pin, the installed one, named in the report.
+- Its procedure for a dependency update. Without one, `go get <module>@<version> && go mod tidy`.
 
 ## Claim → probe
 
@@ -43,7 +44,8 @@ first.
   `-modfile` library mutants, a row run alone, survivors in test helpers.
 - `references/toolchain.md`: toolchain selection, coverage, `-race`, the test and build caches, `go`
   children, `-v` output, dependency bumps, a stale linter.
-- `references/assertions-and-reach.md`: subtests, golden guards, testify types, cyclic fixtures,
-  map order, `go/types` loads, table rows.
-- `references/checkers.md`: Go forms a source check matches, golangci-lint's caps, RTA roots.
+- `references/assertions-and-reach.md`: subtests, golden guards, testify types, cyclic fixtures, map
+  order, table rows.
+- `references/checkers.md`: golangci-lint's caps; for a repository that checks its own Go source,
+  the forms a check matches, RTA roots and `go/types` loads.
 - `references/differentials.md`: `cmp.Diff` text, identical builds.

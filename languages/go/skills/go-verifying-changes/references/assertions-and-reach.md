@@ -1,7 +1,7 @@
 # Go test assertions and stability
 
-How Go's `testing`, testify, `go/types` and map iteration break an assertion that reads right. Each
-rule narrows `aidd:verifying-changes/references/assertions-and-reach.md` or
+How Go's `testing`, testify and map iteration break an assertion that reads right. Each rule narrows
+`aidd:verifying-changes/references/assertions-and-reach.md` or
 `aidd:verifying-changes/references/tests-that-bite.md`.
 
 ## A closure in a parallel subtest must not use the parent's t
@@ -60,16 +60,6 @@ rule narrows `aidd:verifying-changes/references/assertions-and-reach.md` or
   4 trials over nine entries, 423 over 64.
 - **Probe.** Run the trial program of dexpace/morphic#1948 at the repository's Go release: at 128
   repeats, two and eight entries agree in 0 trials, nine in some.
-
-## Run a helper loading several packages under -race, repeatedly
-`go-types-load-races`
-
-- **Rule.** A test helper type-checking several packages in one `go/packages` load runs repeatedly
-  under `-race` before it is called stable; loading each package on its own avoids the race, and a
-  type another package declares is then compared through the copy the package itself imports.
-- **Why.** `go/types` raced on a shared import in a fraction of runs (dexpace/morphic#560,
-  golang/go#81122).
-- **Probe.** `go test -race -count=200 -run '<Test>' ./<pkg>` reports no `DATA RACE`.
 
 ## List a table's rows from -v, since go test -list names no subtest
 `list-subtests-by-v`

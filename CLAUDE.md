@@ -9,7 +9,7 @@ aidd (AI-driven development) is a set of agent skills and plugins for any develo
 of truth for those dexpace repositories share. It is the `dexpace` Claude Code plugin marketplace: a
 repository enables the plugins that fit it, and keeps in its own `.claude/skills` only what is true
 of it alone. Someone who has never heard of dexpace can enable any plugin but `aidd-dexpace` and
-find nothing in it that assumes dexpace, bar the styleguide `aidd-go` still reads.
+find nothing in it that assumes dexpace.
 
 A skill lands here when it holds in more than one repository. The first skills came out of
 `dexpace/morphic` and `dexpace/java-sdk`, which had grown the same skills apart.
@@ -117,7 +117,8 @@ A skill is `skills/<name>/` in its plugin's folder: `SKILL.md`, and as it needs 
   with the folder when the skill loads, and `<skill-dir>` in a reference, which nothing replaces.
 - **No one repository.** Write `<base>` for the branch a change targets and `{owner}/{repo}` where
   `gh api` fills them in. A repository's own command is something the skill says the repository
-  supplies. The lint refuses a dexpace repository named in the root but as evidence.
+  supplies. The lint refuses a dexpace repository named outside `dexpace/` but as
+  evidence.
 - **Effort fits the change.** A skill says what a small change may skip, and a reference that holds
   only for some changes says which, so that nothing loads it for the others.
 - **Words a newcomer knows.** A term of art, such as *plant* or *oracle*, is defined in the

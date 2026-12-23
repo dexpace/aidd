@@ -28,8 +28,8 @@ neither is a plugin, and a plugin's name leaves them out. The lint checks:
 - each path into the skill's folder existing: scripts/ or references/ in a code span, and anything
   after ${CLAUDE_SKILL_DIR}/ (SKILL.md only) or <skill-dir>/ (a reference);
 - no path naming one machine or session;
-- in the root plugin, no dexpace repository named but as evidence, dexpace/repo#N or @revision, as
-  its skills must work where none is enabled or known;
+- in every plugin but dexpace/, no dexpace repository named but as evidence, dexpace/repo#N or
+  @revision, as its skills must work for someone who has none;
 - each script: Python 3.14 by its first line and PEP 723 block, executable, beside a
   test_<name>.py, importing the standard library and its sibling scripts only.
 
@@ -513,8 +513,8 @@ class Linter:
                                   "write <skill-dir> in a reference")
             for m in SKILL_DIR.finditer(line):
                 self.check_skill_path(d, f, i, m.group(1), m.group(2) or "")
-            if plugin.path == "" and (m := HOUSE_REPO.search(line)):
-                self.report(f, i, f"the root names {m.group()}, which only dexpace has; name what "
+            if plugin.path != HOUSE_FOLDER and (m := HOUSE_REPO.search(line)):
+                self.report(f, i, f"names {m.group()}, which only dexpace has; name what "
                                   "the repository supplies, or move the rule to dexpace/")
             if code:
                 continue

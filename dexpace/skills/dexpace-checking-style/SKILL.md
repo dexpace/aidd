@@ -1,6 +1,6 @@
 ---
 name: dexpace-checking-style
-description: Use when checking code against the dexpace styleguide, beside aidd:checking-style, in a repository that names that styleguide as its own, or when one of the styleguide plugin's digests seems to disagree with the guide or with the repository.
+description: "Use when checking code against the dexpace styleguide, beside aidd:checking-style, in a repository that names that styleguide as its own: which chapters a Go or Kotlin change calls for, what its linters leave of them, or when one of the styleguide plugin's digests seems to disagree with the guide."
 ---
 
 # Checking against the dexpace styleguide
@@ -28,10 +28,12 @@ gh api -H 'Accept: application/vnd.github.raw' repos/dexpace/styleguide/contents
 ```
 
 A repository holding the styleguide as a submodule may read its copy, at the revision it pins. Which
-chapters a change calls for is in `references/kotlin.md` for Kotlin, and in the `go-checking-style`
-skill for Go, where the repository enables it; for another language, read the guide's list.
+chapters a change calls for is in `references/go.md` for Go and `references/kotlin.md` for Kotlin;
+for another language, read the guide's list.
 
 ## References
 
 - `references/enforcement.md`: why the chapters govern and the digests do not.
+- `references/go.md`: the Go chapters by what a change adds, one-letter names, field order and build
+  constraints.
 - `references/kotlin.md`: the Kotlin chapters by what a change adds, and what detekt leaves of them.

@@ -1,7 +1,22 @@
-# Go source checks that reach what they claim
+# Linters, and checks over Go source
 
-The forms a check over Go source meets, and the Go analysis and lint tools that hide what they
-skip. Each rule narrows one of `aidd:verifying-changes/references/checkers.md`.
+What golangci-lint hides, then what a check over Go source must reach. A repository that writes no
+analyzer, architecture test or source scan of its own reads only the first rule. Each narrows one of
+`aidd:verifying-changes/references/checkers.md`.
+
+## Run a golangci-lint probe with its three finding caps off
+`golangci-lint-caps-off`
+
+- **Rule.** Run a probe of a golangci-lint rule as
+  `golangci-lint run --allow-serial-runners --enable-only <linter> --max-same-issues=0 --max-issues-per-linter=0 --uniq-by-line=false <packages>`:
+  by default it reports at most three findings of one text, fifty of one linter and one of any line,
+  and says nothing of the rest
+  (`aidd:verifying-changes/references/checkers.md#lint-probe-lists-every-finding`).
+- **Why.** Five planted `exec.Command` lines drew three `forbidigo` findings by default and five
+  with the first flag (dexpace/morphic#1473); sixty planted `os.Remove` calls drew fifty `errcheck`
+  findings with it alone and sixty with both (dexpace/morphic#1522); a line two linters flag drew
+  one finding until `--uniq-by-line=false`.
+- **Probe.** Over sixty planted lines, the command reports sixty.
 
 ## Match every Go form a source check claims, by its type
 `go-forms-a-scanner-matches`
@@ -18,18 +33,6 @@ skip. Each rule narrows one of `aidd:verifying-changes/references/checkers.md`.
   `v.G[int]()` as a method value (dexpace/morphic#1447, dexpace/morphic#1549).
 - **Probe.** In a scratch package, a plant of each form draws a finding.
 
-## Run a golangci-lint probe with both finding caps off
-`golangci-lint-caps-off`
-
-- **Rule.** Run a probe of a golangci-lint rule as
-  `golangci-lint run --allow-serial-runners --enable-only <linter> --max-same-issues=0 --max-issues-per-linter=0 <packages>`:
-  by default it reports at most three findings of one text and fifty of one linter, and says
-  nothing of the rest (`aidd:verifying-changes/references/checkers.md#lint-probe-lists-every-finding`).
-- **Why.** Five planted `exec.Command` lines drew three `forbidigo` findings by default and five with
-  the first flag (dexpace/morphic#1473); sixty planted `os.Remove` calls drew fifty `errcheck`
-  findings with it alone and sixty with both (dexpace/morphic#1522).
-- **Probe.** Over sixty planted lines, the command reports sixty.
-
 ## Root a whole-program count at RTA from each main, never AllFunctions
 `rta-roots-a-whole-program-count`
 
@@ -41,3 +44,13 @@ skip. Each rule narrows one of `aidd:verifying-changes/references/checkers.md`.
   call graph rooted at every declared function credited a test-only helper with seven calls no
   binary makes (dexpace/morphic#1504).
 - **Probe.** Four runs on one program give one input-set size and one result digest.
+
+## Run a helper loading several packages under -race, repeatedly
+`go-types-load-races`
+
+- **Rule.** A test helper type-checking several packages in one `go/packages` load runs repeatedly
+  under `-race` before it is called stable; loading each package on its own avoids the race, and a
+  type another package declares is then compared through the copy the package itself imports.
+- **Why.** `go/types` raced on a shared import in a fraction of runs (dexpace/morphic#560,
+  golang/go#81122).
+- **Probe.** `go test -race -count=200 -run '<Test>' ./<pkg>` reports no `DATA RACE`.

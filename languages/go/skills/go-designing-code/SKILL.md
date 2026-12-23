@@ -1,45 +1,42 @@
 ---
 name: go-designing-code
-description: Use when writing or restructuring production Go code (a struct or a field on one, a `recover` around code the package does not own, a file only some systems build, a one-letter name), or when counting a Go type's methods, a function's production calls or what a remembered reading reads off a context.
+description: "Use when writing, restructuring or reviewing Go: an error returned, wrapped or compared, a goroutine, a context or cancel function, a network call, a slice cut from another, a `defer`, a buffered writer, a type holding a lock, a `time.Time` comparison, a closure in a loop, or a `recover`; or when counting a type's methods or a function's calls."
 ---
 
 # Designing Go code
 
-The Go half of `aidd:designing-code`, which comes first: its rules hold in Go, and this skill adds
-the Go forms of its probes and the rules only Go has. The repository's own `CLAUDE.md`, `AGENTS.md`
-and skills come first of all.
+Go's own rules. `aidd:designing-code` comes first, and its rules hold in Go. The repository's own
+`CLAUDE.md`, `AGENTS.md` and skills come first of all.
 
 ## What the repository supplies
 
-Read these in its `CLAUDE.md` or `<repository>-designing-code` skill:
-
-- Its method cap per type, and the linter configuration and architecture tests (layering, callers,
-  reachability, recursion) that hold its caps.
-- Its panic barrier, where it has one, and which libraries it calls start goroutines of their own.
-- The systems it targets, each run as `GOOS=<os> go vet ./...`.
-- Whether it orders struct fields for size, and whether its encoder writes members in declaration
-  order, so a field reorder moves goldens.
-- A good example in its own code for each row below.
+- The oldest Go release it supports. Without it stated, the `go` line of its `go.mod`, which also
+  decides what the language does (`references/design-rules.md#go-line-decides-the-loop-variable`).
+- How it wraps errors and names sentinel ones. Without a rule, `fmt.Errorf` with `%w`.
+- How it groups goroutines. Without a rule, `golang.org/x/sync/errgroup` where the module has it,
+  else a `sync.WaitGroup`.
+- Its cap on methods per type. Without one, skip the counting rule.
 
 ## Before writing
 
 | Adding | Rule |
 |---|---|
-| a method, or a function taking a type | `references/design-rules.md#methods-and-functions-over-a-type` |
-| a one-letter name or an abbreviation | `references/design-rules.md#one-letter-names-by-kind` |
-| an option or parameter, or a remembered reading over a context | `references/design-rules.md#calls-listed-by-callgraph` |
-| a struct, or a field on one | `references/design-rules.md#fields-in-optimal-size-order` |
+| an error returned or compared | `references/design-rules.md#error-wrapped-and-matched`, `references/design-rules.md#nil-pointer-is-no-nil-error` |
+| a goroutine | `references/design-rules.md#goroutine-has-a-way-out`; one shared value more than one reaches is guarded, and run under `-race` |
+| a function that waits, or calls one that does | `references/design-rules.md#context-first-and-cancelled` |
+| an HTTP client or server, a dial or a query | `references/design-rules.md#network-call-has-a-deadline` |
+| a slice cut from another, kept or appended to | `references/design-rules.md#append-may-write-the-source` |
+| a `defer`, or a writer that buffers | `references/design-rules.md#defer-runs-at-function-end`, `references/design-rules.md#write-failure-arrives-at-close` |
+| a type holding a `sync` value | `references/design-rules.md#lock-is-never-copied` |
+| a comparison of two times | `references/design-rules.md#times-compared-by-equal` |
+| a `range` over a map | `aidd-go:go-reviewing-prs/references/go-angles.md#map-range-sorted-before-it-reaches-output` |
 | a call under a `recover` into code the package does not own | `references/design-rules.md#catch-reaches-one-goroutine` |
-| code only some systems build | `references/design-rules.md#no-build-constrained-production-file` |
+| a method on a type near the repository's cap | `references/design-rules.md#methods-and-functions-over-a-type` |
+| an option or parameter whose callers must be known | `references/design-rules.md#calls-listed-by-callgraph` |
 
-## Already checked
-
-Leave what the repository's `golangci-lint` configuration and architecture tests hold, such as
-function length, `modernize`, layering and method caps counted by receiver, to them; a function
-over a type, which a receiver count misses, takes
-`references/design-rules.md#methods-and-functions-over-a-type`.
+In a review, hold each line the change adds to the rows it meets.
 
 ## References
 
-- `references/design-rules.md`: counting a type's methods and functions, one-letter names, call
-  graphs, struct field order, `recover` barriers and build constraints.
+- `references/design-rules.md`: errors, goroutines, contexts, deadlines, slices, defers, writers,
+  locks, times, loop variables, `recover`, and counting methods and calls.

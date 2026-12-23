@@ -1,43 +1,35 @@
 ---
 name: go-checking-style
-description: Use when checking Go a change adds against the dexpace styleguide's go chapters, in a review's developer-experience or consistency angle, when editing a Go linter's configuration, or when a Go styleguide rule or linter seems to disagree with the repository.
+description: Use when checking the style of Go a change adds, in a review's developer-experience or consistency angle, when editing a golangci-lint configuration or a vet step, or when Go's linters pass code that looks wrong.
 ---
 
-# Checking Go against the styleguide
+# Checking Go style
 
-`aidd:checking-style` gives the procedure; this skill gives the `go` guide's chapters by what a
-change adds, and what Go's linters leave of a rule to review. The repository's own `CLAUDE.md`,
-`AGENTS.md` and skills come first.
+`aidd:checking-style` gives the procedure and says which style governs; this skill says what Go's
+tools leave to review. The repository's own `CLAUDE.md`, `AGENTS.md` and skills come first.
 
 ## What the repository supplies
 
-- Its linter configuration, such as `.golangci.yml`, and `<gate>`, which hold what a tool states.
-- The Go rules its `CLAUDE.md` or contributing guide adds, and its departures, as
-  `aidd:checking-style` asks.
+- Its linter configuration, such as `.golangci.yml`. Without one, `gofmt`, `go vet` and
+  golangci-lint's defaults.
+- Its style guide. Without one, Effective Go (https://go.dev/doc/effective_go) and Go's code review
+  comments (https://go.dev/wiki/CodeReviewComments) for what the code beside the change does not
+  settle. For dexpace's own, `dexpace-checking-style` lists its Go chapters.
 
-## Chapters by what a change adds
+## What the tools leave to review
 
-A chapter is named by its number and topic. List the files with
-`gh api repos/dexpace/styleguide/contents/go --jq '.[].name'`, and read one, its rules' bodies and
-not only their headings, by
-`gh api -H 'Accept: application/vnd.github.raw' repos/dexpace/styleguide/contents/go/<file>`.
-
-| The change adds | Chapters |
+| Tool | Leaves |
 |---|---|
-| any Go | 01 formatting, 02 naming, 03 errors, 05 API design, 11 documentation, 12 variables |
-| a test | 06 testing |
-| a goroutine, a channel or a lock | 04 concurrency |
-| a package or a file | 07 packages |
-| a log call | 08 logging |
-| JSON, or a time or a date | 09 serialization |
-| a file, a network read or a buffer | 10 resources |
-| work on a path every input takes | 13 performance |
+| `gofmt` | everything but layout |
+| `go test` | most of `go vet` (`references/tool-gaps.md#go-test-runs-part-of-vet`) |
+| golangci-lint | each linter its defaults leave off (`references/tool-gaps.md#golangci-lint-defaults-are-few`), and findings past its caps (`aidd-go:go-verifying-changes/references/checkers.md#golangci-lint-caps-off`) |
+| any of them | a name hiding a package, function or outer variable (`references/tool-gaps.md#shadowing-package-half-unheld`) |
+| all of them | whether a name says what the value is, and whether a doc comment is true |
 
-## What Go's linters leave to review
-
-- Rule 2.8's package-level and outer-local shadowing
-  (`references/tool-gaps.md#shadowing-package-half-unheld`).
+A name is as long as its scope is wide: `i`, `r` and `ctx` are right where the declaration is in
+sight. A `//nolint` the change adds names its linter and says why:
+`//nolint:errcheck // read-only file`.
 
 ## References
 
-- `references/tool-gaps.md`: the parts of a `go` rule no linter holds: shadowing.
+- `references/tool-gaps.md`: `go test`'s part of vet, golangci-lint's defaults, and shadowing.
