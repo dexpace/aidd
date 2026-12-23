@@ -504,6 +504,19 @@ class LintTest(unittest.TestCase):
         self.assertEqual(skills_lint.narrowed("go"), {"go", ""})
         self.assertEqual(skills_lint.narrowed("go/cli"), {"go/cli", "go", "cli", ""})
 
+    def test_the_root_names_a_dexpace_repository_only_as_evidence(self):
+        named = ("Read dexpace/styleguide, then dexpace/aidd.\n"
+                 "```sh\ngh api repos/dexpace/styleguide/contents/go\n```\n")
+        evidence = "Seen in dexpace/morphic#12 and dexpace/java-sdk@c1fe733, and at dexpace.\n"
+        self.append("skills/shipping-prs/SKILL.md", evidence + named)
+        self.append("go/skills/verifying-changes/SKILL.md", named)
+        why = ("which only dexpace has; name what the repository supplies, or move the rule to "
+               "dexpace/")
+        self.assertEqual(self.lint(), [
+            f"skills/shipping-prs/SKILL.md:22: the root names dexpace/styleguide, {why}",
+            f"skills/shipping-prs/SKILL.md:24: the root names dexpace/styleguide, {why}",
+        ])
+
     # 9. Paths into the skill's folder.
 
     def test_a_span_naming_a_path_in_the_skill_names_one_it_holds(self):
