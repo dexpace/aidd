@@ -72,8 +72,9 @@ Where Java's standard library or syntax does other than it reads. Each Why gives
 
 - **Rule.** A `switch` over the repository's own enum or sealed type names each case and has no
   `default`, in a form the compiler checks: a `switch` expression, or from Java 21 a pattern
-  `switch`. An old-style statement over an enum is not checked. Keep a `default` for a type another
-  project owns, where it handles the unknown value and does not throw it away.
+  `switch`. A `switch` statement over an enum is not checked, in its arrow form either. Keep a
+  `default` for a type another project owns, where it handles the unknown value and does not throw
+  it away.
 - **Why.** Adding a subtype and a constant made both checked forms fail to compile; with a `default`
   each compiled and took it (https://openjdk.org/jeps/441).
 - **Probe.** Add a constant or subtype in a throwaway worktree: each `switch` over it fails to

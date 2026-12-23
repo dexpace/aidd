@@ -37,7 +37,8 @@ A Maven run answers for the phase it reached, in the modules it built. Each rule
 - **Rule.** Before calling a change done, run `mvn verify` at the root. `mvn test` stops before the
   integration tests Failsafe runs and most bound checks, such as JaCoCo's floor.
   `mvn integration-test` runs the integration tests and passes whatever they say, as only the
-  `verify` goal reads their result. Read the log for `Tests are skipped` and each plugin's `skip`.
+  `verify` goal reads their result. Read the log for `Tests are skipped`, each plugin's `skip`, and
+  a `failsafe` line: with that plugin unbound, no `*IT` runs.
 - **Why.** With one integration test failing, `mvn integration-test` printed `Failures: 1` and
   `BUILD SUCCESS`, where `mvn verify` failed the build
   (https://maven.apache.org/surefire/maven-failsafe-plugin/).

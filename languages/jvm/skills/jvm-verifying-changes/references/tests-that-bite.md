@@ -8,8 +8,8 @@ Tests that run, on the JDK they are about, and fail when the code is wrong. Each
 
 - **Rule.** After adding a test class, find it by name in the run's JUnit report. A JUnit 4 `@Test`
   in a module with only the Jupiter engine never runs and fails nothing. Maven's Surefire runs only
-  classes named `Test*`, `*Test`, `*Tests` or `*TestCase`, and leaves `*IT` to Failsafe; Gradle runs
-  any class holding a test.
+  classes named `Test*`, `*Test`, `*Tests` or `*TestCase`, and leaves `*IT` to Failsafe, which runs
+  only where the build binds it; Gradle runs any class holding a test.
 - **Why.** A failing `LibSpec` and a failing JUnit 4 class each left `mvn test` at `BUILD SUCCESS`,
   the JUnit 4 one printing `Tests run: 0` when named alone
   (https://maven.apache.org/surefire/maven-surefire-plugin/test-mojo.html).

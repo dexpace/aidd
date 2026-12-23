@@ -60,21 +60,24 @@ names a repository's work, it gives what a run on go1.27.5 showed.
   `Timeout` set; `http.Get`, `http.DefaultClient` and a zero `http.Client` wait for ever. A server
   sets `ReadHeaderTimeout` and `IdleTimeout`, which `http.ListenAndServe` cannot. A dial, a query
   and a subprocess take their `Context` form. A response's body is closed once `err` is nil, and
-  read through `io.LimitReader` where the peer is not trusted.
-- **Why.** `http.Get` to a server that accepted and never answered was still waiting when the test
-  gave up; the same request with a 50 ms context failed on time (https://pkg.go.dev/net/http).
+  read under a limit where the peer is not trusted: `http.MaxBytesReader` on a server, or
+  `io.LimitReader(body, n+1)` refused past `n`, as at `n` it ends a cut body like a whole one.
+- **Why.** `http.Get` to a server that never answered was still waiting when the test gave up; with
+  a 50 ms context it failed on time. A body cut by `io.LimitReader` parsed with no error
+  (https://pkg.go.dev/net/http).
 - **Probe.** Point each call at a listener that accepts and never writes: it returns.
 
 ## Copy a slice before keeping or appending to part of it
 `append-may-write-the-source`
 
 - **Rule.** `append` to a slice cut from another writes into the shared array while there is room.
-  Before appending to a part, or keeping one the caller may change, take `slices.Clone(part)`, or
-  cap it with `s[low:high:high]` so that `append` must allocate. A function storing a slice or map
-  it was given copies it, or documents that it takes it over. A small part of a large buffer kept
-  for long is cloned too, as it holds the whole array.
+  Before appending to a part, take `slices.Clone(part)`, or cap it with `s[low:high:high]` so that
+  `append` must allocate. A part kept while its source may change is cloned: a capped one still
+  shares the array. A function storing a slice or map it was given copies it, or documents that it
+  takes it over. A small part of a large buffer kept for long is cloned too, as it holds the whole
+  array.
 - **Why.** `append(a[:2], 9)` changed the third element of `a`; through `a[:2:2]` or a clone it did
-  not (https://go.dev/blog/slices-intro).
+  not. A kept `a[1:3:3]` still changed with `a` (https://go.dev/blog/slices-intro).
 - **Probe.** Append to the part and compare the source with a copy taken before.
 
 ## Release in a function of its own what a loop acquires
@@ -92,12 +95,12 @@ names a repository's work, it gives what a run on go1.27.5 showed.
 `write-failure-arrives-at-close`
 
 - **Rule.** Something written is written once `Flush` and `Close` return nil. Call `Flush` on a
-  `bufio.Writer`, and `Close` on a gzip, tar or CSV writer, before closing what is beneath, and
-  return the error of each: `defer f.Close()` alone drops it. For a file, name the result and join
-  the errors in the deferred closure, `err = errors.Join(err, f.Close())`. Reading needs only the
-  `defer`.
+  `bufio.Writer`, and `Close` on a gzip or tar writer, before closing what is beneath, and return
+  the error of each. A `csv.Writer`'s `Flush` returns none: return its `Error()` after it. For the
+  file, `defer f.Close()` alone drops the failure: name the result and join the errors in the
+  deferred closure, `err = errors.Join(err, f.Close())`. Reading needs only the `defer`.
 - **Why.** A `bufio.Writer` whose file was closed first left the file empty, with no error until a
-  late `Flush` (https://pkg.go.dev/bufio).
+  late `Flush`; a `csv.Writer` over a full disk told only `Error()` (https://pkg.go.dev/bufio).
 - **Probe.** Write through a writer whose `Close` fails: the function returns that error.
 
 ## Hold a type with a lock by pointer, everywhere
