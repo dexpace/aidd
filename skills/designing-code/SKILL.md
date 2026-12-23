@@ -1,6 +1,6 @@
 ---
 name: designing-code
-description: Use when writing or restructuring production code (a new type, method, module, helper, interface, option or parameter; a walk, index, cache or lookup; a value with a format or a state meaning none; a limit, or a map, buffer or loop remote input sizes; code mapping outside values, sending or reading a body, closing a resource, handling a failure or holding a secret), naming something, or before adding a script, CI step or custom check.
+description: Use when writing or restructuring production code (a new type, method, module, helper, interface, option or parameter; a walk, index, cache or lookup; a value with a format or a state meaning none; a limit, or a map, buffer or loop remote input sizes; code mapping outside values, closing a resource, handling a failure or holding a secret), naming something, or before adding a script, CI step or custom check.
 ---
 
 # Designing code
@@ -11,7 +11,8 @@ rewrite, and stays simple. Lean functional: data in plain values, behaviour in f
 inputs returning results and diagnostics, a method only where a type guards its state. The
 repository's own `CLAUDE.md`, `AGENTS.md` and skills come first; the language's own skill, such as
 `go-designing-code` or `java-designing-code`, adds rules where the repository enables one, as
-`language-tooling-designing-code` does for parsers, code generators and other format tools.
+`language-tooling-designing-code` does for parsers and other format tools, and
+`http-clients-designing-code` for code sending HTTP requests.
 
 ## What the repository supplies
 
@@ -44,7 +45,7 @@ Before changing a layer an open decision or redesign may retire, read that issue
 | a rule or fact another module, phase or library already decides | `references/deciding-once.md#decide-once` |
 | a helper or algorithm another site may hold | `references/design-rules.md#share-only-what-means-the-same`, `references/design-rules.md#fallback-suits-the-decision`, `references/design-rules.md#domain-free-code-lives-apart` |
 | an adapter over a third-party client | `references/deciding-once.md#native-defaults-pinned`, `references/boundaries.md#failures-surface-as-the-declared-type` |
-| an outside value, I/O, a body, a closeable, a credential or a secret | `references/boundaries.md` |
+| an outside value, I/O, a closeable, a credential or a secret | `references/boundaries.md` |
 | a script, command, CI step or check | `references/design-rules.md#maintained-mechanism-first` |
 
 ## Already checked
@@ -57,4 +58,4 @@ claims to its measurements; proof to `aidd:verifying-changes`, and style to `aid
 - `references/design-rules.md`: functions, types, walks, forms, names, layers, seams, limits, reuse.
 - `references/deciding-once.md`: facts, rules, cache keys, merged log keys, model checks, client
   defaults.
-- `references/boundaries.md`: outside values, failures, bodies, closing, secrets.
+- `references/boundaries.md`: outside values, failures, closing, secrets.
