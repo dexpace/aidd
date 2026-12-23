@@ -10,9 +10,9 @@ they say otherwise.
 | Plugin | Folder | For |
 |---|---|---|
 | `aidd` | the root | any language and any kind of project |
-| `aidd-go` | `go/` | Go |
-| `aidd-jvm` | `jvm/` | Java and Kotlin on the JVM |
-| `aidd-compilers` | `compilers/` | parsers, compilers, code generators, schema tools and linters, in any language |
+| `aidd-go` | `languages/go/` | Go |
+| `aidd-jvm` | `languages/jvm/` | Java and Kotlin on the JVM |
+| `aidd-compilers` | `domains/compilers/` | parsers, compilers, code generators, schema tools and linters, in any language |
 | `aidd-dexpace` | `dexpace/` | dexpace's own way of working: review in rounds, squash-merged stacks, its styleguide and rule format |
 | `dexpace-styleguide` | [dexpace/styleguide](https://github.com/dexpace/styleguide) | the per-language styleguides |
 

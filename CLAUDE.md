@@ -9,7 +9,7 @@ aidd (AI-driven development) is a set of agent skills and plugins for any develo
 of truth for those dexpace repositories share. It is the `dexpace` Claude Code plugin marketplace: a
 repository enables the plugins that fit it, and keeps in its own `.claude/skills` only what is true
 of it alone. Someone who has never heard of dexpace can enable any plugin but `aidd-dexpace` and
-find nothing in it that assumes dexpace, bar what the platform plugins still hold.
+find nothing in it that assumes dexpace, bar what the language plugins still hold.
 
 A skill lands here when it holds in more than one repository. The first skills came out of
 `dexpace/morphic` and `dexpace/java-sdk`, which had grown the same skills apart.
@@ -22,15 +22,19 @@ Every plugin folder has one shape: `.claude-plugin/plugin.json`, then `skills/`,
 | Folder | Plugin | Holds what is true of |
 |---|---|---|
 | the root | `aidd` | any language, any kind of project |
-| `<platform>/` | `aidd-<platform>` | one language or runtime (`go/`, `jvm/`) |
-| `<domain>/` | `aidd-<domain>` | one kind of project, in any language (an API, a CLI, an SDK) |
-| `compilers/` | `aidd-compilers` | a domain: code that reads, transforms or writes a formal format |
-| `<platform>/<domain>/` | `aidd-<platform>-<domain>` | both |
+| `languages/<language>/` | `aidd-<language>` | one language (`go/`), or a runtime several languages share (`jvm/`) |
+| `languages/<runtime>/<language>/` | `aidd-<runtime>-<language>` | one language of that runtime (`jvm/java/`) |
+| `domains/<domain>/` | `aidd-<domain>` | one kind of project, in any language (`compilers/`, an API, a CLI) |
+| `languages/<language>/<domain>/` | `aidd-<language>-<domain>` | one kind of project in one language |
 | `dexpace/` | `aidd-dexpace` | how dexpace works: review rounds, squash and stack mechanics, its styleguide, its rule format |
 
-A plugin's name is `aidd` and its folder's path, each `/` a `-`. Its `plugin.json` lists in
-`dependencies` the plugins it narrows (`aidd-go` lists `aidd`; `aidd-go-cli` would list `aidd`,
-`aidd-go` and `aidd-cli`), which Claude Code installs and enables with it. A folder joins
+`languages/` and `domains/` only group plugins: neither is one, and neither holds a skill. What
+every language shares goes in the root, which is for any language already; a plugin at `languages/`
+would be installed with each language below it.
+
+A plugin's name is `aidd` and its folder's path below its group, each `/` a `-`. Its `plugin.json`
+lists in `dependencies` the plugins it narrows (`aidd-go` lists `aidd`; `aidd-go-cli` would list
+`aidd`, `aidd-go` and `aidd-cli`), which Claude Code installs and enables with it. A folder joins
 `.claude-plugin/marketplace.json` once it holds a skill, agent, command or hook:
 `scripts/marketplace.py` writes the local entries from the tree and keeps the others, such as
 `dexpace-styleguide`, as written.
@@ -49,9 +53,10 @@ Take the first that fits.
    that repository.
 2. **It says how dexpace chose to work, where another team could rightly choose otherwise.** A merge
    strategy, a label policy, a number of review rounds, a style guide: `dexpace/`.
-3. **It holds for one language or runtime.** That platform's folder.
-4. **It holds for one kind of project.** That domain's folder, or `<platform>/<domain>/` when it
-   holds for one language too.
+3. **It holds for one language or runtime.** Its folder in `languages/`, the runtime's when each of
+   its languages would use it.
+4. **It holds for one kind of project.** Its folder in `domains/`, or
+   `languages/<language>/<domain>/` when it holds for one language too.
 5. **It holds in any language and any kind of project.** The root.
 
 The root comes last because a lesson always looks general to whoever just learned it. Before a rule
@@ -141,8 +146,8 @@ A reference holds rules, each in this form:
   `<plugin>:<skill>/references/<file>.md#<key>`, and a whole skill is `<plugin>:<skill>`.
 - **A plugin cites only what its users have.** Every repository enabling a plugin also enables the
   plugins it narrows, so a skill cites its own plugin and those alone: the root cites the root,
-  `<platform>/` and `<domain>/` cite themselves and the root, and `<platform>/<domain>/` cites
-  itself, `<platform>/`, `<domain>/` and the root.
+  `aidd-go` and `aidd-cli` cite themselves and the root, and `aidd-go-cli` cites itself, `aidd-go`,
+  `aidd-cli` and the root.
 - **No count a command does not derive**, bar a Why's evidence, and no narrative, dates or first
   person.
 

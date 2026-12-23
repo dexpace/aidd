@@ -14,23 +14,23 @@
       "description": "Engineering skills for any language and any kind of project: designing, verifying, reviewing and shipping changes, planning large ones, checking style, and curating agent instructions."
     },
     {
-      "name": "aidd-compilers",
-      "source": "./compilers",
-      "description": "Engineering skills for code that reads, transforms or writes a formal format: compilers, parsers, code generators, schema tools and linters, in any language. Use with aidd."
-    },
-    {
       "name": "aidd-dexpace",
       "source": "./dexpace",
       "description": "dexpace's own way of working, for its repositories and anyone who wants it: review in rounds, squash-merged and stacked pull requests, its styleguide and its skill format. Use with aidd."
     },
     {
+      "name": "aidd-compilers",
+      "source": "./domains/compilers",
+      "description": "Engineering skills for code that reads, transforms or writes a formal format: compilers, parsers, code generators, schema tools and linters, in any language. Use with aidd."
+    },
+    {
       "name": "aidd-go",
-      "source": "./go",
+      "source": "./languages/go",
       "description": "dexpace engineering skills for Go repositories. Use with aidd."
     },
     {
       "name": "aidd-jvm",
-      "source": "./jvm",
+      "source": "./languages/jvm",
       "description": "dexpace engineering skills for Java and Kotlin on the JVM. Use with aidd."
     },
     {

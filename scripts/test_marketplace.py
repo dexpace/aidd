@@ -42,11 +42,11 @@ class MarketplaceTest(unittest.TestCase):
         self.dir = tempfile.TemporaryDirectory()
         self.root = Path(self.dir.name)
         plugin(self.root, "", "aidd", "Any project.")
-        plugin(self.root, "go", "aidd-go", "Go.")
-        plugin(self.root, "jvm", "aidd-jvm", "The JVM — Kotlin too.")
-        plugin(self.root, "go/cli", "aidd-go-cli", "Go commands.")
+        plugin(self.root, "languages/go", "aidd-go", "Go.")
+        plugin(self.root, "languages/jvm", "aidd-jvm", "The JVM — Kotlin too.")
+        plugin(self.root, "languages/go/cli", "aidd-go-cli", "Go commands.")
         write(self.root, "skills/shipping-prs/SKILL.md", "")
-        write(self.root, "jvm/agents/reviewer.md", "")
+        write(self.root, "languages/jvm/agents/reviewer.md", "")
         # The external entry first, ahead of a stale local one, with keys around plugins.
         self.write_marketplace({
             "name": "dexpace",
@@ -78,7 +78,8 @@ class MarketplaceTest(unittest.TestCase):
             "owner": {"name": "dexpace"},
             "plugins": [
                 {"name": "aidd", "source": "./", "description": "Any project."},
-                {"name": "aidd-jvm", "source": "./jvm", "description": "The JVM — Kotlin too."},
+                {"name": "aidd-jvm", "source": "./languages/jvm",
+                 "description": "The JVM — Kotlin too."},
                 EXTERNAL,
             ],
             "metadata": {"description": "dexpace plugins."},
@@ -90,17 +91,18 @@ class MarketplaceTest(unittest.TestCase):
 
     def test_a_plugin_folder_is_listed_once_it_holds_a_skill_and_sorted_by_path(self):
         self.run_main()
-        write(self.root, "go/cli/skills/flags/SKILL.md", "")
-        write(self.root, "go/hooks/hooks.json", "{}")
+        write(self.root, "languages/go/cli/skills/flags/SKILL.md", "")
+        write(self.root, "languages/go/hooks/hooks.json", "{}")
         self.run_main()
         sources = [e["source"] for e in json.loads(self.text())["plugins"]]
-        self.assertEqual(sources, ["./", "./go", "./go/cli", "./jvm", EXTERNAL["source"]])
+        self.assertEqual(sources, ["./", "./languages/go", "./languages/go/cli", "./languages/jvm",
+                                   EXTERNAL["source"]])
 
     def test_a_folder_of_gitkeeps_and_caches_is_not_listed(self):
-        write(self.root, "go/skills/__pycache__/x.pyc", "")
+        write(self.root, "languages/go/skills/__pycache__/x.pyc", "")
         self.run_main()
         sources = [e["source"] for e in json.loads(self.text())["plugins"]]
-        self.assertEqual(sources, ["./", "./jvm", EXTERNAL["source"]])
+        self.assertEqual(sources, ["./", "./languages/jvm", EXTERNAL["source"]])
 
     def test_check_reports_a_changed_description_and_writes_nothing(self):
         self.run_main()
@@ -114,17 +116,19 @@ class MarketplaceTest(unittest.TestCase):
 
     def test_check_reports_a_stale_entry_for_a_folder_now_empty_and_a_missing_one(self):
         self.run_main()
-        (self.root / "jvm/agents/reviewer.md").unlink()
-        write(self.root, "go/commands/build.md", "")
+        (self.root / "languages/jvm/agents/reviewer.md").unlink()
+        write(self.root, "languages/go/commands/build.md", "")
         self.assertEqual(self.run_main("--check"), (1, (
-            ".claude-plugin/marketplace.json: missing entry for ./go (aidd-go)\n"
-            ".claude-plugin/marketplace.json: extra entry for ./jvm (aidd-jvm): its folder holds "
+            ".claude-plugin/marketplace.json: missing entry for ./languages/go (aidd-go)\n"
+            ".claude-plugin/marketplace.json: extra entry for ./languages/jvm (aidd-jvm): its "
+            "folder holds "
             "no plugin with a skill, agent, command or hook\n"
             "marketplace: 2 difference(s); run python3.14 scripts/marketplace.py\n"), ""))
 
     def test_check_reports_a_field_a_rewrite_drops_order_and_formatting(self):
         local = {"name": "aidd", "source": "./", "description": "Any project."}
-        jvm = {"name": "aidd-jvm", "source": "./jvm", "description": "The JVM — Kotlin too."}
+        jvm = {"name": "aidd-jvm", "source": "./languages/jvm",
+               "description": "The JVM — Kotlin too."}
         base = {"name": "dexpace", "owner": {"name": "dexpace"},
                 "metadata": {"description": "dexpace plugins."}}
         cases = [
@@ -157,10 +161,11 @@ class MarketplaceTest(unittest.TestCase):
              ".claude-plugin/marketplace.json is not valid JSON: "),
             (lambda: write(self.root, marketplace.MARKETPLACE, '{"plugins": {}}'),
              ".claude-plugin/marketplace.json is not an object with a list of plugins"),
-            (lambda: write(self.root, "go/.claude-plugin/plugin.json", "{"),
-             "go/.claude-plugin/plugin.json is not valid JSON: "),
-            (lambda: write(self.root, "go/.claude-plugin/plugin.json", '{"name": "aidd-go"}'),
-             "go/.claude-plugin/plugin.json has no description"),
+            (lambda: write(self.root, "languages/go/.claude-plugin/plugin.json", "{"),
+             "languages/go/.claude-plugin/plugin.json is not valid JSON: "),
+            (lambda: write(self.root, "languages/go/.claude-plugin/plugin.json",
+                           '{"name": "aidd-go"}'),
+             "languages/go/.claude-plugin/plugin.json has no description"),
             (lambda: write(self.root, ".claude-plugin/plugin.json", '{"description": "x"}'),
              ".claude-plugin/plugin.json has no name"),
         ]

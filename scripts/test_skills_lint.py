@@ -123,7 +123,7 @@ def plugin(root: Path, path: str, **manifest) -> None:
     otherwise, with the dependencies its path gives it."""
     folder = f"{path}/" if path else ""
     name = skills_lint.expected_name(path)
-    parts = path.split("/") if path else []
+    parts = skills_lint.below_group(path).split("/") if path else []
     deps = sorted({"aidd", *(f"aidd-{p}" for p in parts)} - {name}) if path else []
     data = {"name": name, "description": f"The {name} plugin."}
     if deps:
@@ -136,7 +136,7 @@ def plugin(root: Path, path: str, **manifest) -> None:
 
 def fixture(root: Path) -> None:
     """Write a tree of five plugins, each skill clean and citing what it may."""
-    for path in ("", "go", "cli", "go/cli", "jvm"):
+    for path in ("", "languages/go", "domains/cli", "languages/go/cli", "languages/jvm"):
         plugin(root, path)
     write(root, "skills/shipping-prs/SKILL.md", ROOT_SKILL)
     write(root, "skills/shipping-prs/references/claims.md", CLAIMS)
@@ -146,11 +146,11 @@ def fixture(root: Path) -> None:
     write(root, "skills/shipping-prs/scripts/test_tool.py", "import unittest\nimport tool\n")
     write(root, "skills/shipping-prs/scripts/test_helper.py", "import unittest\nimport helper\n")
     write(root, "skills/shipping-prs/scripts/__pycache__/tool.cpython-314.pyc", "/U" "sers/x\0")
-    write(root, "go/skills/verifying-changes/SKILL.md", GO_SKILL)
-    write(root, "cli/skills/cli-flags/SKILL.md", CLI_SKILL)
-    write(root, "cli/skills/cli-flags/references/flags.md", FLAGS)
-    write(root, "go/cli/skills/go-cli-flags/SKILL.md", GO_CLI_SKILL)
-    write(root, "jvm/skills/jvm-builds/SKILL.md", JVM_SKILL)
+    write(root, "languages/go/skills/verifying-changes/SKILL.md", GO_SKILL)
+    write(root, "domains/cli/skills/cli-flags/SKILL.md", CLI_SKILL)
+    write(root, "domains/cli/skills/cli-flags/references/flags.md", FLAGS)
+    write(root, "languages/go/cli/skills/go-cli-flags/SKILL.md", GO_CLI_SKILL)
+    write(root, "languages/jvm/skills/jvm-builds/SKILL.md", JVM_SKILL)
 
 
 class LintTest(unittest.TestCase):
@@ -183,11 +183,12 @@ class LintTest(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             self.assertEqual(skills_lint.main(["--root", str(self.root)]), 0)
         self.assertEqual(out.getvalue(), "skills_lint: clean (5 skills)\n")
-        self.append("jvm/skills/jvm-builds/SKILL.md", "Fixed in #3.\n")
+        self.append("languages/jvm/skills/jvm-builds/SKILL.md", "Fixed in #3.\n")
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             self.assertEqual(skills_lint.main(["--root", str(self.root)]), 1)
-        self.assertEqual(out.getvalue(), "jvm/skills/jvm-builds/SKILL.md:7: bare issue number #3; "
+        self.assertEqual(out.getvalue(),
+                         "languages/jvm/skills/jvm-builds/SKILL.md:7: bare issue number #3; "
                                          "write owner/repo#N\nskills_lint: 1 finding(s)\n")
 
     def test_no_plugin_or_no_skill_cannot_be_checked(self):
@@ -205,65 +206,91 @@ class LintTest(unittest.TestCase):
     # 1. Plugin naming.
 
     def test_a_plugin_is_named_by_its_folder(self):
-        plugin(self.root, "go", name="aidd-golang")
+        plugin(self.root, "languages/go", name="aidd-golang")
         plugin(self.root, "", name="dexpace")
         self.assertEqual(self.lint(), [
             ".claude-plugin/plugin.json: name 'dexpace' must be 'aidd', from its folder",
-            "go/.claude-plugin/plugin.json: name 'aidd-golang' must be 'aidd-go', from its folder",
+            "languages/go/.claude-plugin/plugin.json: name 'aidd-golang' must be 'aidd-go', from "
+            "its folder",
         ])
 
     def test_an_unreadable_plugin_json_is_reported(self):
-        write(self.root, "jvm/.claude-plugin/plugin.json", '{"name": "aidd-jvm",}')
-        write(self.root, "cli/.claude-plugin/plugin.json", '["aidd-cli"]')
-        write(self.root, "go/.claude-plugin/plugin.json", '{"dependencies": ["aidd"]}')
+        write(self.root, "languages/jvm/.claude-plugin/plugin.json", '{"name": "aidd-jvm",}')
+        write(self.root, "domains/cli/.claude-plugin/plugin.json", '["aidd-cli"]')
+        write(self.root, "languages/go/.claude-plugin/plugin.json", '{"dependencies": ["aidd"]}')
         self.assertEqual(self.lint(), [
-            "cli/.claude-plugin/plugin.json: is not a JSON object",
-            "go/.claude-plugin/plugin.json: has no name",
-            "jvm/.claude-plugin/plugin.json:1: is not valid JSON: Illegal trailing comma before "
+            "domains/cli/.claude-plugin/plugin.json: is not a JSON object",
+            "languages/go/.claude-plugin/plugin.json: has no name",
+            "languages/jvm/.claude-plugin/plugin.json:1: is not valid JSON: Illegal trailing "
+            "comma before "
             "end of object",
-            'cli/.claude-plugin/plugin.json: dependencies should be ["aidd"]',
-            'jvm/.claude-plugin/plugin.json: dependencies should be ["aidd"]',
+            'domains/cli/.claude-plugin/plugin.json: dependencies should be ["aidd"]',
+            'languages/jvm/.claude-plugin/plugin.json: dependencies should be ["aidd"]',
         ])
 
     def test_two_folders_giving_one_name_are_reported(self):
-        plugin(self.root, "go-cli")
+        plugin(self.root, "domains/go-cli")
         self.assertEqual(self.lint(), [
-            "go/cli/.claude-plugin/plugin.json: its folder names it aidd-go-cli, as go-cli does"])
+            "languages/go/cli/.claude-plugin/plugin.json: its folder names it aidd-go-cli, as "
+            "domains/go-cli does"])
+
+    def test_a_group_names_no_plugin_and_every_other_plugin_is_in_one(self):
+        self.assertEqual(skills_lint.expected_name("languages/jvm/java"), "aidd-jvm-java")
+        self.assertEqual(skills_lint.expected_name("domains/cli"), "aidd-cli")
+        plugin(self.root, "dexpace")
+        plugin(self.root, "rust")
+        plugin(self.root, "domains", name="aidd-domains")
+        write(self.root, "languages/skills/shared/SKILL.md", JVM_SKILL)
+        where = "a plugin folder sits below languages/ or domains/, bar the root and dexpace/"
+        self.assertEqual(self.lint(), [
+            f"domains/.claude-plugin/plugin.json: {where}",
+            f"rust/.claude-plugin/plugin.json: {where}",
+            "languages/skills/shared/SKILL.md: is in no plugin: languages only groups plugin "
+            "folders",
+        ])
+
+    def test_a_language_below_another_narrows_it(self):
+        plugin(self.root, "languages/jvm/java", dependencies=["aidd"])
+        self.assertEqual(self.lint(), [
+            'languages/jvm/java/.claude-plugin/plugin.json: dependencies should be '
+            '["aidd", "aidd-jvm"]'])
 
     # 2. Plugin dependencies.
 
     def test_dependencies_are_the_plugins_a_plugin_narrows(self):
         plugin(self.root, "", dependencies=["aidd"])
-        plugin(self.root, "go", dependencies=["aidd", "aidd-jvm"])
-        plugin(self.root, "jvm", dependencies=[])
-        plugin(self.root, "go/cli", dependencies=["aidd-go", "aidd-cli", "aidd"])  # any order
-        write(self.root, "cli/.claude-plugin/plugin.json",
+        plugin(self.root, "languages/go", dependencies=["aidd", "aidd-jvm"])
+        plugin(self.root, "languages/jvm", dependencies=[])
+        plugin(self.root, "languages/go/cli", dependencies=["aidd-go", "aidd-cli",
+                                                            "aidd"])  # any order
+        write(self.root, "domains/cli/.claude-plugin/plugin.json",
               json.dumps({"name": "aidd-cli", "description": "x", "dependencies": "aidd"}))
         self.assertEqual(self.lint(), [
             '.claude-plugin/plugin.json: dependencies should be []',
-            "cli/.claude-plugin/plugin.json: dependencies is not a list of plugin names",
-            'go/.claude-plugin/plugin.json: dependencies should be ["aidd"]',
-            'jvm/.claude-plugin/plugin.json: dependencies should be ["aidd"]',
+            "domains/cli/.claude-plugin/plugin.json: dependencies is not a list of plugin names",
+            'languages/go/.claude-plugin/plugin.json: dependencies should be ["aidd"]',
+            'languages/jvm/.claude-plugin/plugin.json: dependencies should be ["aidd"]',
         ])
 
     def test_a_plugin_sets_no_version(self):
-        plugin(self.root, "go", version="1.0.0")
+        plugin(self.root, "languages/go", version="1.0.0")
         self.assertEqual(self.lint(), [
-            "go/.claude-plugin/plugin.json: sets version, which freezes every repository on it; "
+            "languages/go/.claude-plugin/plugin.json: sets version, which freezes every "
+            "repository on it; "
             "leave it out so each commit is a version"])
 
     def test_dependencies_name_only_plugins_that_exist(self):
-        shutil.rmtree(self.root / "cli")
-        plugin(self.root, "go/cli", dependencies=["aidd", "aidd-go"])
-        self.edit("go/cli/skills/go-cli-flags/SKILL.md",
+        shutil.rmtree(self.root / "domains/cli")
+        plugin(self.root, "languages/go/cli", dependencies=["aidd", "aidd-go"])
+        self.edit("languages/go/cli/skills/go-cli-flags/SKILL.md",
                   ", naming flags by\n`aidd-cli:cli-flags/references/flags.md#flag-names`", "")
         self.assertEqual(self.lint(), [])
 
     def test_a_skill_outside_every_plugin_is_reported(self):
-        write(self.root, "go/api/skills/endpoints/SKILL.md", JVM_SKILL)
+        write(self.root, "languages/go/api/skills/endpoints/SKILL.md", JVM_SKILL)
         write(self.root, ".claude/skills/repo-only/SKILL.md", "Not aidd's.\n")
         self.assertEqual(self.lint(), [
-            "go/api/skills/endpoints/SKILL.md: is in no plugin: go/api has no "
+            "languages/go/api/skills/endpoints/SKILL.md: is in no plugin: languages/go/api has no "
             ".claude-plugin/plugin.json"])
 
     # 12. Layout.
@@ -271,39 +298,42 @@ class LintTest(unittest.TestCase):
     def test_every_plugin_folder_has_the_full_shape(self):
         (self.root / "hooks/.gitkeep").unlink()
         (self.root / "hooks").rmdir()
-        (self.root / "go/agents/.gitkeep").unlink()
-        (self.root / "go/agents").rmdir()
+        (self.root / "languages/go/agents/.gitkeep").unlink()
+        (self.root / "languages/go/agents").rmdir()
         self.assertEqual(self.lint(), [".: plugin folder has no hooks/",
-                                       "go: plugin folder has no agents/"])
+                                       "languages/go: plugin folder has no agents/"])
 
     # 2. Frontmatter.
 
     def test_frontmatter_name_matches_its_folder(self):
-        self.edit("jvm/skills/jvm-builds/SKILL.md", "name: jvm-builds", "name: jvm-build")
+        self.edit("languages/jvm/skills/jvm-builds/SKILL.md", "name: jvm-builds", "name: jvm-build")
         self.assertEqual(self.lint(), [
-            "jvm/skills/jvm-builds/SKILL.md:2: name 'jvm-build' must be its folder's, "
+            "languages/jvm/skills/jvm-builds/SKILL.md:2: name 'jvm-build' must be its folder's, "
             "'jvm-builds'"])
 
     def test_a_folder_name_is_lowercase_words_within_64_characters(self):
         long = "a" * 65
         for name in ("Jvm_Builds", long):
-            write(self.root, f"jvm/skills/{name}/SKILL.md", JVM_SKILL.replace("jvm-builds", name))
+            write(self.root, f"languages/jvm/skills/{name}/SKILL.md",
+                  JVM_SKILL.replace("jvm-builds", name))
         self.assertEqual(self.lint(), [
-            f"jvm/skills/Jvm_Builds/SKILL.md:2: name 'Jvm_Builds' is not 1-64 lowercase letters "
+            "languages/jvm/skills/Jvm_Builds/SKILL.md:2: name 'Jvm_Builds' is not 1-64 lowercase "
+            "letters "
             "and digits joined by single hyphens",
-            f"jvm/skills/{long}/SKILL.md:2: name '{long}' is not 1-64 lowercase letters and digits "
+            f"languages/jvm/skills/{long}/SKILL.md:2: name '{long}' is not 1-64 lowercase letters "
+            "and digits "
             "joined by single hyphens",
         ])
 
     def test_a_skill_name_is_unique_across_plugins(self):
-        write(self.root, "jvm/skills/verifying-changes/SKILL.md",
+        write(self.root, "languages/jvm/skills/verifying-changes/SKILL.md",
               JVM_SKILL.replace("jvm-builds", "verifying-changes"))
         self.assertEqual(self.lint(), [
-            "jvm/skills/verifying-changes: skill name verifying-changes is taken by "
-            "go/skills/verifying-changes"])
+            "languages/jvm/skills/verifying-changes: skill name verifying-changes is taken by "
+            "languages/go/skills/verifying-changes"])
 
     def test_description_starts_use_when_within_500_characters(self):
-        rel = "jvm/skills/jvm-builds/SKILL.md"
+        rel = "languages/jvm/skills/jvm-builds/SKILL.md"
         self.edit(rel, "description: Use when a JVM build fails.",
                   "description: Use whenever " + "x" * 500)
         self.assertEqual(self.lint(), [
@@ -313,7 +343,7 @@ class LintTest(unittest.TestCase):
         self.assertEqual(self.lint(), [f"{rel}:1: frontmatter has no description"])
 
     def test_frontmatter_holds_only_the_specification_fields_as_yaml_reads_them(self):
-        rel = "jvm/skills/jvm-builds/SKILL.md"
+        rel = "languages/jvm/skills/jvm-builds/SKILL.md"
         self.edit(rel, "description: Use when a JVM build fails.\n",
                   "description: Use when a build fails: a JVM one #1\n"
                   "version: 1\nname: jvm-builds\nnot a key\n")
@@ -328,34 +358,36 @@ class LintTest(unittest.TestCase):
         ])
 
     def test_frontmatter_opens_closes_and_holds_one_line_values(self):
-        write(self.root, "jvm/skills/a/SKILL.md", "name: a\n")
-        write(self.root, "jvm/skills/b/SKILL.md", "---\nname: b\n")
-        write(self.root, "jvm/skills/c/SKILL.md",
+        write(self.root, "languages/jvm/skills/a/SKILL.md", "name: a\n")
+        write(self.root, "languages/jvm/skills/b/SKILL.md", "---\nname: b\n")
+        write(self.root, "languages/jvm/skills/c/SKILL.md",
               "---\nname: c\ndescription: >\n  Use when.\n---\n")
-        (self.root / "jvm/skills/d").mkdir()
+        (self.root / "languages/jvm/skills/d").mkdir()
         self.assertEqual(self.lint(), [
-            "jvm/skills/a/SKILL.md:1: frontmatter must open with ---",
-            "jvm/skills/b/SKILL.md:1: frontmatter never closes",
-            "jvm/skills/c/SKILL.md:3: description is not a one-line plain or quoted value",
-            "jvm/skills/d: no SKILL.md",
+            "languages/jvm/skills/a/SKILL.md:1: frontmatter must open with ---",
+            "languages/jvm/skills/b/SKILL.md:1: frontmatter never closes",
+            "languages/jvm/skills/c/SKILL.md:3: description is not a one-line plain or quoted "
+            "value",
+            "languages/jvm/skills/d: no SKILL.md",
         ])
 
     def test_quoted_values_are_read_as_yaml_reads_them(self):
-        self.edit("jvm/skills/jvm-builds/SKILL.md", "description: Use when a JVM build fails.",
+        self.edit("languages/jvm/skills/jvm-builds/SKILL.md",
+                  "description: Use when a JVM build fails.",
                   "description: 'Use when a build fails: it''s red' # a comment")
         self.assertEqual(self.lint(), [])
 
     # 3. Sizes.
 
     def test_a_skill_body_stays_within_500_words(self):
-        self.append("jvm/skills/jvm-builds/SKILL.md", "word " * 496)
+        self.append("languages/jvm/skills/jvm-builds/SKILL.md", "word " * 496)
         self.assertEqual(self.lint(), [])
-        self.append("jvm/skills/jvm-builds/SKILL.md", "word")
+        self.append("languages/jvm/skills/jvm-builds/SKILL.md", "word")
         self.assertEqual(self.lint(),
-                         ["jvm/skills/jvm-builds/SKILL.md: body is 501 words, over 500"])
+                         ["languages/jvm/skills/jvm-builds/SKILL.md: body is 501 words, over 500"])
 
     def test_a_reference_stays_within_4000_words(self):
-        rel = "cli/skills/cli-flags/references/flags.md"
+        rel = "domains/cli/skills/cli-flags/references/flags.md"
         self.append(rel, "\n" + "word " * (4000 - len(FLAGS.split())))
         self.assertEqual(self.lint(), [
             f"{rel}:9: rule flag-names has a line that is no bullet of it",
@@ -364,12 +396,13 @@ class LintTest(unittest.TestCase):
         self.assertEqual(self.lint(), [
             f"{rel}: 4001 words, over 4000",
             # A rule cited from another skill is gone with it.
-            "go/cli/skills/go-cli-flags/SKILL.md:7: aidd-cli:cli-flags/references/flags.md holds "
+            "languages/go/cli/skills/go-cli-flags/SKILL.md:7: "
+            "aidd-cli:cli-flags/references/flags.md holds "
             "no rule flag-names",
         ])
 
     def test_a_rule_stays_within_150_words_heading_and_key_included(self):
-        rel = "cli/skills/cli-flags/references/flags.md"
+        rel = "domains/cli/skills/cli-flags/references/flags.md"
         pad = 150 - len(FLAGS.split("\n", 2)[2].split())
         self.edit(rel, "- **Rule.** Name", "- **Rule.** " + "word " * pad + "Name")
         self.assertEqual(self.lint(), [])
@@ -379,17 +412,20 @@ class LintTest(unittest.TestCase):
     # 4. Positional arguments.
 
     def test_a_skill_body_spells_no_dollar_before_a_digit(self):
-        self.append("jvm/skills/jvm-builds/SKILL.md", "Run `awk '{print $1}'`, not ${1} or $(1).\n")
-        self.append("cli/skills/cli-flags/references/flags.md", "  A reference may say $1.\n")
+        self.append("languages/jvm/skills/jvm-builds/SKILL.md",
+                    "Run `awk '{print $1}'`, not ${1} or $(1).\n")
+        self.append("domains/cli/skills/cli-flags/references/flags.md",
+                    "  A reference may say $1.\n")
         self.assertEqual(self.lint(), [
-            "jvm/skills/jvm-builds/SKILL.md:7: a $ before a digit is replaced by the skill's "
+            "languages/jvm/skills/jvm-builds/SKILL.md:7: a $ before a digit is replaced by the "
+            "skill's "
             "arguments when it loads; spell an awk field $(N) and a shell parameter ${N}",
         ])
 
     # 5. Rule format.
 
     def test_a_rule_has_its_key_and_bullets_in_order(self):
-        rel = "cli/skills/cli-flags/references/flags.md"
+        rel = "domains/cli/skills/cli-flags/references/flags.md"
         self.append(rel, "\n## No key\n\n- **Rule.** x\n"
                          "\n## Out of order\n`out-of-order`\n\n- **Why.** dexpace/x#1.\n"
                          "- **Rule.** x\n"
@@ -405,17 +441,18 @@ class LintTest(unittest.TestCase):
         ])
 
     def test_a_key_is_unique_within_its_file_and_lowercase_words(self):
-        rel = "cli/skills/cli-flags/references/flags.md"
+        rel = "domains/cli/skills/cli-flags/references/flags.md"
         self.append(rel, "\n" + FLAGS.split("\n", 2)[2] + "\n## Upper\n`Flag_Names`\n")
-        write(self.root, "cli/skills/cli-flags/references/more.md", FLAGS)
-        self.edit("cli/skills/cli-flags/SKILL.md", "says.", "says, and `references/more.md`.")
+        write(self.root, "domains/cli/skills/cli-flags/references/more.md", FLAGS)
+        self.edit("domains/cli/skills/cli-flags/SKILL.md", "says.",
+                  "says, and `references/more.md`.")
         self.assertEqual(self.lint(), [
             f"{rel}:10: key flag-names is also used at line 4",
             f"{rel}:15: a rule's heading must be followed by its `key`",
         ])
 
     def test_a_why_cites_qualified_evidence(self):
-        rel = "cli/skills/cli-flags/references/flags.md"
+        rel = "domains/cli/skills/cli-flags/references/flags.md"
         self.edit(rel, "(dexpace/morphic#2)", "(#2)")
         self.assertEqual(self.lint(), [f"{rel}:3: rule flag-names cites no owner/repo#N in its Why",
                                        f"{rel}:7: bare issue number #2; write owner/repo#N"])
@@ -425,12 +462,12 @@ class LintTest(unittest.TestCase):
     # 6. Bare issue numbers.
 
     def test_an_issue_number_outside_code_names_its_repository(self):
-        self.append("jvm/skills/jvm-builds/SKILL.md",
+        self.append("languages/jvm/skills/jvm-builds/SKILL.md",
                     "Fixed in #12, then dexpace/java-sdk#13 and #14's follow-up; `#15` and &#16;.\n"
                     "```sh\ngit log --grep '#17'  # #18\n```\n~~~\n#19\n~~~\n")
         self.assertEqual(self.lint(), [
-            "jvm/skills/jvm-builds/SKILL.md:7: bare issue number #12; write owner/repo#N",
-            "jvm/skills/jvm-builds/SKILL.md:7: bare issue number #14; write owner/repo#N",
+            "languages/jvm/skills/jvm-builds/SKILL.md:7: bare issue number #12; write owner/repo#N",
+            "languages/jvm/skills/jvm-builds/SKILL.md:7: bare issue number #14; write owner/repo#N",
         ])
 
     # 7. Citations resolve.
@@ -449,7 +486,7 @@ class LintTest(unittest.TestCase):
         ])
 
     def test_a_citation_of_another_skill_names_a_plugin_skill_file_and_rule(self):
-        rel = "go/cli/skills/go-cli-flags/SKILL.md"
+        rel = "languages/go/cli/skills/go-cli-flags/SKILL.md"
         self.append(rel, "Also `aidd-nope:x`, `aidd:nope`, "
                          "aidd-cli:cli-flags/references/gone.md#x,\n"
                          "`aidd-cli:cli-flags/references/flags.md#gone` and "
@@ -465,51 +502,57 @@ class LintTest(unittest.TestCase):
         ])
 
     def test_each_reference_and_script_is_named_where_a_reader_finds_it(self):
-        write(self.root, "cli/skills/cli-flags/references/orphan.md", FLAGS)
-        script(self.root, "cli/skills/cli-flags/scripts/orphan.py", "")
-        write(self.root, "cli/skills/cli-flags/scripts/test_orphan.py", "")
+        write(self.root, "domains/cli/skills/cli-flags/references/orphan.md", FLAGS)
+        script(self.root, "domains/cli/skills/cli-flags/scripts/orphan.py", "")
+        write(self.root, "domains/cli/skills/cli-flags/scripts/test_orphan.py", "")
         self.assertEqual(self.lint(), [
-            "cli/skills/cli-flags/references/orphan.md: not named in SKILL.md",
-            "cli/skills/cli-flags/scripts/orphan.py: not named in SKILL.md or its references",
+            "domains/cli/skills/cli-flags/references/orphan.md: not named in SKILL.md",
+            "domains/cli/skills/cli-flags/scripts/orphan.py: not named in SKILL.md or its "
+            "references",
         ])
-        self.append("cli/skills/cli-flags/references/flags.md",
+        self.append("domains/cli/skills/cli-flags/references/flags.md",
                     "- **Probe.** `python3.14 <skill-dir>/scripts/orphan.py`.\n")
         self.assertEqual(self.lint(), [
-            "cli/skills/cli-flags/references/orphan.md: not named in SKILL.md"])
+            "domains/cli/skills/cli-flags/references/orphan.md: not named in SKILL.md"])
 
     # 8. A plugin cites only what it narrows.
 
     def test_a_plugin_cites_only_itself_and_the_plugins_it_narrows(self):
         self.append("skills/shipping-prs/SKILL.md", "Then `aidd-go:verifying-changes`.\n")
-        self.append("go/skills/verifying-changes/SKILL.md",
+        self.append("languages/go/skills/verifying-changes/SKILL.md",
                     "Not aidd-jvm:jvm-builds or aidd-go-cli:go-cli-flags.\n")
-        self.append("cli/skills/cli-flags/SKILL.md",
+        self.append("domains/cli/skills/cli-flags/SKILL.md",
                     "Not `aidd-go:verifying-changes/references/x.md#y`.\n")
-        self.append("go/cli/skills/go-cli-flags/SKILL.md", "Not `aidd-jvm:jvm-builds`.\n")
+        self.append("languages/go/cli/skills/go-cli-flags/SKILL.md", "Not `aidd-jvm:jvm-builds`.\n")
         self.assertEqual(self.lint(), [
             "skills/shipping-prs/SKILL.md:21: aidd cites aidd-go, which it does not narrow",
-            "cli/skills/cli-flags/SKILL.md:7: aidd-cli cites aidd-go, which it does not narrow",
-            "cli/skills/cli-flags/SKILL.md:7: aidd-go:verifying-changes/references/x.md does not "
+            "domains/cli/skills/cli-flags/SKILL.md:7: aidd-cli cites aidd-go, which it does not "
+            "narrow",
+            "domains/cli/skills/cli-flags/SKILL.md:7: aidd-go:verifying-changes/references/x.md "
+            "does not "
             "exist",
-            "go/skills/verifying-changes/SKILL.md:7: aidd-go cites aidd-jvm, which it does not "
+            "languages/go/skills/verifying-changes/SKILL.md:7: aidd-go cites aidd-jvm, which it "
+            "does not "
             "narrow",
-            "go/skills/verifying-changes/SKILL.md:7: aidd-go cites aidd-go-cli, which it does not "
+            "languages/go/skills/verifying-changes/SKILL.md:7: aidd-go cites aidd-go-cli, which "
+            "it does not "
             "narrow",
-            "go/cli/skills/go-cli-flags/SKILL.md:8: aidd-go-cli cites aidd-jvm, which it does not "
+            "languages/go/cli/skills/go-cli-flags/SKILL.md:8: aidd-go-cli cites aidd-jvm, which "
+            "it does not "
             "narrow",
         ])
 
     def test_narrowed_leaves_segments_out_of_a_path(self):
         self.assertEqual(skills_lint.narrowed(""), {""})
         self.assertEqual(skills_lint.narrowed("go"), {"go", ""})
-        self.assertEqual(skills_lint.narrowed("go/cli"), {"go/cli", "go", "cli", ""})
+        self.assertEqual(skills_lint.narrowed("languages/go/cli"), {"go/cli", "go", "cli", ""})
 
     def test_the_root_names_a_dexpace_repository_only_as_evidence(self):
         named = ("Read dexpace/styleguide, then dexpace/aidd.\n"
                  "```sh\ngh api repos/dexpace/styleguide/contents/go\n```\n")
         evidence = "Seen in dexpace/morphic#12 and dexpace/java-sdk@c1fe733, and at dexpace.\n"
         self.append("skills/shipping-prs/SKILL.md", evidence + named)
-        self.append("go/skills/verifying-changes/SKILL.md", named)
+        self.append("languages/go/skills/verifying-changes/SKILL.md", named)
         why = ("which only dexpace has; name what the repository supplies, or move the rule to "
                "dexpace/")
         self.assertEqual(self.lint(), [
@@ -549,12 +592,12 @@ class LintTest(unittest.TestCase):
     # 10. Machine-specific paths.
 
     def test_no_skill_file_names_one_machine(self):
-        rel = "jvm/skills/jvm-builds/SKILL.md"
+        rel = "languages/jvm/skills/jvm-builds/SKILL.md"
         planted = ["/U" "sers/someone/x", "/h" "ome/someone/x", "/p" "rivate/var/x", "~" "/.config",
                    "$HOME/.cl" "aude/x", "the scratch" "pad"]
         self.append(rel, "".join(f"See {p}.\n" for p in planted) + "But /home/ and ~user stay.\n")
-        script(self.root, "jvm/skills/jvm-builds/scripts/run.py", "# /h" "ome/someone\n")
-        write(self.root, "jvm/skills/jvm-builds/scripts/test_run.py", "")
+        script(self.root, "languages/jvm/skills/jvm-builds/scripts/run.py", "# /h" "ome/someone\n")
+        write(self.root, "languages/jvm/skills/jvm-builds/scripts/test_run.py", "")
         self.append(rel, "Run `${CLAUDE_SKILL_DIR}/scripts/run.py`.\n")
         self.assertEqual(self.lint(), [
             f"{rel}:7: names a machine-specific path (/U" "sers/)",
@@ -563,14 +606,14 @@ class LintTest(unittest.TestCase):
             f"{rel}:10: names a machine-specific path (~" "/)",
             f"{rel}:11: names a machine-specific path ($HOME/.cl" "aude)",
             f"{rel}:12: names a machine-specific path (scratch" "pad)",
-            "jvm/skills/jvm-builds/scripts/run.py:5: names a machine-specific path "
+            "languages/jvm/skills/jvm-builds/scripts/run.py:5: names a machine-specific path "
             "(/h" "ome/someone)",
         ])
 
     # 11. Scripts.
 
     def test_a_script_declares_python_314_is_executable_and_has_a_test(self):
-        d = "jvm/skills/jvm-builds/"
+        d = "languages/jvm/skills/jvm-builds/"
         write(self.root, d + "scripts/bare.py", '"""No header."""\n')
         write(self.root, d + "scripts/half.py", SHEBANG + '"""No block."""\n')
         write(self.root, d + "scripts/notes.txt", "")
@@ -604,10 +647,10 @@ class LintTest(unittest.TestCase):
     # Code spans.
 
     def test_a_code_span_breaking_onto_the_next_line_is_reported_once(self):
-        self.append("jvm/skills/jvm-builds/SKILL.md",
+        self.append("languages/jvm/skills/jvm-builds/SKILL.md",
                     "A `span that\nbreaks` here, and ``a ` b``.\n")
         self.assertEqual(self.lint(), [
-            "jvm/skills/jvm-builds/SKILL.md:7: a code span breaks onto the next line"])
+            "languages/jvm/skills/jvm-builds/SKILL.md:7: a code span breaks onto the next line"])
 
 
 if __name__ == "__main__":

@@ -8,11 +8,13 @@ CLAUDE.md gives.
 Usage: python3.14 scripts/skills_lint.py [--root DIR]
 
 A plugin folder is any directory, the root included, holding .claude-plugin/plugin.json, and a skill
-is <plugin folder>/skills/<name>/SKILL.md. The lint checks:
+is <plugin folder>/skills/<name>/SKILL.md. languages/ and domains/ only group plugin folders:
+neither is a plugin, and a plugin's name leaves them out. The lint checks:
 
-- each plugin's name, aidd for the root and aidd-<path> with each / a - elsewhere; its dependencies,
-  the plugins it narrows; no version, so each commit is one; and its skills/, agents/, commands/
-  and hooks/ folders;
+- each plugin's place, the root, dexpace/ or below languages/ or domains/; its name, aidd for the
+  root and aidd-<path below its group> with each / a - elsewhere; its dependencies, the plugins it
+  narrows; no version, so each commit is one; and its skills/, agents/, commands/ and hooks/
+  folders;
 - each SKILL.md's frontmatter: a name that is its folder's, unique across every plugin; a
   description within 500 characters starting "Use when"; no field the Agent Skills specification
   lacks;
@@ -60,6 +62,10 @@ SHEBANG = f"#!/usr/bin/env python{PYTHON}\n"
 REQUIRES = f'# /// script\n# requires-python = ">={PYTHON}"\n# ///\n'
 ROOT_PLUGIN = "aidd"
 LAYOUT = ("skills", "agents", "commands", "hooks")
+# The folders that only group plugin folders, by what each plugin in one holds for.
+GROUPS = ("languages", "domains")
+# The one plugin beside the root that no group holds: how dexpace works.
+HOUSE_FOLDER = "dexpace"
 SKIP_DIRS = {".git", "__pycache__"}
 # The Agent Skills specification's frontmatter fields; any other key is a typo.
 FIELDS = ("name", "description", "license", "compatibility", "metadata", "allowed-tools")
@@ -138,16 +144,30 @@ def read(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace")
 
 
+def below_group(path: str) -> str:
+    """Return a plugin folder's path without the group holding it: languages/go gives go. A path in
+    no group, or naming a group alone, is returned as it is."""
+    group, _, rest = path.partition("/")
+    return rest if group in GROUPS and rest else path
+
+
+def in_place(path: str) -> bool:
+    """Report whether a plugin folder may sit at path: the root, dexpace/, or below a group."""
+    return path in ("", HOUSE_FOLDER) or below_group(path) != path
+
+
 def expected_name(path: str) -> str:
-    """Return the name a plugin folder's path gives it: aidd, then each segment after a -."""
-    return "-".join([ROOT_PLUGIN, *path.split("/")]) if path else ROOT_PLUGIN
+    """Return the name a plugin folder's path gives it: aidd, then each segment below its group
+    after a -."""
+    return "-".join([ROOT_PLUGIN, *below_group(path).split("/")]) if path else ROOT_PLUGIN
 
 
 def narrowed(path: str) -> set[str]:
-    """Return the folder path of each plugin a plugin at path may cite: its own, and each made by
-    leaving segments out of it, the root's ("") among them: go/cli gives go/cli, go, cli and "".
+    """Return, each by its path below its group, the plugins a plugin at path may cite: its own, and
+    each made by leaving segments out of it, the root's ("") among them: languages/go/cli gives
+    go/cli, go, cli and "", wherever cli is grouped.
     """
-    parts = path.split("/") if path else []
+    parts = below_group(path).split("/") if path else []
     return {"/".join(c) for n in range(len(parts) + 1) for c in itertools.combinations(parts, n)}
 
 
@@ -289,7 +309,9 @@ class Linter:
             self.check_plugin(plugin, manifest)
         for skill in unowned_skills(self.root, set(paths)):
             folder = skill.parent.parent.parent.relative_to(self.root).as_posix()
-            self.report(skill, None, f"is in no plugin: {folder} has no .claude-plugin/plugin.json")
+            why = ("only groups plugin folders" if folder in GROUPS
+                   else "has no .claude-plugin/plugin.json")
+            self.report(skill, None, f"is in no plugin: {folder} {why}")
         skills = [(p, d) for p in self.plugins for d in p.skills.values()]
         if not skills:
             raise RuntimeError("found no skill in any plugin's skills/, so nothing was checked")
@@ -327,7 +349,7 @@ class Linter:
             other = self.by_name[name].path or "."
             self.report(manifest, None, f"its folder names it {name}, as {other} does")
         self.by_name.setdefault(name, plugin)
-        self.by_path[path] = plugin
+        self.by_path.setdefault(below_group(path), plugin)
         self.plugins.append(plugin)
         return data if isinstance(data, dict) else {}
 
@@ -339,7 +361,12 @@ class Linter:
         if isinstance(name, str) and name != plugin.name:
             self.report(manifest, None, f"name {name!r} must be {plugin.name!r}, from its folder")
         deps = data.get("dependencies", [])
-        narrows = sorted(self.by_path[p].name for p in narrowed(plugin.path) - {plugin.path}
+        if not in_place(plugin.path):
+            groups = " or ".join(f"{g}/" for g in GROUPS)
+            self.report(manifest, None, f"a plugin folder sits below {groups}, bar the root and "
+                                        f"{HOUSE_FOLDER}/")
+        narrows = sorted(self.by_path[p].name
+                         for p in narrowed(plugin.path) - {below_group(plugin.path)}
                          if p in self.by_path)
         if not isinstance(deps, list) or not all(isinstance(d, str) for d in deps):
             self.report(manifest, None, "dependencies is not a list of plugin names")
@@ -552,7 +579,7 @@ class Linter:
         if target is None:
             self.report(f, i, f"no plugin named {name}")
             return None
-        if target.path not in narrowed(plugin.path):
+        if below_group(target.path) not in narrowed(plugin.path):
             self.report(f, i, f"{plugin.name} cites {name}, which it does not narrow")
         if skill not in target.skills:
             self.report(f, i, f"plugin {name} has no skill {skill}")
