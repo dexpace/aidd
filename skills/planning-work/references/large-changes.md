@@ -207,8 +207,6 @@ ones.
   and in each touching pull request's body, with the fact; the plan assigns it no owner, does not
   wait on, edit or build on it unasked, and whichever merges second takes the other's change by
   `aidd:shipping-prs/references/merging-main.md#merge-main-first`.
-  `aidd:shipping-prs/references/merging-main.md#trial-merge-open-prs` still holds where its
-  conditions do.
 - **Why.** The owner and joint-review rules spoke only of a plan's own pull requests, leaving an
   overlap with someone else's unrecorded or coordinated unasked (dexpace/morphic#2351).
 - **Probe.** Per open pull request,
@@ -226,12 +224,12 @@ ones.
   hidden in another merge order (dexpace/morphic#1809, dexpace/morphic#1810,
   dexpace/morphic#1813), and the merge train found more (dexpace/morphic#1840 with
   dexpace/morphic#1819, dexpace/morphic#1846 with dexpace/morphic#1833).
-- **Probe.** For each pair of the plan's open pull requests reading or writing one fact, the
-  angles run on a worktree of their trial merge, confirmed by
-  `aidd:shipping-prs/references/merging-main.md#trial-merge-happened` and built by
-  `aidd:shipping-prs/references/merging-main.md#trial-merge-by-commit-tree`: in its conflict form
-  for a pair still conflicting once each has taken `main`
-  (`aidd:shipping-prs/references/merging-main.md#merge-main-first`).
+- **Probe.** For each pair of the plan's open pull requests reading or writing one fact, the review
+  runs on their trial merge,
+  `git worktree add --detach <dir> <one head> && git -C <dir> merge <other head>`, in a complete
+  clone (`aidd:shipping-prs/references/commits-and-prs.md#deepen-a-shallow-clone`) and each having
+  taken `main` first (`aidd:shipping-prs/references/merging-main.md#merge-main-first`), and
+  `git -C <dir> rev-list --parents -n1 HEAD` lists both heads.
 
 ## Assign no version ahead of the merge in a plan of several pull requests
 `no-version-ahead-of-the-merge`

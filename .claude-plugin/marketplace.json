@@ -11,22 +11,47 @@
     {
       "name": "aidd",
       "source": "./",
-      "description": "dexpace engineering skills for any language and any kind of project: shipping, planning, designing, verifying and reviewing changes, checking style, and curating skills."
+      "description": "Engineering skills for any language and any kind of project: designing, verifying, reviewing and shipping changes, planning large ones, checking style, and curating agent instructions."
     },
     {
-      "name": "aidd-go",
-      "source": "./go",
-      "description": "dexpace engineering skills for Go repositories. Use with aidd."
+      "name": "aidd-dexpace",
+      "source": "./dexpace",
+      "description": "dexpace's own way of working, for its repositories and anyone who wants it: review in rounds, squash-merged and stacked pull requests, its styleguide and its skill format. Use with aidd."
     },
     {
       "name": "aidd-http-clients",
-      "source": "./http-clients",
-      "description": "dexpace engineering skills for code that sends HTTP requests, such as clients and SDKs, in any language. Use with aidd."
+      "source": "./domains/http-clients",
+      "description": "Engineering skills for code that sends HTTP requests, such as clients and SDKs, in any language. Use with aidd."
+    },
+    {
+      "name": "aidd-language-tooling",
+      "source": "./domains/language-tooling",
+      "description": "Engineering skills for building language tooling, in any language: compilers, parsers, code generators, schema tools, linters and other code that reads, transforms or writes a formal format. Use with aidd."
+    },
+    {
+      "name": "aidd-go",
+      "source": "./languages/go",
+      "description": "dexpace engineering skills for Go repositories. Use with aidd."
     },
     {
       "name": "aidd-jvm",
-      "source": "./jvm",
-      "description": "dexpace engineering skills for Java and Kotlin on the JVM. Use with aidd."
+      "source": "./languages/jvm",
+      "description": "Engineering skills for the JVM, true of Java and Kotlin alike: threads, interrupts, futures, class files, and what Gradle and Maven report. Use with aidd and the plugin for your language."
+    },
+    {
+      "name": "aidd-jvm-http-clients",
+      "source": "./languages/jvm/http-clients",
+      "description": "Engineering skills for code that sends HTTP requests from the JVM, such as an SDK or a transport adapter, in Java or Kotlin. Use with aidd, aidd-http-clients and aidd-jvm."
+    },
+    {
+      "name": "aidd-jvm-java",
+      "source": "./languages/jvm/java",
+      "description": "Engineering skills for Java: records, collections, equality, switches, resources, dates, and what javac and Checkstyle leave to review. Use with aidd and aidd-jvm."
+    },
+    {
+      "name": "aidd-jvm-kotlin",
+      "source": "./languages/jvm/kotlin",
+      "description": "Engineering skills for Kotlin on the JVM: data classes, platform types, coroutines, what detekt and ktlint leave to review, and Kotlin called from Java. Use with aidd and aidd-jvm."
     },
     {
       "name": "dexpace-styleguide",

@@ -1,0 +1,15 @@
+{
+  "name": "aidd-jvm-java",
+  "description": "Engineering skills for Java: records, collections, equality, switches, resources, dates, and what javac and Checkstyle leave to review. Use with aidd and aidd-jvm.",
+  "author": {
+    "name": "dexpace",
+    "url": "https://github.com/dexpace"
+  },
+  "homepage": "https://github.com/dexpace/aidd",
+  "repository": "https://github.com/dexpace/aidd",
+  "license": "MIT",
+  "dependencies": [
+    "aidd",
+    "aidd-jvm"
+  ]
+}

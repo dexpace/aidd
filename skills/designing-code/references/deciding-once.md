@@ -1,10 +1,9 @@
 # Deciding once
 
 Where a fact is decided, once and by one implementation every path reaches: a fact, policy or
-constant; a rule every spelling and implementation must honour; how several declarations of one
-thing fold; what a remembered reading's key holds; the precedence of merged log keys; what a model
-rejects; and which side owns a wrapped client's default. `references/design-rules.md` holds the
-other design rules.
+constant; a rule every implementation must honour; what a remembered reading's key holds; the
+precedence of merged log keys; what a model rejects; and which side owns a wrapped client's default.
+`references/design-rules.md` holds the other design rules.
 
 ## Decide a fact, policy or constant once, and ask the code that decides it
 `decide-once`
@@ -51,72 +50,17 @@ other design rules.
 - **Probe.** Run the mixed spelling beside each pure one; grep the implementations for each helper,
   listing copies beside the shared one.
 
-## Fold several declarations of one thing from the whole set
-`fold-the-whole-set`
-
-- **Rule.** A merge of several declarations of one thing chooses from all of them at once, never
-  folding each into what the ones before it left (where it cannot, it folds in steps by
-  `references/deciding-once.md#stage-a-stepwise-fold`); refuses values the result cannot admit
-  before any first-wins tiebreak; reports every drop; and bounds any pairwise judgement it makes.
-  Sweep it with three declarations in all six orders, as pairs cannot show a chain's order
-  dependence.
-- **Why.** A merge first folded a field's declarations as a chain, so `int32, uint32, uint16`
-  reported an overlap and kept `uint32` verbatim while `uint16, int32, uint32` reported nothing; a
-  741-pair sweep was clean, and only triples showed it (dexpace/morphic#1000).
-- **Probe.** The triple sweep in every order gives each result and report alike, up to the ties the
-  merge reports.
-
-## Stage a stepwise fold's items and register them once
-`stage-a-stepwise-fold`
-
-- **Rule.** Where a fold cannot choose from the whole set at once
-  (`references/deciding-once.md#fold-the-whole-set`) and runs in steps, each making an item at an
-  identity a registry holds once, hold each step's item in a working set keyed by that identity,
-  read that set before the registry at every later step, and register once after the last step, so
-  only the final item is registered and one no later step keeps never is.
-- **Why.** A ring of three models each redeclaring `id` as another enum, folded pairwise with each
-  step registered, ended in a registry refusal and kept the first fold's `b, c, d` where the
-  intersection of all three is `c, d` (dexpace/morphic#2370).
-- **Probe.** `references/deciding-once.md#fold-the-whole-set`'s triple sweep runs with no registry
-  refusal and to one registry; a plant registering each step's item makes it refuse.
-
 ## Key a remembered reading on everything it reads that can vary
 `remembered-reading-keys-what-it-reads`
 
 - **Rule.** A remembered reading's key, a memo's or a cache's, holds everything the reading reads
-  that can differ between callers: the context's document, through it its dialect or version, and
-  what a function or interface it is handed answers by
-  (`references/deciding-once.md#handed-in-answers-join-the-key`).
+  that can differ between callers: the input and its version, the caller's tenant, locale or
+  permissions, configuration that can change, and what a function or interface it is handed answers
+  by.
 - **Why.** A memo keyed a decision by schema alone while reading the context's dialect rules,
   leaking the first caller's dialect across documents (dexpace/morphic#1996, dexpace/morphic#2093).
-- **Probe.** List what the reading and its callees read off the context
-  (`references/deciding-once.md#context-reads-listed-by-type`); each that can differ between
-  callers sits in the key.
-
-## Key a remembered reading on what a function or interface it is handed answers by
-`handed-in-answers-join-the-key`
-
-- **Rule.** A function or interface a remembered reading is handed, as the receiver or a parameter
-  of the memo's caller or a field of one, is read too: the key holds what its answers vary by, or it
-  answers alike for every caller, listed by type
-  (`aidd:verifying-changes/references/sweep-every-site.md#sweep-a-typed-mechanism-by-type`).
-- **Why.** A merge read through a handed-in declaration context answering per asking document,
-  which no context read shows (dexpace/morphic#2319).
-- **Probe.** Through a call graph, list each function- or interface-typed value in the memo caller's
-  receiver, parameters and their fields, a closure under its own, and read what each answers by.
-
-## List a remembered reading's context reads by type
-`context-reads-listed-by-type`
-
-- **Rule.** List what a reading and its callees read off a context by type
-  (`aidd:verifying-changes/references/sweep-every-site.md#sweep-a-typed-mechanism-by-type`): each
-  call to a method of the context's types, through a call graph that reaches a closure passed as a
-  value, the reading's own body included; and each read of the context's fields by name, other
-  types' fields of that name included, so each line is read.
-- **Why.** A grep by the names most transforms give a context missed a read through another
-  variable and calls through four other names (dexpace/morphic#2379).
-- **Probe.** The call graph's calls into the context's types, and a grep for each of its field
-  names, list each read the reading makes.
+- **Probe.** List everything the result depends on, the reading's own arguments and what it and its
+  callees read beside them; each that can differ between callers sits in the key.
 
 ## Decide once the precedence of the keys a log event merges from several sources
 `one-precedence-for-merged-keys`
