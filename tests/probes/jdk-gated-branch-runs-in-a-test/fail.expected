@@ -1,0 +1,12 @@
+src/main/java/com/example/http/Jdk.java:5:    static final int FEATURE = Runtime.version().feature();
+src/main/kotlin/com/example/http/Transport.kt:6:        (client as? AutoCloseable)?.close()
+src/main/kotlin/com/example/http/Transport.kt:10:        if (client is AutoCloseable) client.close()
+src/main/kotlin/com/example/http/Transport.kt:14:        if (client is java.lang.AutoCloseable) client.close()
+src/main/kotlin/com/example/http/Transport.kt:18:        if (Runtime.version().feature() >= 21) {
+src/main/kotlin/com/example/http/Transport.kt:19:            (client as AutoCloseable).close()
+src/main/kotlin/com/example/http/Transport.kt:23:    val jdk: String = System.getProperty("java.version")
+transport/src/main/java/com/example/transport/JdkGate.java:8:        if (client instanceof AutoCloseable closeable) {
+transport/src/main/java/com/example/transport/JdkGate.java:15:            ((AutoCloseable) client).close();
+transport/src/main/java/com/example/transport/JdkGate.java:20:        return Integer.parseInt(System.getProperty("java.specification.version"));
+transport/src/main/java/com/example/transport/JdkGate.java:24:        return System.getProperty("java.vm.specification.version");
+transport/src/main/kotlin/com/example/transport/CloseAll.kt:4:fun closeAll(clients: List<Any>) = clients.filterIsInstance<AutoCloseable>().forEach { it.close() }
