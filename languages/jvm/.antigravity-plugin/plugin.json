@@ -1,0 +1,13 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "aidd-jvm",
+  "displayName": "aidd JVM",
+  "description": "Engineering skills for the JVM, true of Java and Kotlin alike: threads, interrupts, futures, class files, and what Gradle and Maven report. Use with aidd and the plugin for your language.",
+  "author": {
+    "name": "dexpace",
+    "url": "https://github.com/dexpace"
+  },
+  "homepage": "https://github.com/dexpace/aidd",
+  "repository": "https://github.com/dexpace/aidd",
+  "license": "MIT"
+}

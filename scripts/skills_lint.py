@@ -13,8 +13,8 @@ neither is a plugin, and a plugin's name leaves them out. The lint checks:
 
 - each plugin's place, the root, dexpace/ or below languages/ or domains/; its name, aidd for the
   root and aidd-<path below its group> with each / a - elsewhere; its dependencies, the plugins it
-  narrows; no version, so each commit is one; and its skills/, agents/, commands/ and hooks/
-  folders;
+  narrows; no version, so each commit is one; its companion .antigravity-plugin/plugin.json,
+  holding the same fields bar ONE_SIDED; and its skills/, agents/, commands/ and hooks/ folders;
 - each SKILL.md's frontmatter: a name that is its folder's, unique across every plugin; a
   description within 500 characters starting "Use when"; no field the Agent Skills specification
   lacks;
@@ -67,6 +67,9 @@ GROUPS = ("languages", "domains")
 # The one plugin beside the root that no group holds: how dexpace works.
 HOUSE_FOLDER = "dexpace"
 SKIP_DIRS = {".git", "__pycache__"}
+# The fields only one of a plugin's two manifests holds: Antigravity has no plugin dependencies, and
+# Claude Code's manifest names no schema or display name.
+ONE_SIDED = {"$schema", "dependencies", "displayName"}
 # The Agent Skills specification's frontmatter fields; any other key is a typo.
 FIELDS = ("name", "description", "license", "compatibility", "metadata", "allowed-tools")
 
@@ -200,6 +203,21 @@ def unowned_skills(root: Path, plugins: set[str]) -> list[Path]:
     return sorted(found)
 
 
+def orphan_antigravity_manifests(root: Path, plugins: set[str]) -> list[Path]:
+    """Return each .antigravity-plugin/plugin.json whose folder has no .claude-plugin/plugin.json
+    beside it."""
+    found = []
+    for dirpath, dirnames, _ in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+        here = Path(dirpath)
+        manifest = here / ".antigravity-plugin" / "plugin.json"
+        if manifest.is_file():
+            rel = here.relative_to(root).as_posix()
+            if ("" if rel == "." else rel) not in plugins:
+                found.append(manifest)
+    return sorted(found)
+
+
 def fenced(lines: list[str]) -> list[bool]:
     """Return, for each line, whether it opens, holds or closes a fenced code block. A run of three
     or more backticks or tildes opens one, bar a backtick run with a backtick after it; a bare run
@@ -313,6 +331,10 @@ class Linter:
             why = ("only groups plugin folders" if folder in GROUPS
                    else "has no .claude-plugin/plugin.json")
             self.report(skill, None, f"is in no plugin: {folder} {why}")
+        for manifest in orphan_antigravity_manifests(self.root, set(paths)):
+            folder = manifest.parent.parent.relative_to(self.root).as_posix()
+            self.report(manifest, None,
+                        f"is in no plugin: {folder} has no .claude-plugin/plugin.json")
         skills = [(p, d) for p in self.plugins for d in p.skills.values()]
         if not skills:
             raise RuntimeError("found no skill in any plugin's skills/, so nothing was checked")
@@ -356,7 +378,7 @@ class Linter:
 
     def check_plugin(self, plugin: Plugin, data: dict) -> None:
         """Hold a plugin to the name its folder gives it, to the plugins it narrows as its
-        dependencies, and to the folders every plugin has."""
+        dependencies, to its companion Antigravity manifest, and to the folders every plugin has."""
         manifest = plugin.folder / ".claude-plugin" / "plugin.json"
         name = data.get("name", plugin.name)
         if isinstance(name, str) and name != plugin.name:
@@ -376,9 +398,39 @@ class Linter:
         if "version" in data:
             self.report(manifest, None, "sets version, which freezes every repository on it; "
                                         "leave it out so each commit is a version")
+        self.check_antigravity_manifest(plugin, data)
         for sub in LAYOUT:
             if not (plugin.folder / sub).is_dir():
                 self.report(plugin.folder, None, f"plugin folder has no {sub}/")
+
+    def check_antigravity_manifest(self, plugin: Plugin, claude_data: dict) -> None:
+        """Hold a plugin's .antigravity-plugin/plugin.json to exist, to its folder's name, and to
+        each other field of .claude-plugin/plugin.json, bar ONE_SIDED, unless that file is
+        unreadable, which load_plugin reports."""
+        manifest = plugin.folder / ".antigravity-plugin" / "plugin.json"
+        if not manifest.is_file():
+            self.report(plugin.folder, None, "plugin folder has no .antigravity-plugin/plugin.json")
+            return
+        try:
+            data = json.loads(read(manifest))
+        except json.JSONDecodeError as e:
+            self.report(manifest, e.lineno, f"is not valid JSON: {e.msg}")
+            return
+        if not isinstance(data, dict):
+            self.report(manifest, None, "is not a JSON object")
+            return
+        name = data.get("name")
+        if not isinstance(name, str):
+            self.report(manifest, None, "has no name")
+        elif name != plugin.name:
+            self.report(manifest, None, f"name {name!r} must be {plugin.name!r}, from its folder")
+        if not claude_data:
+            return
+        # A version Claude Code's manifest alone sets is check_plugin's to report, not one to copy.
+        keys = (claude_data.keys() - {"version"}) | data.keys()
+        for key in sorted(keys - ONE_SIDED - {"name"}):
+            if data.get(key) != claude_data.get(key):
+                self.report(manifest, None, f"{key} differs from .claude-plugin/plugin.json")
 
     def check_skill(self, plugin: Plugin, d: Path) -> None:
         skill = d / "SKILL.md"

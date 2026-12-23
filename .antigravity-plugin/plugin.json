@@ -1,0 +1,13 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "aidd",
+  "displayName": "aidd",
+  "description": "Engineering skills for any language and any kind of project: designing, verifying, reviewing and shipping changes, planning large ones, checking style, and curating agent instructions.",
+  "author": {
+    "name": "dexpace",
+    "url": "https://github.com/dexpace"
+  },
+  "homepage": "https://github.com/dexpace/aidd",
+  "repository": "https://github.com/dexpace/aidd",
+  "license": "MIT"
+}

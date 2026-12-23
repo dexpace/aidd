@@ -2,8 +2,8 @@
 
 Agent skills for designing, verifying, reviewing and shipping code, in any language and any kind of
 project. aidd (AI-driven development) is published by dexpace as the `dexpace` Claude Code plugin
-marketplace: enable the plugins that fit your work, and your repository's own rules win wherever
-they say otherwise.
+marketplace, and as Antigravity plugins: enable the plugins that fit your work, and your
+repository's own rules win wherever they say otherwise.
 
 ## Plugins
 
@@ -56,11 +56,23 @@ For everyone working in a repository, commit its `.claude/settings.json`:
 and add the plugins for its language and kind of project beside `aidd`. A repository whose
 `.gitignore` reads `.claude/*` also needs `!.claude/settings.json`.
 
+In Antigravity:
+
+```bash
+agy plugin install https://github.com/dexpace/aidd
+agy plugin install https://github.com/dexpace/aidd/tree/main/languages/go
+```
+
+Antigravity installs no dependencies, so install each plugin a narrower one rests on too, by its
+folder in the table above: `aidd-jvm-java` needs `languages/jvm` and the root beside
+`languages/jvm/java`. Run the same command again to update.
+
 ## Using a skill
 
 A skill loads when its description matches the work, or by name: `/aidd:shipping-prs`. The root
 skills need no setup: each lists what a repository can supply, such as its gate command, and what it
-does without it. To set one, say it in your repository's `CLAUDE.md`.
+does without it. To set one, say it in your repository's `CLAUDE.md`, or in its `AGENTS.md` for
+Antigravity, which does not read `CLAUDE.md`.
 
 ## Contributing
 

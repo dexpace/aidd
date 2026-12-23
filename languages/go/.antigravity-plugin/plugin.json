@@ -1,0 +1,13 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "aidd-go",
+  "displayName": "aidd Go",
+  "description": "Engineering skills for Go: designing, verifying and reviewing changes, and what gofmt, go vet and golangci-lint leave to review. Use with aidd.",
+  "author": {
+    "name": "dexpace",
+    "url": "https://github.com/dexpace"
+  },
+  "homepage": "https://github.com/dexpace/aidd",
+  "repository": "https://github.com/dexpace/aidd",
+  "license": "MIT"
+}

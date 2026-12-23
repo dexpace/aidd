@@ -16,8 +16,8 @@ A skill lands here when it holds in more than one repository. The first skills c
 
 ## Layout
 
-Every plugin folder has one shape: `.claude-plugin/plugin.json`, then `skills/`, `agents/`,
-`commands/` and `hooks/`, an empty one held by a `.gitkeep`.
+Every plugin folder has one shape: `.claude-plugin/plugin.json`, `.antigravity-plugin/plugin.json`,
+then `skills/`, `agents/`, `commands/` and `hooks/`, an empty one held by a `.gitkeep`.
 
 | Folder | Plugin | Holds what is true of |
 |---|---|---|
@@ -32,22 +32,27 @@ Every plugin folder has one shape: `.claude-plugin/plugin.json`, then `skills/`,
 every language shares goes in the root, which is for any language already; a plugin at `languages/`
 would be installed with each language below it.
 
-A plugin's name is `aidd` and its folder's path below its group, each `/` a `-`. Its `plugin.json`
-lists in `dependencies` the plugins it narrows (`aidd-go` lists `aidd`; `aidd-go-cli` would list
-`aidd`, `aidd-go` and `aidd-cli`), which Claude Code installs and enables with it. A folder joins
-`.claude-plugin/marketplace.json` once it holds a skill, agent, command or hook:
-`scripts/marketplace.py` writes the local entries from the tree and keeps the others, such as
+A plugin's name is `aidd` and its folder's path below its group, each `/` a `-`. Its
+`.claude-plugin/plugin.json` lists in `dependencies` the plugins it narrows (`aidd-go` lists `aidd`;
+`aidd-go-cli` would list `aidd`, `aidd-go` and `aidd-cli`), which Claude Code installs and enables
+with it. A folder joins `.claude-plugin/marketplace.json` once it holds a skill, agent, command or
+hook: `scripts/marketplace.py` writes the local entries from the tree and keeps the others, such as
 `dexpace-styleguide`, as written.
 
-Each `plugin.json` sets `license` to `MIT`, as an installed plugin's folder leaves the root's
-[`LICENSE`](LICENSE) behind.
+A plugin's `.antigravity-plugin/plugin.json` repeats each field of its `.claude-plugin/plugin.json`
+but `dependencies`, which Antigravity does not have, and adds `$schema` and `displayName`.
 
-No `plugin.json` sets `version`, so each commit to `main` is a new version, which a repository
-receives on `claude plugin update` or by auto-update. A `version` would freeze every repository on
-it until someone bumped it.
+Each `plugin.json`, of either kind, sets `license` to `MIT`, as an installed plugin's folder leaves
+the root's [`LICENSE`](LICENSE) behind.
+
+No `plugin.json` sets `version`, so in Claude Code each commit to `main` is a new version, which a
+repository receives on `claude plugin update` or by auto-update. A `version` would freeze every
+repository on it until someone bumped it.
 
 `scripts/` holds this repository's own tooling, never a skill's, and `tests/probes/` the fixtures
-`scripts/probes.py` runs.
+`scripts/probes.py` runs. `.agents/` sets Antigravity up to work on this repository: `skills.json`
+registers `skills/` and `dexpace/skills/`, which work here follows, and `environment.json` runs
+`setup.sh`, which installs what the checks need, in a remote environment.
 
 ## Where a skill goes
 
@@ -99,8 +104,13 @@ A repository whose `.gitignore` reads `.claude/*` needs `!.claude/settings.json`
 `!.claude/skills/` to commit it. Each person then trusts the folder once, and runs
 `claude plugin install <plugin>@dexpace --scope project` for each plugin the file enables. A
 marketplace `source` may pin a `ref` (a branch, tag or commit) where a repository wants to choose
-when it moves. Claude Code reads plugins; an agent that does not, such as Antigravity, reads only
-the repository's own skills until aidd can copy skills into one.
+when it moves.
+
+In Antigravity each person installs `https://github.com/dexpace/aidd` for the root, and
+`https://github.com/dexpace/aidd/tree/main/<plugin folder>` for any other, with
+`agy plugin install <url>`. A plugin there cannot name dependencies, so they install each plugin it
+narrows too, and they run the command again to take a later commit, as `agy plugin` has no update
+command. Any other agent reads only the repository's own skills until aidd can copy skills into one.
 
 ## Writing a skill
 
@@ -119,6 +129,8 @@ A skill is `skills/<name>/` in its plugin's folder: `SKILL.md`, and as it needs 
 - **The skill's own folder.** A command runs from the repository's root, so it names a file of the
   skill through the skill's folder: `${CLAUDE_SKILL_DIR}` in `SKILL.md`, which Claude Code replaces
   with the folder when the skill loads, and `<skill-dir>` in a reference, which nothing replaces.
+  Antigravity documents no such variable, so a `SKILL.md` using the first says to write the folder
+  in its place.
 - **No one repository.** Write `<base>` for the branch a change targets and `{owner}/{repo}` where
   `gh api` fills them in. A repository's own command is something the skill says the repository
   supplies. The lint refuses a dexpace repository named outside `dexpace/` but as
@@ -169,6 +181,7 @@ python3.14 scripts/marketplace.py --check
 python3.14 -m unittest discover -s scripts
 python3.14 scripts/probes.py
 claude plugin validate .
+agy plugin validate .
 ```
 
 `tests/probes/<key>/` holds fixtures for the rule whose key is `<key>`: each `<case>/` is a small
@@ -186,6 +199,9 @@ scripts run their tests with `python3.14 -m unittest discover -s <plugin>/skills
 `claude plugin validate <plugin folder>` checks one plugin, and run on the root checks the
 marketplace too. It warns that no version is set and that `CLAUDE.md` at the root is no plugin
 context, both meant, so CI fails on any other warning instead of passing `--strict`.
+`agy plugin validate <plugin folder>` checks one plugin's Antigravity manifest and content. It warns
+that no version is set, of `AGENTS.md` at the root and of `commands/`, an empty one of which Claude
+Code's layout keeps, so CI fails on any other finding above a note.
 
 ## Commits
 
