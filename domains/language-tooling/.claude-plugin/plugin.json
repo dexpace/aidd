@@ -7,6 +7,7 @@
   },
   "homepage": "https://github.com/dexpace/aidd",
   "repository": "https://github.com/dexpace/aidd",
+  "license": "MIT",
   "dependencies": [
     "aidd"
   ]

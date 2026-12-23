@@ -6,5 +6,6 @@
     "url": "https://github.com/dexpace"
   },
   "homepage": "https://github.com/dexpace/aidd",
-  "repository": "https://github.com/dexpace/aidd"
+  "repository": "https://github.com/dexpace/aidd",
+  "license": "MIT"
 }

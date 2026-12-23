@@ -65,3 +65,7 @@ does without it. To set one, say it in your repository's `CLAUDE.md`.
 
 [`CLAUDE.md`](CLAUDE.md) holds the layout, where a skill goes, the rule format and the checks CI
 runs.
+
+## License
+
+[MIT](LICENSE).

@@ -39,6 +39,9 @@ lists in `dependencies` the plugins it narrows (`aidd-go` lists `aidd`; `aidd-go
 `scripts/marketplace.py` writes the local entries from the tree and keeps the others, such as
 `dexpace-styleguide`, as written.
 
+Each `plugin.json` sets `license` to `MIT`, as an installed plugin's folder leaves the root's
+[`LICENSE`](LICENSE) behind.
+
 No `plugin.json` sets `version`, so each commit to `main` is a new version, which a repository
 receives on `claude plugin update` or by auto-update. A `version` would freeze every repository on
 it until someone bumped it.
