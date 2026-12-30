@@ -63,8 +63,8 @@ folder once, then runs this for each plugin the file enables:
 claude plugin install aidd@dexpace --scope project
 ```
 
-A Claude Code cloud session adds no marketplace a repository declares. To use the plugins there,
-each person adds this marketplace and the plugins to their claude.ai account, at
+An Anthropic-hosted cloud session adds no marketplace a repository declares. To use the plugins
+there, each person adds this marketplace and the plugins to their claude.ai account, at
 https://claude.ai/customize/plugins, and starts a new session.
 
 In Antigravity:
