@@ -93,7 +93,8 @@ requirement where one exists, and both trees' runs.
 - **Rule.** For a dependency update, diff the old and new versions' sources from the package
   manager's cache, tests left out. For each change reaching code the repository calls, run the
   outputs it can alter built at both versions
-  (`aidd:verifying-changes/references/differentials.md#argv-differential`). A difference no test pins is a finding, however green the gate.
+  (`aidd:verifying-changes/references/differentials.md#argv-differential`). A difference no test
+  pins is a finding, however green the gate.
 - **Why.** An update of a flag library changed the help goldens, which CI caught, and a bad
   boolean's message from `invalid syntax` to `must be true or false`, which no test pins and only
   the command's output diffed across both builds showed (dexpace/morphic#1616,

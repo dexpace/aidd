@@ -43,8 +43,10 @@ hold so that the plant has something to redden.
   collation sorts differently, the exact shape from the issue, and the seed that broke the property.
   Where two readers must agree, diff them over a generated space.
 - **Why.** Removing escaping, bounding an index check by an integer parse, widening an acceptor or
-  intersecting to one side all left suites green, with no row where the implementations diverge (dexpace/morphic#801, dexpace/morphic#834).
-- **Probe.** Swap in the naive version (a substring match, an integer parse) and add edge rows until it reddens.
+  intersecting to one side all left suites green, with no row where the implementations diverge
+  (dexpace/morphic#801, dexpace/morphic#834).
+- **Probe.** Swap in the naive version (a substring match, an integer parse) and add edge rows
+  until it reddens.
 
 ## Test a cut at every alignment
 `cut-every-alignment`

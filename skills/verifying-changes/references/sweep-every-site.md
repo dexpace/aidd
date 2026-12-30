@@ -88,8 +88,8 @@ it.
 - **Rule.** A move a design document states counts as a move though the diff removes no name. List
   each moved declaration's spellings in other units, qualified by the unit it left
   (`git grep -nE '(^|[^A-Za-z0-9_])<old unit>\.(<names>)'`) and unqualified in another unit's sample
-  or signature (`git grep -nE '[(*:<[:space:]](<names>)[<\[(,)]' -- <the design documents>`), and read each hit
-  against the new placement.
+  or signature (`git grep -nE '[(*:<[:space:]](<names>)[<\[(,)]' -- <the design documents>`), and
+  read each hit against the new placement.
 - **Why.** A design moved runtime types to a new package while `docs/` kept 9 spellings qualified
   by the old one and 4 unqualified signatures, with 0 hits in the diff (dexpace/morphic#1737,
   dexpace/morphic#1747).
@@ -107,8 +107,9 @@ it.
   append point" survived the change that made it false (dexpace/morphic#198, dexpace/morphic#213);
   two examples quoting dexpace/morphic#1309's input outlived its fix, matching none of those words
   (dexpace/morphic#1642).
-- **Probe.** `git grep -niE 'only|never|single|the one|records|reports'` in the touched packages, and `git grep -nF '<input>'` over the tree for each input whose result changed; read each
-  hit against the new code; list callers for each precondition.
+- **Probe.** `git grep -niE 'only|never|single|the one|records|reports'` in the touched packages,
+  and `git grep -nF '<input>'` over the tree for each input whose result changed; read each hit
+  against the new code; list callers for each precondition.
 
 ## Sweep tree and doc code blocks for a field's or value's old meaning
 `sweep-prose-a-meaning-change-falsifies`
