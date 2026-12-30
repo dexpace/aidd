@@ -11,8 +11,8 @@ Defaults that make a check look stricter than it is. A rule here yields to the r
   runs none.
 - **Why.** A package copying a mutex and dropping a cancel function passed `go test` with `ok`, and
   drew both findings from `go vet` (https://pkg.go.dev/cmd/go).
-- **Probe.** `git grep -nE 'go vet|govet|golangci-lint' -- '.github' 'Makefile' '.golangci.*'` shows
-  what the gate runs.
+- **Probe.** `git grep -nE 'go vet|govet|golangci-lint' -- ':!*.md'` shows what the gate runs,
+  whatever file defines it.
 
 ## Read a clean golangci-lint run as its five default linters, unless its configuration adds more
 `golangci-lint-defaults-are-few`
@@ -31,8 +31,11 @@ Defaults that make a check look stricter than it is. A rule here yields to the r
 ## Hold shadowing of a package-level or outer name in review
 `shadowing-package-half-unheld`
 
-- **Rule.** `predeclared` reports a local named after a builtin, and revive's `import-shadowing` one named after an import, where enabled. One hiding a package-level name or an outer local passes them: `shadow`, which neither `go vet` nor golangci-lint runs
-  unless configured, reports only a local whose type is identical to the shadowed name's. Read each inner `:=` a change adds for a name it hides, above all `err`.
+- **Rule.** `predeclared` reports a local named after a builtin, and revive's `import-shadowing` one
+  named after an import, where enabled. One hiding a package-level name or an outer local passes
+  them: `shadow`, which neither `go vet` nor golangci-lint runs unless configured, reports only a
+  local whose type is identical to the shadowed name's. Read each inner `:=` a change adds for a
+  name it hides, above all `err`.
 - **Why.** golangci-lint printed `0 issues` over 27 package-level shadowing sites in one package,
   of which `shadow` found the 4 whose types matched (dexpace/morphic#2033, dexpace/morphic#2034),
   and a closure shadowed a package function (dexpace/morphic#1996).

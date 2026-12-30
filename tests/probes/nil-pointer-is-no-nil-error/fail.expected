@@ -1,0 +1,9 @@
+store/errors.go:9:func plain() *MyError {
+store/errors.go:13:func lastOfTwo() (int, *MyError) {
+store/errors.go:17:func firstOfTwo() (*MyError, int) {
+store/errors.go:21:func named() (err *MyError) {
+store/errors.go:25:func namedLast() (n int, err *MyError) {
+store/errors.go:29:func digits() *OAuth2Error {
+store/errors.go:33:func underscore() *http_Err {
+store/errors.go:37:func qualified(host string) *net.OpError {
+store/errors.go:41:func (s *Store) method() *MyError {
