@@ -102,9 +102,10 @@ A repository enables aidd in its committed `.claude/settings.json`:
 
 A repository whose `.gitignore` reads `.claude/*` needs `!.claude/settings.json` beside its
 `!.claude/skills/` to commit it. Each person then trusts the folder once, and runs
-`claude plugin install <plugin>@dexpace --scope project` for each plugin the file enables. A
-marketplace `source` may pin a `ref` (a branch, tag or commit) where a repository wants to choose
-when it moves.
+`claude plugin install <plugin>@dexpace --scope project` for each plugin the file enables. A cloud
+session adds no marketplace a repository declares, so there each person adds the marketplace and the
+plugins to their claude.ai account instead. A marketplace `source` may pin a `ref` (a branch, tag or
+commit) where a repository wants to choose when it moves.
 
 In Antigravity each person installs `https://github.com/dexpace/aidd` for the root, and
 `https://github.com/dexpace/aidd/tree/main/<plugin folder>` for any other, with
