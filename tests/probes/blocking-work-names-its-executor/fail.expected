@@ -1,0 +1,12 @@
+src/main/java/Work.java:3:        CompletableFuture.supplyAsync(this::load);
+src/main/java/Work.java:4:        CompletableFuture.runAsync(this::load);
+src/main/java/Work.java:5:        first.thenApplyAsync(this::parse);
+src/main/java/Work.java:6:        first.handleAsync(this::parse);
+src/main/java/Work.java:7:        first.whenCompleteAsync(this::note);
+src/main/java/Work.java:8:        first.applyToEitherAsync(second, this::parse);
+src/main/java/Work.java:9:        first.acceptEitherAsync(second, this::note);
+src/main/java/Work.java:10:        first.runAfterBothAsync(second, this::load);
+src/main/java/Work.java:11:        first.exceptionallyAsync(this::recover);
+src/main/java/Work.java:12:        first.completeAsync(this::load);
+src/main/java/Work.java:13:        items.parallelStream().forEach(this::note);
+src/main/java/Work.java:14:        items.stream().parallel().forEach(this::note);

@@ -1,0 +1,10 @@
+src/main/java/User.java:2:    Optional<String> name;
+src/main/java/User.java:3:    private Optional<String> alias = Optional.empty();
+src/main/java/User.java:4:    Optional<List<String>> tags;
+src/main/java/User.java:5:    final Optional<Map<String, List<Tag>>> index2;
+src/main/java/User.java:6:    List<Optional<String>> parts;
+src/main/java/User.java:7:    Map<String, Optional<Tag>> byName;
+src/main/java/User.java:9:    void rename(Optional<String> to, int times) {}
+src/main/java/User.java:11:    void retag(int times, Optional<List<String>> to) {}
+src/main/java/User.java:14:        return find().orElse(load());
+src/main/java/User.java:18:        return first().orElse(new Tag());

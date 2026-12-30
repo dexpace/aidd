@@ -15,7 +15,7 @@ by its own rules.
   `delay` having swallowed the cancellation; with the exception rethrown it ran none further. A
   `catch (e: IllegalStateException)` let one run on too
   (https://kotlinlang.org/docs/cancellation-and-timeouts.html).
-- **Probe.** `git grep -nE 'runCatching|catch \((e|t|_|ex): (Throwable|(Runtime|IllegalState)?Exception)\)' -- '*.kt'`
+- **Probe.** `git grep -nE 'runCatching|catch ?\([[:alnum:]_]+: *(Throwable|(Runtime|IllegalState)?Exception)\)' -- '*.kt'`
   lists the sites; cancel a coroutine inside each, and the code after it does not run.
 
 ## Run a blocking call from a coroutine where a cancel can interrupt it
@@ -42,5 +42,5 @@ by its own rules.
   and a `CoroutineScope(...)` nobody cancels are neither.
 - **Why.** Work launched in `GlobalScope` ran to its end after its caller was gone; the same work in
   `coroutineScope` stopped with it (https://kotlinlang.org/docs/coroutines-basics.html).
-- **Probe.** `git grep -nE 'GlobalScope|CoroutineScope\(' -- '*.kt'` lists the scopes, each with the
-  line that cancels it.
+- **Probe.** `git grep -nE 'GlobalScope|(Coroutine|Main)Scope\(' -- '*.kt'` lists the scopes, each
+  with the line that cancels it.

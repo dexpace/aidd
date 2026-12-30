@@ -1,0 +1,11 @@
+src/main/java/Pump.java:3:        while ((n = in.read(buf)) != -1) {
+src/main/java/Pump.java-4-            out.write(buf, 0, n);
+src/main/java/Pump.java-5-        }
+--
+src/main/java/Pump.java:9:        n = this.in.read(buf);
+src/main/java/Pump.java-10-        out.write(buf, 0, n);
+src/main/java/Pump.java-11-    }
+--
+src/main/java/Pump.java:14:        n = source().read(buf);
+src/main/java/Pump.java-15-        out.write(buf, 0, n);
+src/main/java/Pump.java-16-    }

@@ -28,7 +28,8 @@ configuration file. A rule here yields to the repository's own.
 - **Why.** After a pagination change, KDoc still linked `[Page]` where `parse` returned `PageInfo`
   (dexpace/java-sdk#205, fixed by dexpace/java-sdk#207), and a KDoc linked a function nothing
   declares (dexpace/java-sdk#438); an issue asks to fail the build on one (dexpace/java-sdk#509).
-- **Probe.** `git grep -n -i dokka -- '*.kts' '*.toml'` prints nothing where no module applies it.
+- **Probe.** `git grep -n -i dokka -- '*.kts' '*.gradle' '*.toml' 'pom.xml' '**/pom.xml'` prints
+  nothing where no module applies it.
 
 ## Hold a module whose build skips detekt to its rules in review
 `detekt-skipped-modules-reviewed`
