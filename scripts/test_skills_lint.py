@@ -438,16 +438,18 @@ class LintTest(unittest.TestCase):
         rel, heading = "languages/jvm/skills/jvm-builds/SKILL.md", skills_lint.SUPPLIES
         finding = [f'{rel}: has no "## What the repository supplies" section with something in it']
         for old, new in ((heading, "## Inputs"), (heading, "What the repository supplies"),
-                         (heading, f"#{heading}"),
+                         (heading, f"#{heading}"), (heading, f"{heading}, if any"),
+                         ("Read the build's output.", "<!-- Nothing\nyet. -->"),
+                         ("Read the build's output.", "### Builds"),
                          (heading, f"```\n{heading}\n- x\n```"),
                          ("Read the build's output.", "\n## Steps\n\nRead the build's output."),
                          ("Read the build's output.", "")):
             with self.subTest(new=new):
                 write(self.root, rel, JVM_SKILL.replace(old, new))
                 self.assertEqual(self.lint(), finding)
-        write(self.root, rel, JVM_SKILL.replace(
-            "Read", "\n- The build command.\n\n## Steps\n\nRead"))
-        self.assertEqual(self.lint(), [])
+        for new in ("\n- The build command.\n\n## Steps\n\nRead", " \nRead"):
+            write(self.root, rel, JVM_SKILL.replace("\nRead", new))
+            self.assertEqual(self.lint(), [], new)
 
     def test_a_reference_stays_within_4000_words(self):
         rel = "domains/cli/skills/cli-flags/references/flags.md"
@@ -588,32 +590,48 @@ class LintTest(unittest.TestCase):
         d = "domains/cli/skills/cli-flags/references/"
         write(self.root, f"{d}.DS_Store", "x")
         self.assertEqual(self.lint(), [])
-        for rel in ("notes.txt", "upper.MD", "old/flags.md"):
+        # A folder named as a reference is reported as a folder, and not read as a file.
+        for rel in ("notes.txt", "upper.MD", ".old/flags.md", "old.md/flags.md"):
             write(self.root, d + rel, FLAGS)
         self.assertEqual(self.lint(), [
             f"{d}{name}: references/ holds .md files alone, and no folder"
-            for name in ("notes.txt", "old", "upper.MD")])
+            for name in (".old", "notes.txt", "old.md", "upper.MD")])
+
+    def test_a_skill_folder_holds_its_three_parts_alone(self):
+        d = "domains/cli/skills/cli-flags/"
+        write(self.root, f"{d}.DS_Store", "x")
+        write(self.root, f"{d}__pycache__/x.pyc", "x")
+        self.assertEqual(self.lint(), [])
+        for rel in ("notes.md", "assets/logo.svg", ".old/SKILL.md"):
+            write(self.root, d + rel, "x\n")
+        self.assertEqual(self.lint(), [
+            f"{d}{name}: a skill's folder holds SKILL.md, references/ and scripts/ alone"
+            for name in (".old", "assets", "notes.md")])
 
     def test_a_skill_named_bare_is_one_the_tree_holds(self):
         write(self.root, "languages/go/skills/go-shipping-prs/SKILL.md",
               JVM_SKILL.replace("jvm-builds", "go-shipping-prs"))
         rel, ref = "skills/shipping-prs/SKILL.md", "skills/shipping-prs/references/claims.md"
         self.append(rel, "The `go-shipping-prs` and `verifying-changes` skills add to this, and\n"
-                         "`golangci-lint`, `go-cmp`, `prs`, `go-shipping-prs --help` and\n"
-                         "`<repository>-shipping-prs` name none.\n"
+                         "`golangci-lint`, `go-cmp`, `go-shipping-costs`,\n"
+                         "`worldwideshipping-prs`, `go-shipping-prs --help` and `prs` name none.\n"
                          "```sh\ngo-shiping-prs\n```\n")
         # A rule's key is no skill's name, however near one.
         self.append(ref, "\n## Ship each one\n`go-shipping-pr`\n\n- **Rule.** Ship it.\n"
                          "- **Why.** One was not shipped (dexpace/x#1).\n")
         self.assertEqual(self.lint(), [])
-        self.append(rel, "See `go-shiping-prs`, `verifying-change` or\n"
-                         "`language-tooling-shipping-prs`.\n")
-        self.append(ref, "- **Probe.** As `jvm-bulids` says.\n")
-        self.assertEqual(self.lint(), [
+        self.append(rel, "See `go-shiping-prs`, `verifying-change/references/x.md` or\n"
+                         "`language-tooling-shipping-prs`.\n`cli-flag`\n")
+        # Alone on a line of a reference, a name is a rule's key only right under its heading.
+        self.append(ref, "- **Probe.** As `jvm-bulids` says.\n\n`jvm-bilds`\n")
+        own = "a repository's own is written <repository>-<skill>"
+        self.assertEqual([f for f in self.lint() if "is named" in f], [
             f"{rel}:27: no skill is named go-shiping-prs; the nearest is go-shipping-prs",
             f"{rel}:27: no skill is named verifying-change; the nearest is verifying-changes",
-            f"{rel}:28: no skill is named language-tooling-shipping-prs",
+            f"{rel}:28: no skill is named language-tooling-shipping-prs; {own}",
+            f"{rel}:29: no skill is named cli-flag; the nearest is cli-flags",
             f"{ref}:28: no skill is named jvm-bulids; the nearest is jvm-builds",
+            f"{ref}:30: no skill is named jvm-bilds; the nearest is jvm-builds",
         ])
 
     # 8. A plugin cites only what it narrows.
