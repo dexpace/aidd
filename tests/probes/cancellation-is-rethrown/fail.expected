@@ -5,3 +5,4 @@ src/main/kotlin/Fetch.kt:5:    try { fetch() } catch (error: RuntimeException) {
 src/main/kotlin/Fetch.kt:6:    try { fetch() } catch (ignored: IllegalStateException) { }
 src/main/kotlin/Fetch.kt:7:    try { fetch() } catch (_: Exception) { }
 src/main/kotlin/Fetch.kt:8:    try { fetch() } catch(failure1: Exception) { note(failure1) }
+src/main/kotlin/Fetch.kt:9:    try { fetch() } catch (@Suppress("TooGenericExceptionCaught") e: Exception) { note(e) }

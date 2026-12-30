@@ -86,7 +86,7 @@ What the JVM's own threads, futures and streams do that surprises, in Java and K
 - **Why.** On four processors, three blocked tasks left an unrelated `supplyAsync` queued past 500
   ms
   (https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html).
-- **Probe.** `git grep -nE '(supply|run|then|handle|when|apply|accept|exceptionally|complete)[A-Za-z]*Async\(|parallelStream\(|\.parallel\(\)' -- '*.java' '*.kt'`
+- **Probe.** `git grep -nE '(supply|run|then|handle|when|apply|accept|exceptionally|complete)[A-Za-z]*Async *[({]|parallelStream\(|\.parallel\(\)' -- '*.java' '*.kt'`
   lists each site; one whose task blocks names its executor.
 
 ## Round a short timeout up, since zero often means none

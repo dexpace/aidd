@@ -1,5 +1,6 @@
 lib/src/integrationTest/java/PoolTest.java:3:        latch.await();
 lib/src/integrationTest/java/PoolTest.java:4:        TimeUnit.SECONDS.sleep(1);
+src/test/java/SleepTest.java:1:import static java.lang.Thread.sleep;
 src/test/kotlin/CallTest.kt:3:        future.get()
 src/test/kotlin/CallTest.kt:4:        thread.join()
 src/test/kotlin/CallTest.kt:5:        Thread.sleep(50)

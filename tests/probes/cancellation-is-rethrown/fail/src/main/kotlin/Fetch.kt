@@ -6,4 +6,5 @@ suspend fun swallow() {
     try { fetch() } catch (ignored: IllegalStateException) { }
     try { fetch() } catch (_: Exception) { }
     try { fetch() } catch(failure1: Exception) { note(failure1) }
+    try { fetch() } catch (@Suppress("TooGenericExceptionCaught") e: Exception) { note(e) }
 }

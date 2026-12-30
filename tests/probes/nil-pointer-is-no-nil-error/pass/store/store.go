@@ -15,3 +15,19 @@ func report(e *MyError) {
 func apply(f func() *MyError) int {
 	return 0
 }
+
+func each(f func() *MyError) {
+	f()
+}
+
+func retry(try func() *MyError, times int) {
+	try()
+}
+
+func (e *MyError) Note() {
+	log(e)
+}
+
+func all() []*MyError {
+	return nil
+}

@@ -9,3 +9,11 @@ src/main/java/Pump.java-11-    }
 src/main/java/Pump.java:14:        n = source().read(buf);
 src/main/java/Pump.java-15-        out.write(buf, 0, n);
 src/main/java/Pump.java-16-    }
+--
+src/main/java/Pump.java:19:        while (in.read(buf) > 0) {
+src/main/java/Pump.java-20-            count++;
+src/main/java/Pump.java-21-        }
+--
+src/main/kotlin/Pump.kt:2:    var n = input.read(buf)
+src/main/kotlin/Pump.kt-3-    while (n != -1) {
+src/main/kotlin/Pump.kt-4-        n = next()

@@ -90,9 +90,9 @@ Where Java's standard library or syntax does other than it reads. Each Why gives
 - **Why.** `Optional.of("x").orElse(load())` called `load()` though the value was present;
   `orElseGet` did not
   (https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html).
-- **Probe.** `git grep -nE '\.orElse\([^)]*\(|Optional<([^<>]|<([^<>]|<[^<>]*>)*>)*> [[:alnum:]_]+[;,)]|(private|protected|public|static) .*Optional<.*> [[:alnum:]_]+ =|(List|Set|Map|Collection)<([^<>]*, *)?Optional<' -- '*.java'`
-  lists fallbacks that are calls, and fields, parameters and collection elements, bar a field
-  initialized with neither an access modifier nor `static`, which reads as a local.
+- **Probe.** `git grep -nE '\.orElse\([^)]*\(|Optional<([^<>]|<([^<>]|<[^<>]*>)*>)*> [[:alnum:]_]+([;,)]|$)|Optional<.*>\.\.\. |(private|protected|public|static) ((static|final|volatile|transient) )*Optional<.*> [[:alnum:]_]+ =|(Collection|List|Set|Map|Queue|Deque)<(([^<>]|<[^<>]*>)*, *)?Optional<' -- '*.java'`
+  lists fallbacks that are calls, and most fields, parameters and collection elements: a field
+  initialized with neither an access modifier nor `static` reads as a local, and is missed.
 
 ## Declare each resource of a try-with-resources on its own
 `resources-declared-one-each`

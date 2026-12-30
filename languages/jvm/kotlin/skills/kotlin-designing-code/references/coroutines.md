@@ -15,7 +15,7 @@ by its own rules.
   `delay` having swallowed the cancellation; with the exception rethrown it ran none further. A
   `catch (e: IllegalStateException)` let one run on too
   (https://kotlinlang.org/docs/cancellation-and-timeouts.html).
-- **Probe.** `git grep -nE 'runCatching|catch ?\([[:alnum:]_]+: *(Throwable|(Runtime|IllegalState)?Exception)\)' -- '*.kt'`
+- **Probe.** `git grep -nE 'runCatching|catch ?\((@.* )?[[:alnum:]_]+: *(Throwable|(Runtime|IllegalState)?Exception)\)' -- '*.kt'`
   lists the sites; cancel a coroutine inside each, and the code after it does not run.
 
 ## Run a blocking call from a coroutine where a cancel can interrupt it

@@ -14,4 +14,10 @@ class Pump {
         n = source().read(buf);
         out.write(buf, 0, n);
     }
+
+    void unkept() throws IOException {
+        while (in.read(buf) > 0) {
+            count++;
+        }
+    }
 }

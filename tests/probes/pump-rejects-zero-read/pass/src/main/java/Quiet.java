@@ -3,5 +3,6 @@ class Quiet {
     void skip() throws IOException {
         in.read();
         in.transferTo(out);
+        boolean same = n == 3; in.read();
     }
 }

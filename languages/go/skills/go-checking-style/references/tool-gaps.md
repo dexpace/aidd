@@ -11,8 +11,8 @@ Defaults that make a check look stricter than it is. A rule here yields to the r
   runs none.
 - **Why.** A package copying a mutex and dropping a cancel function passed `go test` with `ok`, and
   drew both findings from `go vet` (https://pkg.go.dev/cmd/go).
-- **Probe.** `git grep -nE 'go vet|govet|golangci-lint' -- ':!*.md'` shows what the gate runs,
-  whatever file defines it.
+- **Probe.** `git grep -nE '(^|[^[:alnum:]_])(go|GO[)}"]*) vet|govet|golangci-lint' -- ':!*.md' ':!*go.sum'`
+  lists where either is run or named, suppressions included: read which lines the gate runs.
 
 ## Read a clean golangci-lint run as its five default linters, unless its configuration adds more
 `golangci-lint-defaults-are-few`
