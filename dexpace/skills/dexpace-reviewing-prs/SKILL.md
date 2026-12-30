@@ -18,7 +18,9 @@ angle's **matrix** is all its cells, each filled by a run or a reason, or named 
 ## What the repository supplies
 
 - `<workflow>`: the CI workflow whose run is the gate, by the name `gh run list --workflow` takes.
-- `<compile>` and `<test one package>`: its fast build and one package's tests.
+  Without one named, the workflow building and testing each pull request.
+- `<compile>` and `<test one package>`: its fast build and one package's tests. Without them, the
+  build tool's own, narrowed to the changed package.
 
 ## Rounds
 
