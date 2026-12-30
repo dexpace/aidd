@@ -18,6 +18,8 @@ neither is a plugin, and a plugin's name leaves them out. The lint checks:
 - each SKILL.md's frontmatter: a name that is its folder's, unique across every plugin; a
   description within 500 characters starting "Use when"; no field the Agent Skills specification
   lacks;
+- each SKILL.md's "## What the repository supplies" section, with something in it;
+- references/ holding Markdown files alone and no folder, as the lint reads nothing else there;
 - sizes by wc -w: a SKILL.md body within 500 words, a reference within 4,000, a rule within 150;
 - no $ before a digit in a SKILL.md body, which the skill loader replaces with an argument;
 - each rule in references/*.md: a "## " heading, its `key`, then Rule, Why and an optional Probe
@@ -25,6 +27,8 @@ neither is a plugin, and a plugin's name leaves them out. The lint checks:
 - no bare #N outside code, which would name an issue of whichever repository runs the skill;
 - each citation resolving: references/<file>.md[#<key>] in the citing skill, and
   <plugin>:<skill>[/references/<file>.md#<key>] in a plugin the citing one narrows;
+- each skill named bare in a code span, as one in a plugin the citing one may not cite is, being a
+  skill here: a name ending in -<a skill's name>, or a letter or so from one;
 - each path into the skill's folder existing: scripts/ or references/ in a code span, and anything
   after ${CLAUDE_SKILL_DIR}/ (SKILL.md only) or <skill-dir>/ (a reference);
 - no path naming one machine or session;
@@ -39,6 +43,7 @@ then a summary line. Exit 0 when clean, 1 on a finding, 2 when it cannot run or 
 
 import argparse
 import ast
+import difflib
 import itertools
 import json
 import os
@@ -100,6 +105,9 @@ HOUSE_REPO = re.compile(r"\bdexpace/[A-Za-z0-9_-]+(?![A-Za-z0-9_#@-])")
 
 # Only a name of aidd's own is a plugin to resolve, so type:bug or https: is none.
 PLUGIN = r"aidd(?:-[a-z0-9]+)*"
+# How alike, from 0 to 1, a bare name and a skill's are where one is the other misspelt: one letter
+# wrong in a skill's name here leaves it above 0.9, and no other name in a code span reaches 0.7.
+NEAR = 0.85
 # What may not come right before a citation: a path or word it would continue, so
 # docs/references/x.md, a path in the repository using the skill, is none.
 CITE_START = r"(?<![\w./:-])"
@@ -111,6 +119,8 @@ CITE = re.compile(
 SKILL_CITE = re.compile(rf"{CITE_START}({PLUGIN}):({WORDS})(?![\w/-])")
 # What ends a key in prose, where the punctuation after a citation belongs to its sentence.
 PROSE_KEY_END = re.compile(r"[),;\]\"']")
+# The section where a skill names what it needs of the repository using it.
+SUPPLIES = "## What the repository supplies"
 # A quote or bracket opening a citation in a code span, beside the one closing it.
 CLOSER = {"'": "'", '"': '"', "(": ")", "[": "]"}
 # How a skill names its own folder: ${CLAUDE_SKILL_DIR} in SKILL.md, which Claude Code replaces
@@ -312,6 +322,7 @@ class Linter:
         self.plugins: list[Plugin] = []
         self.by_name: dict[str, Plugin] = {}
         self.by_path: dict[str, Plugin] = {}
+        self.skills: list[str] = []  # every skill's name, sorted
 
     def report(self, path: Path, line: int | None, message: str) -> None:
         where = path.relative_to(self.root).as_posix()
@@ -338,6 +349,7 @@ class Linter:
         skills = [(p, d) for p in self.plugins for d in p.skills.values()]
         if not skills:
             raise RuntimeError("found no skill in any plugin's skills/, so nothing was checked")
+        self.skills = sorted({d.name for _, d in skills})
         owner: dict[str, Path] = {}
         for plugin, d in skills:
             if d.name in owner:
@@ -444,11 +456,15 @@ class Linter:
         words = len("\n".join(lines[body:]).split())
         if words > MAX_BODY_WORDS:
             self.report(skill, None, f"body is {words} words, over {MAX_BODY_WORDS}")
+        if not any(block[0].rstrip() == SUPPLIES and any(map(str.strip, block[1:]))
+                   for _, block in rule_blocks(lines[body:])):
+            self.report(skill, None, f'has no "{SUPPLIES}" section with something in it')
         for i, line in enumerate(lines[body:], body + 1):
             if POSITIONAL.search(line):
                 self.report(skill, i, "a $ before a digit is replaced by the skill's arguments "
                                       "when it loads; spell an awk field $(N) and a shell "
                                       "parameter ${N}")
+        self.check_references_folder(d / "references")
         refs = sorted((d / "references").glob("*.md"))
         texts = [text]
         for ref in refs:
@@ -464,6 +480,13 @@ class Linter:
             self.check_markdown(plugin, d, f)
         self.check_scripts(d, texts)
         self.check_machine(d)
+
+    def check_references_folder(self, folder: Path) -> None:
+        """Report what references/ holds that no check reads: a folder, or a file that is not
+        Markdown by its .md name. A hidden one, such as .DS_Store, is no part of the skill."""
+        for p in sorted(folder.iterdir()) if folder.is_dir() else ():
+            if not p.name.startswith(".") and (p.is_dir() or p.suffix != ".md"):
+                self.report(p, None, "references/ holds .md files alone, and no folder")
 
     def check_frontmatter(self, folder: str, skill: Path, lines: list[str]) -> int:
         """Check SKILL.md's frontmatter; return the index of the body's first line."""
@@ -581,10 +604,23 @@ class Linter:
                     self.report(f, i, f"bare issue number {m.group()}; write owner/repo#N")
             self.check_citations(plugin, d, f, i, line)
             for span in SPAN.finditer(line):
+                if not RULE_KEY.match(line):
+                    self.check_bare_name(f, i, span.group(2))
                 for word in span.group(2).split():
                     word = word.strip("\"'(),;")
                     if word.startswith(IN_SKILL) and not LOCAL_MD.match(word):
                         self.check_skill_path(d, f, i, "", word)
+
+    def check_bare_name(self, f: Path, line: int, name: str) -> None:
+        """Report a code span's name that names no skill though it means one: it ends in a
+        skill's name, as each half of a root skill does, or is NEAR one. Any other, such as
+        golangci-lint, may name anything."""
+        if not NAME.match(name) or name in self.skills:
+            return
+        near = difflib.get_close_matches(name, self.skills, 1, NEAR)
+        if near or name.endswith(tuple(f"-{s}" for s in self.skills)):
+            hint = f"; the nearest is {near[0]}" if near else ""
+            self.report(f, line, f"no skill is named {name}{hint}")
 
     def check_skill_path(self, d: Path, f: Path, line: int, prefix: str, path: str) -> None:
         """Hold a path into the skill's folder, written after prefix, to what the folder holds:
