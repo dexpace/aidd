@@ -13,7 +13,7 @@ differentials named here.
 
 ## What the repository supplies
 
-- Its own skill for the format it reads, where it has one.
+- Its own skill for the format it reads. Without one, the format's specification.
 - Its order oracle and corpora. Without them, compare both declaration orders by hand.
 - Its record of what it keeps verbatim and why. Without one, ask for the reason in the change.
 

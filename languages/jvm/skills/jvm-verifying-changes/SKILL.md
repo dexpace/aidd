@@ -13,7 +13,8 @@ builds with, and not the other. The repository's own `CLAUDE.md`, `AGENTS.md` an
 
 - `<gate>`: its whole build. Without one named, `./gradlew build` or `mvn verify` at the root, with
   the wrapper (`./mvnw`) where it has one.
-- `<module>` and `<FQCN>`: the module and the test class a run names.
+- `<module>` and `<FQCN>`: the module and the test class a run names. In a build of one module, leave
+  out `:<module>`, or `-pl <module>`.
 - The JDKs its tests run on. Without a list, those its CI configuration sets up.
 - Its longest wait in a test. Without a rule, 30 seconds.
 
