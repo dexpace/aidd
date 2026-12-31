@@ -95,7 +95,8 @@ requirement where one exists, and both trees' runs.
   `references/correctness.md#refactor-differential-fuzz`'s comparison past the rewritten function,
   to a result the divergence leaves alike, compare what every consumer of the function's output
   gives, never one consumer's result. For a function published to other repositories, their callers
-  are one too: state the divergence as a change of contract.
+  are one too: state the divergence as `references/correctness.md#better-than-main` states a change
+  of output.
 - **Why.** A sweep holding a rewritten word reader to `main`'s through one consumer stayed green
   while a check it also feeds missed 60 citations (dexpace/morphic#2609).
 - **Probe.** Plant a divergence only a second consumer sees: the sweep reddens.

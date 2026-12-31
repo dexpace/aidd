@@ -213,9 +213,9 @@ function-by-class cells and the mutants planted, killed and judged equivalent, e
   or bytes, never by time, at two sizes of each input dimension it touches. One moving concurrency,
   calls to another system or waiting is measured by the most in flight, the calls made or the delays
   asked for, summed. A move constant across both sizes and under 1% of the total leaves it
-  equivalent, bar a limit's, its reason naming the measure and the move, unless a cost test holds it
-  (`references/testing.md#guard-only-a-cost-test-notices`); any other makes it observed. Where no
-  measure fits, it is unsettled.
+  equivalent, bar a limit's mutant, its reason naming the measure and the move, unless a cost test
+  holds it (`references/testing.md#guard-only-a-cost-test-notices`); any other makes it observed.
+  Where no measure fits, it is unsettled.
 - **Why.** Three review rounds each settled one by hand (dexpace/morphic#2595). Cutting 8 workers to
   1 took eight times as long.
 - **Probe.** Each cost-only equivalent listed names its measure, both sizes and the move.

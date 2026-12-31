@@ -3,8 +3,8 @@
 A branch that was right when its checks went green can be wrong once `main` moves, and a clean merge
 says nothing about it. These rules are the ways a merge loses one side, and a rebase loses it the
 same ways. `<checks>` are the repository's build, lint and test commands. Where
-`git var GIT_COMMITTER_IDENT` fails, git has no identity, and each merge here exits 128 and leaves
-the branch unmerged, `--no-commit` or not: give it one by
+`git var GIT_COMMITTER_IDENT` fails, git has no identity: each merge here exits 128, `--no-commit`
+or not, leaving the branch unmerged, and so does the commit ending one. Give each one by
 `git -c user.name=<name> -c user.email=<email>`.
 
 ## Merge main before each review and rerun what it can break

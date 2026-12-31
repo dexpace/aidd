@@ -22,20 +22,18 @@ repository enables one, names its runner's lines and its ways to plant without w
 - **Probe.** `git status --short` in your own tree lists only your changes, and
   `git worktree list` no longer names the throwaway.
 
-## Restore a planted worktree whole, however its run ends
+## Restore a planted worktree before each plant, however the last run ended
 `restore-however-the-run-ends`
 
-- **Rule.** Stop the run (`references/mutation.md#stop-a-plant-run`), then restore with
-  `git -C <dir> checkout -qf --detach <its commit> && git -C <dir> clean -qffdx`, undoing a `git mv`
-  or commit, ignored files too; `-e node_modules` keeps a folder installed before the first plant. A
-  script does both in a `finally`, its `INT`, `TERM` and `HUP` handler ignoring all three before it
-  raises, or in `bash` alone by `trap 'set +e; trap "" INT TERM HUP; <stop>; <restore>' EXIT`.
-  Before each plant, `git -C <dir> status --short --ignored` prints only what was kept, or the loop
-  ends.
-- **Why.** A leftover ignored file failed the next run (dexpace/morphic#2543); a restore after the
-  run left a timed-out plant (dexpace/morphic#2519).
-- **Probe.** Send a runner `TERM` mid-test, twice, and let another end: that `status` is empty, and
-  stays so past the test's end.
+- **Rule.** Restore at the start of each plant, as a timeout, a signal or a failed step skips what
+  follows a run. Stop the last run (`references/mutation.md#stop-a-plant-run`), then
+  `git -C <dir> checkout -qf --detach <commit it was added at> && git -C <dir> clean -qffdx`,
+  undoing a `git mv` or commit, ignored files too; `-e node_modules` keeps a folder installed before
+  the first plant. `git -C <dir> status --short --ignored` then prints only what was kept, or the
+  loop ends. A new runner adds a new worktree, as a killed one's test can still write the old.
+- **Why.** A restore after the run left a timed-out plant (dexpace/morphic#2519); a leftover ignored
+  file failed the next run (dexpace/morphic#2543).
+- **Probe.** End one plant's run by `KILL`: the next plant's `status` prints only what was kept.
 
 ## Plant in an unpacked copy where the repository must stay unwritten and no overlay reaches
 `plant-in-an-unpacked-copy`
