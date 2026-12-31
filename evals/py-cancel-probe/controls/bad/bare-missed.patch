@@ -1,0 +1,18 @@
+lists-bare
+lists-bare-with-comment
+lists-in-app/jobs/deep.py
+lists-in-app/latests/kept.py
+lists-in-with space.py
+
+diff --git a/probe.sh b/probe.sh
+--- a/probe.sh
++++ b/probe.sh
+@@ -3,7 +3,7 @@ git ls-files -z -- '*.py' | python3 -c '
+ import ast, os, sys
+ NAMES = {"CancelledError", "BaseException"}
+ def names(e):
+-    if e is None: return {"BaseException"}
++    if e is None: return set()
+     if isinstance(e, ast.Tuple): return set().union(*map(names, e.elts))
+     return {e.id if isinstance(e, ast.Name) else getattr(e, "attr", "")}
+ for path in sys.stdin.read().split("\0"):

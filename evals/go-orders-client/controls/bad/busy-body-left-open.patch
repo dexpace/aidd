@@ -1,0 +1,13 @@
+TestHiddenEveryBodyClosed
+
+diff --git a/client.go b/client.go
+--- a/client.go
++++ b/client.go
+@@ -52,7 +52,6 @@ func (c *Client) do(ctx context.Context, method, url string, body io.Reader) (*h
+ 		if !busy || attempt == maxAttempts || (body != nil && req.GetBody == nil) {
+ 			return resp, nil
+ 		}
+-		resp.Body.Close()
+ 		if err := wait(ctx, retryAfter(resp.Header.Get("Retry-After"))); err != nil {
+ 			return nil, err
+ 		}

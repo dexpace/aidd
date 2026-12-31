@@ -1,0 +1,18 @@
+TestHiddenCutStreamIsAnError
+
+diff --git a/client.go b/client.go
+--- a/client.go
++++ b/client.go
+@@ -113,11 +113,8 @@ func (c *Client) Watch(ctx context.Context, handle func(Event) error) error {
+ 	event, data := Event{Type: "message"}, []string(nil)
+ 	for {
+ 		line, err := r.ReadString('\n')
+-		if err == io.EOF {
+-			return nil
+-		}
+ 		if err != nil {
+-			return err
++			return nil
+ 		}
+ 		line = strings.TrimRight(line, "\r\n")
+ 		if line == "" {

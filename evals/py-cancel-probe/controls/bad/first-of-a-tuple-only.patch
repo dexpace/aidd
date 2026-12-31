@@ -1,0 +1,15 @@
+lists-tuple-last
+lists-tuple-over-lines
+
+diff --git a/probe.sh b/probe.sh
+--- a/probe.sh
++++ b/probe.sh
+@@ -4,7 +4,7 @@ import ast, os, sys
+ NAMES = {"CancelledError", "BaseException"}
+ def names(e):
+     if e is None: return {"BaseException"}
+-    if isinstance(e, ast.Tuple): return set().union(*map(names, e.elts))
++    if isinstance(e, ast.Tuple): return names(e.elts[0])
+     return {e.id if isinstance(e, ast.Name) else getattr(e, "attr", "")}
+ for path in sys.stdin.read().split("\0"):
+     parts = path.split("/")

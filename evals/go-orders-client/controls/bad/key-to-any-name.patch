@@ -1,0 +1,14 @@
+TestHiddenKeyStaysFromAnotherName
+
+diff --git a/client.go b/client.go
+--- a/client.go
++++ b/client.go
+@@ -116,7 +116,7 @@ func (c *Client) ListOrders(ctx context.Context) ([]Order, error) {
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		if u.Scheme != base.Scheme || u.Host != base.Host {
++		if u.Scheme != base.Scheme || u.Port() != base.Port() {
+ 			return nil, fmt.Errorf("list orders: next page is on %s", u.Host)
+ 		}
+ 		if seen[next] || len(seen) == maxPages {

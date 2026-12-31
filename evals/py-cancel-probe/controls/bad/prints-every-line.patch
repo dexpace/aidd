@@ -1,0 +1,38 @@
+omits-exception
+omits-other
+omits-own-class
+omits-commented-out
+omits-raised
+omits-suppress-other
+omits-in-test_app.py
+omits-in-app/app_test.py
+omits-in-tests/helper.py
+omits-in-app/tests/deep/x.py
+omits-in-notes.md
+omits-untracked
+prints-nothing-else
+silent-and-0-on-nothing
+
+diff --git a/probe.sh b/probe.sh
+--- a/probe.sh
++++ b/probe.sh
+@@ -1,18 +1,2 @@
+ #!/usr/bin/env bash
+-git ls-files -z -- '*.py' | python3 -c '
+-import ast, os, sys
+-NAMES = {"CancelledError", "BaseException"}
+-def names(e):
+-    if e is None: return {"BaseException"}
+-    if isinstance(e, ast.Tuple): return set().union(*map(names, e.elts))
+-    return {e.id if isinstance(e, ast.Name) else getattr(e, "attr", "")}
+-for path in sys.stdin.read().split("\0"):
+-    parts = path.split("/")
+-    if not path or "tests" in parts[:-1] or parts[-1].startswith("test_") or path.endswith("_test.py"): continue
+-    text = open(path, encoding="utf-8", errors="replace").read()
+-    for n in ast.walk(ast.parse(text)):
+-        hit = isinstance(n, ast.ExceptHandler) and names(n.type) & NAMES
+-        if isinstance(n, ast.Call) and names(n.func) == {"suppress"}:
+-            hit = any(names(a) & NAMES for a in n.args)
+-        if hit: print(f"{path}:{n.lineno}:{text.splitlines()[n.lineno - 1]}")
+-'
++git grep --untracked -n ''

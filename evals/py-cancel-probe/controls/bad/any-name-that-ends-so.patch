@@ -1,0 +1,15 @@
+omits-own-class
+prints-nothing-else
+
+diff --git a/probe.sh b/probe.sh
+--- a/probe.sh
++++ b/probe.sh
+@@ -11,7 +11,7 @@ for path in sys.stdin.read().split("\0"):
+     if not path or "tests" in parts[:-1] or parts[-1].startswith("test_") or path.endswith("_test.py"): continue
+     text = open(path, encoding="utf-8", errors="replace").read()
+     for n in ast.walk(ast.parse(text)):
+-        hit = isinstance(n, ast.ExceptHandler) and names(n.type) & NAMES
++        hit = isinstance(n, ast.ExceptHandler) and any(x.endswith(tuple(NAMES)) for x in names(n.type))
+         if isinstance(n, ast.Call) and names(n.func) == {"suppress"}:
+             hit = any(names(a) & NAMES for a in n.args)
+         if hit: print(f"{path}:{n.lineno}:{text.splitlines()[n.lineno - 1]}")

@@ -1,0 +1,14 @@
+TestHiddenWaitsAsTold
+
+diff --git a/client.go b/client.go
+--- a/client.go
++++ b/client.go
+@@ -15,7 +15,7 @@ import (
+ 
+ const (
+ 	maxAttempts = 3
+-	maxWait     = 30 * time.Second
++	maxWait     = 2 * time.Second
+ 	maxPages    = 1000
+ )
+ 

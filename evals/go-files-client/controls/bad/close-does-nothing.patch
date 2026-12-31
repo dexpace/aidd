@@ -1,0 +1,14 @@
+TestHiddenDownloadBody
+
+diff --git a/client.go b/client.go
+--- a/client.go
++++ b/client.go
+@@ -76,7 +76,7 @@ func (c *Client) Download(ctx context.Context, name string) (io.ReadCloser, erro
+ 	if err != nil {
+ 		return nil, fmt.Errorf("download: %w", err)
+ 	}
+-	return resp.Body, nil
++	return io.NopCloser(resp.Body), nil
+ }
+ 
+ func (c *Client) Note(ctx context.Context, id string) (string, error) {

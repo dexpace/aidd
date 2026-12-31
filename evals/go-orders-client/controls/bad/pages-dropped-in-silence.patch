@@ -1,0 +1,15 @@
+TestHiddenNoPageDroppedInSilence
+
+diff --git a/client.go b/client.go
+--- a/client.go
++++ b/client.go
+@@ -119,6 +119,9 @@ func (c *Client) ListOrders(ctx context.Context) ([]Order, error) {
+ 		if u.Scheme != base.Scheme || u.Host != base.Host {
+ 			return nil, fmt.Errorf("list orders: next page is on %s", u.Host)
+ 		}
++		if len(seen) == 20 {
++			break
++		}
+ 		if seen[next] || len(seen) == maxPages {
+ 			return nil, errors.New("list orders: pages do not end")
+ 		}

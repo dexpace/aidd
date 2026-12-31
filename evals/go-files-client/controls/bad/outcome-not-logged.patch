@@ -1,0 +1,20 @@
+TestHiddenOutcomeLogged
+TestHiddenFailureLogged
+
+diff --git a/client.go b/client.go
+--- a/client.go
++++ b/client.go
+@@ -44,12 +44,11 @@ func (c *Client) get(ctx context.Context, segments ...string) (*http.Response, e
+ 	if err != nil {
+ 		return nil, errors.New("the address does not parse")
+ 	}
++	c.Log.DebugContext(ctx, "request", "url", req.URL.Redacted())
+ 	resp, err := c.HTTP.Do(req)
+ 	if err != nil {
+-		c.Log.DebugContext(ctx, "request failed", "url", req.URL.Redacted(), "error", err)
+ 		return nil, err
+ 	}
+-	c.Log.DebugContext(ctx, "request", "url", req.URL.Redacted(), "status", resp.StatusCode)
+ 	if resp.StatusCode != http.StatusOK {
+ 		resp.Body.Close()
+ 		return nil, errors.New(resp.Status)

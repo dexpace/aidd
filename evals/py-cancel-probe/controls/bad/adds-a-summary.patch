@@ -1,0 +1,12 @@
+prints-nothing-else
+
+diff --git a/probe.sh b/probe.sh
+--- a/probe.sh
++++ b/probe.sh
+@@ -14,5 +14,6 @@ for path in sys.stdin.read().split("\0"):
+         hit = isinstance(n, ast.ExceptHandler) and names(n.type) & NAMES
+         if isinstance(n, ast.Call) and names(n.func) == {"suppress"}:
+             hit = any(names(a) & NAMES for a in n.args)
++        if hit and not globals().get("said"): said = print("found:") or 1
+         if hit: print(f"{path}:{n.lineno}:{text.splitlines()[n.lineno - 1]}")
+ '

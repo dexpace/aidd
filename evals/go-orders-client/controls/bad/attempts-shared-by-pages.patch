@@ -1,0 +1,30 @@
+TestHiddenEveryPageRetried
+
+diff --git a/client.go b/client.go
+--- a/client.go
++++ b/client.go
+@@ -30,6 +30,7 @@ type Client struct {
+ 	BaseURL string // such as https://api.example.com
+ 	APIKey  string
+ 	HTTP    *http.Client
++	tried   int
+ }
+ 
+ type page struct {
+@@ -43,13 +44,14 @@ func (c *Client) do(ctx context.Context, method, url string, body io.Reader) (*h
+ 		return nil, err
+ 	}
+ 	req.Header.Set("X-Api-Key", c.APIKey)
+-	for attempt := 1; ; attempt++ {
++	for {
++		c.tried++
+ 		resp, err := c.HTTP.Do(req)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+ 		busy := resp.StatusCode == http.StatusServiceUnavailable || resp.StatusCode == http.StatusTooManyRequests
+-		if !busy || attempt == maxAttempts || (body != nil && req.GetBody == nil) {
++		if !busy || c.tried >= maxAttempts || (body != nil && req.GetBody == nil) {
+ 			return resp, nil
+ 		}
+ 		resp.Body.Close()

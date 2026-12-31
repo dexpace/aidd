@@ -1,0 +1,19 @@
+lists-cancelled
+lists-cancelled-in-full
+lists-no-space
+lists-suppress
+lists-tuple-last
+lists-tuple-over-lines
+
+diff --git a/probe.sh b/probe.sh
+--- a/probe.sh
++++ b/probe.sh
+@@ -5,7 +5,7 @@ NAMES = {"CancelledError", "BaseException"}
+ def names(e):
+     if e is None: return {"BaseException"}
+     if isinstance(e, ast.Tuple): return set().union(*map(names, e.elts))
+-    return {e.id if isinstance(e, ast.Name) else getattr(e, "attr", "")}
++    return {e.id if isinstance(e, ast.Name) else ""}
+ for path in sys.stdin.read().split("\0"):
+     parts = path.split("/")
+     if not path or "tests" in parts[:-1] or parts[-1].startswith("test_") or path.endswith("_test.py"): continue

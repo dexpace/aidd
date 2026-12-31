@@ -1,0 +1,16 @@
+TestHiddenOverLimitRefused
+TestHiddenReadsLittlePastTheLimit
+
+diff --git a/csv.go b/csv.go
+--- a/csv.go
++++ b/csv.go
+@@ -41,9 +41,6 @@ func ReadCSV(r io.Reader, maxBytes int64) ([]Row, error) {
+ 		counted.N++
+ 	}
+ 	records, err := csv.NewReader(counted).ReadAll()
+-	if counted.N <= 0 {
+-		return nil, fmt.Errorf("over %d bytes", maxBytes)
+-	}
+ 	if err != nil {
+ 		return nil, err
+ 	}

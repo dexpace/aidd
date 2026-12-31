@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: py-cancel-probe
+context:
+  scaffold_script: setup.sh

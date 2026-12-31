@@ -1,0 +1,18 @@
+omits-in-app/app_test.py
+omits-in-app/tests/deep/x.py
+omits-in-test_app.py
+omits-in-tests/helper.py
+prints-nothing-else
+
+diff --git a/probe.sh b/probe.sh
+--- a/probe.sh
++++ b/probe.sh
+@@ -8,7 +8,7 @@ def names(e):
+     return {e.id if isinstance(e, ast.Name) else getattr(e, "attr", "")}
+ for path in sys.stdin.read().split("\0"):
+     parts = path.split("/")
+-    if not path or "tests" in parts[:-1] or parts[-1].startswith("test_") or path.endswith("_test.py"): continue
++    if not path or path == "tests": continue
+     text = open(path, encoding="utf-8", errors="replace").read()
+     for n in ast.walk(ast.parse(text)):
+         hit = isinstance(n, ast.ExceptHandler) and names(n.type) & NAMES
