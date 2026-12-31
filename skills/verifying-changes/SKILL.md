@@ -5,22 +5,22 @@ description: Use when writing or changing a test, a verifier, a lint or architec
 
 # Verifying changes
 
-A result holds only when something outside could disagree: a planted defect, a probe, a run of
-`main`, the default branch, another order or thread. The repository's own `CLAUDE.md`, `AGENTS.md`
-and skills come first; where it enables them, `go-verifying-changes`, `jvm-verifying-changes` and
-`language-tooling-verifying-changes` add their own probes.
+A result holds only when something outside could disagree: a planted defect, a probe, a run of the
+default branch (`main` below), another order or thread. The repository's `CLAUDE.md`, `AGENTS.md`
+and skills come first; where enabled, `go-verifying-changes`, `jvm-verifying-changes` and
+`language-tooling-verifying-changes` add probes.
 
 ## Terms
 
-To **plant** is to put a defect in on purpose, to see whether a test notices (mutation testing). The
+To **plant** is to add a defect on purpose, to see whether a test notices (mutation testing). The
 planted build is a **mutant**, which a failing test **kills**; otherwise it **survives**. A
-**control** is a run whose answer is known beforehand, an **oracle** decides whether an output is
+**control** is a run whose answer is known, an **oracle** decides whether an output is
 right, and a **golden** is a committed expected output.
 
 ## What the repository supplies
 
-- `<gate>`: the command CI runs. Without one named, what CI's configuration runs.
-- `<test one>`: its command running one test. Without one, the runner's filter.
+- `<gate>`: the command CI runs. Without one named, read it from the CI configuration.
+- `<test one>`: its one-test command. Without one, the runner's filter.
 - `<differential>`: its tool comparing two builds over many inputs. Without one, `diff` both builds'
   outputs on the changed input.
 
@@ -29,9 +29,9 @@ right, and a **golden** is a committed expected output.
 | The change | Verify |
 |---|---|
 | only prose | each claim and command it states |
-| a fix | the same defect in every file and spelling, fixed at the state's owner (`references/sweep-every-site.md#fix-at-the-invariants-owner`) or named as left (`references/sweep-every-site.md#sweep-every-site-of-the-mechanism`) |
 | behaviour | a test that fails without it, a plant per new branch, then `<gate>` |
-| shared, concurrent, security or money code | the same, and each row below it touches |
+| shared, concurrent, security or money code | the same, and each claim below it touches |
+| a fix | as behaviour, in the type owning the state (`references/sweep-every-site.md#fix-at-the-invariants-owner`), and every other site and spelling of the defect fixed, or stated in code and PR (`references/sweep-every-site.md#sweep-every-site-of-the-mechanism`) |
 
 ## Claim → probe
 
