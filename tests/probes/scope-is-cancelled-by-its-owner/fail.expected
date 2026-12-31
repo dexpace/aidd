@@ -1,0 +1,3 @@
+src/main/kotlin/Scopes.kt:1:val app = CoroutineScope(SupervisorJob())
+src/main/kotlin/Scopes.kt:2:val ui = MainScope()
+src/main/kotlin/Scopes.kt:5:    GlobalScope.launch { poll() }

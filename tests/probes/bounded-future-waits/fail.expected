@@ -1,0 +1,10 @@
+lib/src/integrationTest/java/PoolTest.java:3:        latch.await();
+lib/src/integrationTest/java/PoolTest.java:4:        TimeUnit.SECONDS.sleep(1);
+src/test/java/SleepTest.java:1:import static java.lang.Thread.sleep;
+src/test/kotlin/CallTest.kt:3:        future.get()
+src/test/kotlin/CallTest.kt:4:        thread.join()
+src/test/kotlin/CallTest.kt:5:        Thread.sleep(50)
+src/test/java/ReadyTest.java:3:        ready.await();
+src/test/java/ReadyTest.java:4:        MILLISECONDS.sleep(50);
+src/test/java/ReadyTest.java:5:        TimeUnit.MINUTES.sleep(1);
+src/test/java/ReadyTest.java:6:        Awaitility.await().pollInSameThread().until(() -> future.get() == 1);

@@ -2,8 +2,9 @@
 
 How new code keeps scaling with its input, takes the next format, target or caller without a
 rewrite, and stays simple. Each rule is a cost a later refactor or performance change had to pay.
-`references/deciding-once.md` holds the rules on deciding a fact once and folding declarations, and
-`references/boundaries.md` those on outside values, I/O, resources, failures and secrets.
+`references/deciding-once.md` holds the rules on deciding a fact once, cache keys, merged log keys,
+model checks and client defaults, and `references/boundaries.md` those on outside values, I/O,
+resources, failures and secrets.
 
 ## Write a function of what it reads; split a type or package as it grows
 `functional-core`

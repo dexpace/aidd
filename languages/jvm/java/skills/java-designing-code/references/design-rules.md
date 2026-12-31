@@ -90,8 +90,9 @@ Where Java's standard library or syntax does other than it reads. Each Why gives
 - **Why.** `Optional.of("x").orElse(load())` called `load()` though the value was present;
   `orElseGet` did not
   (https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html).
-- **Probe.** `git grep -nE '\.orElse\([^)]*\(|Optional<[^>]*> [a-z][A-Za-z]*[;,)]' -- '*.java'` lists
-  fallbacks that are calls, and fields and parameters.
+- **Probe.** `git grep -nE '\.orElse\([^)]*\(|Optional<([^<>]|<([^<>]|<[^<>]*>)*>)*> [[:alnum:]_]+([;,)]|$)|Optional<.*>\.\.\. |(private|protected|public|static) ((static|final|volatile|transient) )*Optional<.*> [[:alnum:]_]+ =|(Collection|List|Set|Map|Queue|Deque)<(([^<>]|<[^<>]*>)*, *)?Optional<' -- '*.java'`
+  lists fallbacks that are calls, and most fields, parameters and collection elements: a field
+  initialized with neither an access modifier nor `static` reads as a local, and is missed.
 
 ## Declare each resource of a try-with-resources on its own
 `resources-declared-one-each`
@@ -131,5 +132,5 @@ Where Java's standard library or syntax does other than it reads. Each Why gives
 - **Why.** Between two midnights across a spring change in Berlin, `Duration.between` gave 24 hours
   for `LocalDateTime`s and 23 for the zoned times
   (https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDateTime.html).
-- **Probe.** `git grep -nE 'LocalDateTime|\.now\(\)|new Date\(' -- '*.java'` lists each; a test sets
-  a fixed `Clock` across a clock change.
+- **Probe.** `git grep -nE 'LocalDateTime|\.now\(|new Date\(|currentTimeMillis\(' -- '*.java'` lists
+  each, a `now(clock)` being right; a test sets a fixed `Clock` across a clock change.

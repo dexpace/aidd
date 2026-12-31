@@ -1,0 +1,20 @@
+src/main/java/User.java:2:    Optional<String> name;
+src/main/java/User.java:3:    private Optional<String> alias = Optional.empty();
+src/main/java/User.java:4:    Optional<List<String>> tags;
+src/main/java/User.java:5:    final Optional<Map<String, List<Tag>>> index2;
+src/main/java/User.java:6:    List<Optional<String>> parts;
+src/main/java/User.java:7:    Map<String, Optional<Tag>> byName;
+src/main/java/User.java:8:    Map<List<String>, Optional<Tag>> byNames;
+src/main/java/User.java:9:    Set<Optional<Tag>> some;
+src/main/java/User.java:10:    Collection<Optional<Tag>> all;
+src/main/java/User.java:11:    Queue<Optional<Tag>> waiting;
+src/main/java/User.java:12:    protected Optional<Tag> first = Optional.empty();
+src/main/java/User.java:13:    public static final Optional<Tag> NONE = Optional.empty();
+src/main/java/User.java:14:    public Optional<Tag> open = Optional.empty();
+src/main/java/User.java:15:    static Optional<Tag> last = Optional.empty();
+src/main/java/User.java:17:    void rename(Optional<String> to, int times) {}
+src/main/java/User.java:19:    void retag(int times, Optional<List<String>> to) {}
+src/main/java/User.java:21:    void tagAll(Optional<String>... to) {}
+src/main/java/User.java:25:            Optional<String> to
+src/main/java/User.java:29:        return find().orElse(load());
+src/main/java/User.java:33:        return first().orElse(new Tag());

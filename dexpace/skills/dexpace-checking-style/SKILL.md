@@ -13,7 +13,8 @@ how to read it. The repository's own `CLAUDE.md`, `AGENTS.md` and skills come fi
 - The guides its code follows, such as `go`, or `kotlin` and `kotlin-jvm`. Without a list, the
   guides named for the changed files' languages.
 - Its departures, read at a recorded styleguide revision. Where a chapter no longer says what a
-  departure quotes, the guide has moved: the departure is corrected, not read across.
+  departure quotes, the guide has moved: the departure is corrected, not read across. Without a
+  list, `aidd:checking-style` says which breach is a departure.
 
 ## Read the chapters
 

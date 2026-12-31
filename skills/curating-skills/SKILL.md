@@ -14,7 +14,7 @@ repository's own `CLAUDE.md`, `AGENTS.md` and skills come first.
   edit.
 - `<skills lint>`: the command checking its skills, if any. Without one, read the edited file back
   and check that each path and command in it works.
-- The checks a lesson can become, such as its tests and linters.
+- The checks a lesson can become, such as tests and linters. Without any, a rule.
 - Its rule format. Without one, the form below.
 
 ## Where a lesson goes

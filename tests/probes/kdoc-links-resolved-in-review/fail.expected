@@ -1,0 +1,5 @@
+app/pom.xml:2:  <artifactId>dokka-maven-plugin</artifactId>
+build.gradle.kts:2:    id("org.jetbrains.dokka") version "2.0.0" apply false
+gradle/libs.versions.toml:2:dokka = { id = "org.jetbrains.dokka", version = "2.0.0" }
+lib/build.gradle:2:    id 'org.jetbrains.dokka'
+pom.xml:1:<dokka.version>2.0.0</dokka.version>

@@ -1,0 +1,7 @@
+src/main/java/Clocked.java:2:    LocalDateTime opened;
+src/main/java/Clocked.java:3:    Instant now = Instant.now();
+src/main/java/Clocked.java:4:    LocalDate day = LocalDate.now(ZoneId.of("Europe/Berlin"));
+src/main/java/Clocked.java:5:    ZonedDateTime there = ZonedDateTime.now(zone);
+src/main/java/Clocked.java:6:    Instant fixed = Instant.now(clock);
+src/main/java/Clocked.java:7:    Date date = new Date();
+src/main/java/Clocked.java:8:    long start = System.currentTimeMillis();

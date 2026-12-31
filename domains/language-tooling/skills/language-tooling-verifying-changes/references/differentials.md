@@ -9,8 +9,9 @@ How to compare two builds, two orders or two spellings over many inputs without 
 
 - **Rule.** List the read paths and spellings the claim covers and make the generator write each
   one: positions past a reference and past a definition that is only one, aliases, merge keys, empty
-  keys, a scalar the parser types as no string (a plain date, a binary or local tag), every position kind, both declaration orders, wide inputs as well as deep ones. Assert a
-  floor on what was exercised.
+  keys, a scalar the parser types as no string (a plain date, a binary or local tag), every position
+  kind, both declaration orders, wide inputs as well as deep ones. Assert a floor on what was
+  exercised.
 - **Why.** A corpus differential never read through a reference (dexpace/morphic#774). A generator
   without empty keys missed 69 regressions (dexpace/morphic#946). A corpus with no `+` in any
   fragment reached nothing (dexpace/morphic#933). Grids writing no plain date left two defects for a

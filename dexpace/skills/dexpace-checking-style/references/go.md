@@ -30,7 +30,7 @@ import half, where enabled, and review holds its package-level and outer-local h
   opening its line. Go's idioms `ctx`, `err`, `tc` for a table case, and `pkg`/`pkgs` stay.
 - **Why.** A probe reading only an unwrapped function with no receiver listed 1 of 6 one-letter
   names (dexpace/morphic#2393); `tc` and `pkg`/`pkgs` stay as unambiguous (dexpace/morphic#2416).
-- **Probe.** `git diff origin/<base>...HEAD -- '*.go' | grep -nE -e '^\+.*func( \([^()]*\))?( [[:alnum:]_]+)?(\[.*\])?\(([^()][^()]+, )?[a-z] [][*.]*[[:alpha:]]' -e '^\+[[:space:]]+[a-z](, [a-z])* +[][*.]*[[:alpha:]]' -e '^\+[[:space:]]+((if|switch|case) |for [[:alnum:]_]+, )?([[:alnum:]_]+, )*[a-z](, [[:alnum:]_]+)* := ' -e '^\+[[:space:]]*var ([[:alnum:]_]+, )*[a-z][ ,]' | grep -vE '\([tbfm] \*?testing\.[[:alpha:]]+(, ([[:alnum:]_]{2,}|_)( [^,()]+)?)*\)'`.
+- **Probe.** `git diff origin/<base>...HEAD -- '*.go' | grep -nE -e '^\+.*func( \([^()]*\))?( [[:alnum:]_]+)?(\[.*\])?\(([^()][^()]+, )?[a-z] [][[:digit:]*.<-]*[[:alpha:]]' -e '^\+[[:space:]]+[a-z](, [a-z])* +[][[:digit:]*.<-]*[[:alpha:]]' -e '^\+[[:space:]]+((if|switch|case) |for [[:alnum:]_]+, )?([[:alnum:]_]+, )*[a-z](, [[:alnum:]_]+)* := ' -e '^\+[[:space:]]*var ([[:alnum:]_]+, )*[a-z][ ,]' | grep -vE '\([tbfm] \*?testing\.[[:alpha:]]+(, ([[:alnum:]_]{2,}|_)( [^,()]+)?)*\)'`.
 
 ## Order a new or grown production struct's fields for size, where the repository orders them so
 `fields-in-optimal-size-order`
