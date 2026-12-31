@@ -38,9 +38,10 @@ Tests that run, on the JDK they are about, and fail when the code is wrong. Each
   (`aidd:verifying-changes/references/tests-that-bite.md#bounded-test-waits`).
 - **Why.** An unbounded `get()` under `runBlocking` hung until the runner's timeout; 2 s failsafes
   flaked under parallel builds until raised to 30 s (dexpace/java-sdk#103).
-- **Probe.** `git grep -nE '\.(get|join|await)\(\)|\.sleep([^[:alnum:]_]|$)' -- ':(glob)**/src/*[tT]est*/**'`
-  lists no wait on another thread, once `Optional` and atomic reads and a coroutine's own `await()`
-  are set aside, and `git ls-files '*junit-platform.properties'` names the default timeout's file.
+- **Probe.** `git grep -nE -e '\.(get|join)\(\)|(Thread|SECONDS|MINUTES)\.sleep' -e '\.await\(\)' --and --not -e 'Awaitility' -- ':(glob)**/src/*[tT]est*/**'`
+  lists no wait on another thread, once `Optional` and atomic reads, a coroutine's own `await()` and
+  the `.await()` of an Awaitility chain without `forever()` are set aside, and
+  `git ls-files '*junit-platform.properties'` names the default timeout's file.
 
 ## Test a Jackson adapter on each route Jackson takes into it
 `jackson-adapter-routes`
