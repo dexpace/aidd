@@ -90,7 +90,8 @@ class Tool:
                     {"type": "tool_result", "is_error": e, "content": text}]}}
                     for e, text in r.get("answers", [])]
                 events += [{"type": "user", "message": {"content": "A prompt."}},
-                           {"type": "system", "subtype": "permission_denied", "message": "No."}]
+                           *[{"type": "system", "subtype": "permission_denied",
+                              "message": "No."}] * r.get("refused", 0)]
                 trace = kept / "out/trace.jsonl"
                 trace.write_text("".join(json.dumps(e) + "\n" for e in events))
                 if home.parent.name == "sealed":
@@ -197,6 +198,19 @@ class EvalsTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("no patch fails ['one']", out)
 
+    def test_own_tests_of_a_case_that_is_no_go_case_are_shown_to_fail(self):
+        self.write("evals/count/check/check.py", CHECK + 'print("ok" if "." not in text else '
+                   '"not ok", "own-tests")\n')
+        code, out, _ = self.main("--controls")
+        self.assertEqual(code, 1)
+        self.assertIn("no patch fails ['own-tests']", out)
+        self.write("evals/count/controls/bad/own.patch",
+                   PATCH.format(names="own-tests", line="one and two."))
+        self.assertEqual(self.main("--controls")[0], 0)
+        self.write("evals/count/controls/bad/own.patch",
+                   PATCH.format(names="own-tests", line="one and two!"))
+        self.assertIn("own.patch fails [], not ['own-tests']", self.main("--controls")[1])
+
     def test_a_go_control_that_does_not_compile_is_wrong_and_said_so(self):
         case = self.go_case()
         self.write("evals/go/controls/good/x.go", "package x\n\nfunc One() int { return 1 }\n")
@@ -288,7 +302,8 @@ class EvalsTest(unittest.TestCase):
     # Running.
 
     def test_runs_are_judged_by_arm_and_reported(self):
-        tool = Tool({"arms": {"with": [RIGHT | {"skills": ["aidd:x", "aidd:x"]}, WRONG],
+        tool = Tool({"arms": {"with": [RIGHT | {"skills": ["aidd:x", "aidd:x"]},
+                                       WRONG | {"refused": 2}],
                               "without": [{"answer": ""}, RIGHT]}})
         code, out, _ = self.main("--runs", "2", "--json", str(self.root / "new/runs.json"),
                                  "--keep", str(self.root / "kept"), tool=tool)
@@ -296,11 +311,12 @@ class EvalsTest(unittest.TestCase):
         self.row("count with 1 of 2 2 of 2 3/4 $1.00", out=out)
         self.row("count without 1 of 2 2 of 2 2/4 $1.00", out=out)
         self.assertIn("  missed and two: 1 with, 1 without", out)
-        self.assertIn("  skills loaded: aidd:x (1)", out)
+        self.assertIn("  skills loaded: aidd:x (1)\n  refused a tool call: 1 with\n", out)
         self.assertIn("ran on m-1 by Claude Code 9.9", out)
         saved = json.loads((self.root / "new/runs.json").read_text())
         self.assertEqual([r["right"] for r in saved], [True, False, False, True])
         self.assertEqual({(r["model"], r["version"]) for r in saved}, {("m-1", "9.9")})
+        self.assertEqual([r["refused"] for r in saved], [0, 2, 0, 0])
         self.assertEqual((self.root / "kept/count/with-2/answer.txt").read_text(), "one")
         self.assertIn("aidd:x", (self.root / "kept/count/with-1.jsonl").read_text())
         self.assertEqual(list(self.root.glob("held-*")), [])
