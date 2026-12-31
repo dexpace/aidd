@@ -13,9 +13,9 @@ shell command. A search query names the repository itself.
   `gh issue view <N>` as `issues/<N>` with its `issues/<N>/comments?per_page=100&page=<n>`. Search
   by
   `gh api -X GET search/issues -f q='repo:<owner>/<repo> is:issue <terms>' -f per_page=100 -f page=<n>`,
-  the query holding `is:issue` or `is:pull-request`. Page each until one holds fewer than 100. A
-  field goes by `references/github-rest.md#gh-pr-fields-in-rest`, a list or write by
-  `references/github-rest.md#gh-porcelain-rest-lists-and-writes`.
+  the query holding `is:issue` or `is:pull-request`, and `state:open` for `--state open`. Page each
+  until one holds fewer than 100. A field goes by `references/github-rest.md#gh-pr-fields-in-rest`,
+  a list or write by `references/github-rest.md#gh-porcelain-rest-lists-and-writes`.
 - **Why.** A session met the refusal with no form to use, and HTTP 422 searching without `is:issue`
   (dexpace/morphic#2557); an unpaged read stops at 30 (dexpace/morphic#2543).
 - **Probe.** The search without `is:issue` exits 1 on HTTP 422; with it, `--jq .total_count` prints

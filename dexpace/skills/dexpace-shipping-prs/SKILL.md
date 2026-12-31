@@ -47,9 +47,13 @@ place.
 
 ```bash
 e=$(mktemp)
-t=$(gh api 'repos/{owner}/{repo}/pulls/N' --jq .title 2>"$e") ||
-  if grep -q 'HTTP 404' "$e"; then t="<title>"; else cat "$e"; t=; fi
-h=$(gh api 'repos/{owner}/{repo}/pulls/N' --jq .head.ref 2>/dev/null) || h=$(git branch --show-current)
+pr() {  # field, and its value where GitHub has no such pull request; empty on any other failure
+  v=$(gh api 'repos/{owner}/{repo}/pulls/N' --jq "${1}" 2>"$e") ||
+    if grep -q 'HTTP 404' "$e"; then v="${2}"; else cat "$e" >&2; v=; fi
+  printf '%s\n' "$v"
+}
+t=$(pr .title "<title>")
+h=$(pr .head.ref "$(git branch --show-current)")
 git fetch -q origin "+refs/heads/$h:refs/remotes/origin/$h" 2>/dev/null
 <checks> &&
   python3.14 ${CLAUDE_SKILL_DIR}/scripts/subjects.py --base "origin/<base>" --pushed "origin/$h" N "$t" &&

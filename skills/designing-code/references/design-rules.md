@@ -41,7 +41,8 @@ resources, failures and secrets.
 - **Rule.** A type over the cap sheds a function by giving it the narrower input it reads, never by
   turning a method into a function over the same type, which still counts while a cap counting
   receivers stays green. A narrower input made a type is counted too. A value of few fields that
-  many functions take is a parameter object, in a package of its own.
+  many functions take is a parameter object in a package of its own, or its functions split by
+  phase.
 - **Why.** dexpace/morphic#2081 moved one type's methods onto a context and a narrower reader.
   Another's 20 methods beside 15 functions read as the convention (dexpace/morphic#2365). A split
   bore two types at 16, its count reading the old type alone (dexpace/morphic#2475).

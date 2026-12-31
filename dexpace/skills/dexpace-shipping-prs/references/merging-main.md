@@ -1,7 +1,8 @@
 # Stacks, side branches and rewrites
 
 Keeping a branch whole when pushed history is never rewritten and its base lands by squash.
-`aidd:shipping-prs/references/merging-main.md` holds how any merge loses one side.
+`aidd:shipping-prs/references/merging-main.md` holds how any merge loses one side, and what to pass
+where git has no identity.
 
 ## Measure a side branch's subjects before merging it into a PR branch
 `measure-a-side-branch-before-merging-it`

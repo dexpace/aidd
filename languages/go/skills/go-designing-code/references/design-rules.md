@@ -164,7 +164,7 @@ names a repository's work, it gives what a run on go1.27.5 showed.
   functions taking one type, 28 of them after the context parameter (dexpace/morphic#2377).
 - **Probe.** `git grep -hE '^func \(([[:alnum:]_]+ )?\*?<Type>(\[[^]]*\])?\) ' -- ':(glob)<dir>/*.go' ':!*_test.go' | wc -l`
   counts methods;
-  `git grep -hE '^func (\([^()]*\) )?[[:alnum:]_]+(\[.*\])?\(([^()]*[ ,])?(\.\.\.)?\*?<Type>(\[[^]]*\])?[,)]' -- ':(glob)<dir>/*.go' ':!*_test.go'`
+  `git grep -hE '^func (\([^()]*\) )?[[:alnum:]_]+(\[.*\])?\(([^()]*[ ,])?(\.\.\.)?\*?<Type>(\[.*\])?[,)]' -- ':(glob)<dir>/*.go' ':!*_test.go'`
   lists the rest.
 
 ## List a Go function's calls and a context's reads by call graph, never a line grep

@@ -110,9 +110,10 @@ it.
 ## Assert an input unchanged by comparing its value, never its encoding
 `unchanged-by-value-not-encoding`
 
-- **Rule.** A check that code leaves its input unchanged compares the value with a copy built alike,
-  never two encodings: an encoding drops what it does not write, so an empty map or list put where
-  there was none encodes as before wherever the encoder omits empty values.
+- **Rule.** A check that code leaves its input unchanged compares the value with one built anew
+  alike, not a shallow copy, which shares what the code may write, and never two encodings: an
+  encoding drops what it does not write, so an empty map or list put where there was none encodes as
+  before wherever the encoder omits empty values.
 - **Why.** A test compared an input's encoding before and after a call, and a plant writing an empty
   map into a null field passed it until it compared the value (dexpace/morphic#2530).
 - **Probe.** Plant a write of an empty collection into a null field of the input: the check reddens.

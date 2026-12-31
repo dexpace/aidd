@@ -249,7 +249,8 @@ rule here yields to the repository's own.
 - **Why.** A wait for a PR's checks ran nine minutes after another PR landed a conflicting edit,
   with no run to wait for (dexpace/morphic#1210).
 - **Probe.** `gh pr view <N> --json mergeable,statusCheckRollup --jq '{m:.mergeable,n:(.statusCheckRollup|length)}'`,
-  or over REST by `references/github-rest.md#gh-checks-in-rest`.
+  or over REST `mergeable` by `references/github-rest.md#gh-pr-fields-in-rest` and the checks by
+  `references/github-rest.md#gh-checks-in-rest`.
 
 ## Read a CI job's log with `gh run view`, and check its exit and size
 `read-a-ci-jobs-log`

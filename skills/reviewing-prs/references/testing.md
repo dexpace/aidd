@@ -152,14 +152,14 @@ function-by-class cells and the mutants planted, killed and judged equivalent, e
   nothing to pin, while the same check beside it kept a test from crashing (dexpace/morphic#742,
   dexpace/morphic#1189).
 
-## Judge a guard redundant by an input of each class its reader tells apart
+## Judge a guard redundant by an input of each class it or its reader tells apart
 `guard-judged-by-input-class`
 
 - **Rule.** Before deleting a guard by `references/testing.md#redundant-guard`, name the input
-  classes the reader it falls through to tells apart, such as each kind of value it judges, and run
-  one input of each with the guard in place and removed. A class whose outcome moves keeps the
-  guard, as does one only a later toolchain or library sends, commented by
-  `references/testing.md#guard-no-input-observes`.
+  classes its own condition picks out and those the reader it falls through to tells apart, such as
+  each kind of value it judges, and run one input of each with the guard in place and removed. A
+  class whose outcome moves keeps the guard, as does one only a later toolchain or library sends,
+  commented by `references/testing.md#guard-no-input-observes`.
 - **Why.** A guard its mutant left green was deleted, and a one-item list reaching the reader
   through a union then lost its finding until the guard came back (dexpace/morphic#2570).
 - **Probe.** The report lists each class with its input and both outcomes, never a green suite.
@@ -184,9 +184,9 @@ function-by-class cells and the mutants planted, killed and judged equivalent, e
 - **Rule.** An entry of a list of alternatives tried in order, and a switch's or lookup's default,
   are guards to `references/testing.md#redundant-guard`: plant each one's removal, as coverage
   counts an entry run once its list is built. One left unreached because an earlier entry always
-  answers first is deleted, or kept with a comment where
-  `references/testing.md#guard-no-input-observes` would. A table whose entries each draw a test row
-  is reached.
+  answers first is deleted, or kept where `references/testing.md#guard-no-input-observes` or
+  `references/testing.md#guard-a-binding-rule-requires` would. A table whose entries each draw a
+  test row is reached.
 - **Why.** A check tried two pairs of values in turn, and the first always answered: removing the
   second left every test green (dexpace/morphic#2589).
 - **Probe.** The report lists each entry and default planted out, with its verdict.
@@ -211,13 +211,13 @@ function-by-class cells and the mutants planted, killed and judged equivalent, e
 
 - **Rule.** Measure a mutant changing no answer by the work it does, such as statements, allocations
   or bytes, never by time, at two sizes of each input dimension it touches. One moving concurrency,
-  waiting or calls to another system is measured by the most in flight or the calls made. A move
-  constant across both sizes and under 1% of the total leaves it equivalent, its reason naming the
-  measure and the move, unless a cost test already holds it
+  calls to another system or waiting is measured by the most in flight, the calls made or the delays
+  asked for, summed. A move constant across both sizes and under 1% of the total leaves it
+  equivalent, bar a limit's, its reason naming the measure and the move, unless a cost test holds it
   (`references/testing.md#guard-only-a-cost-test-notices`); any other makes it observed. Where no
   measure fits, it is unsettled.
-- **Why.** Three review rounds each settled one by hand (dexpace/morphic#2595). A pool of 8 workers
-  cut to 1 took eight times as long over the same work.
+- **Why.** Three review rounds each settled one by hand (dexpace/morphic#2595). Cutting 8 workers to
+  1 took eight times as long.
 - **Probe.** Each cost-only equivalent listed names its measure, both sizes and the move.
 
 ## Find the guards only unit tests reach from the end-to-end suite's profile

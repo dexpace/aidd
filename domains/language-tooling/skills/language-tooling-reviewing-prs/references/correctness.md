@@ -41,8 +41,8 @@ generated sweep, a removed mechanism or a budget's charge.
 `ported-check-grammar`
 
 - **Rule.** Removing a mechanism because the change makes it unnecessary holds only for the cases
-  the change touched. After `git merge --no-commit --no-ff`, run the base's current generators over
-  many seeds before committing the merge.
+  the change touched. After `git merge --no-commit --no-ff`, which needs a git identity too, run the
+  base's current generators over many seeds before committing the merge.
 - **Why.** Evidence gathered on an older generator missed a stack overflow the base's grammar wrote
   (dexpace/morphic#566).
 - **Probe.** The report names the generators and seeds run on the uncommitted merge.

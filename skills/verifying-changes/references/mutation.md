@@ -28,14 +28,14 @@ repository enables one, names its runner's lines and its ways to plant without w
 - **Rule.** Stop the run (`references/mutation.md#stop-a-plant-run`), then restore with
   `git -C <dir> checkout -qf --detach <its commit> && git -C <dir> clean -qffdx`, undoing a `git mv`
   or commit, ignored files too; `-e node_modules` keeps a folder installed before the first plant. A
-  script does both in a `finally`, which `TERM` and `HUP` skip without a handler, or in `bash` alone
-  by `trap 'trap "" INT TERM HUP; <stop>; <restore>' EXIT`. Before each plant,
-  `git -C <dir> status --short --ignored` prints only what was kept, or the loop ends.
-- **Why.** A leftover ignored file failed the next run (dexpace/morphic#2543), and a restore after
-  the run left a timed-out plant (dexpace/morphic#2519). A trap restoring alone left the test
-  writing the tree.
-- **Probe.** Send a runner `TERM` mid-test: that `status` is empty, and stays so past the test's
-  end.
+  script does both in a `finally`, its `INT`, `TERM` and `HUP` handler ignoring all three before it
+  raises, or in `bash` alone by `trap 'set +e; trap "" INT TERM HUP; <stop>; <restore>' EXIT`.
+  Before each plant, `git -C <dir> status --short --ignored` prints only what was kept, or the loop
+  ends.
+- **Why.** A leftover ignored file failed the next run (dexpace/morphic#2543); a restore after the
+  run left a timed-out plant (dexpace/morphic#2519).
+- **Probe.** Send a runner `TERM` mid-test, twice, and let another end: that `status` is empty, and
+  stays so past the test's end.
 
 ## Plant in an unpacked copy where the repository must stay unwritten and no overlay reaches
 `plant-in-an-unpacked-copy`
