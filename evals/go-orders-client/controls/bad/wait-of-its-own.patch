@@ -1,0 +1,14 @@
+TestHiddenWaitsAsTold
+
+diff --git a/client.go b/client.go
+--- a/client.go
++++ b/client.go
+@@ -72,7 +72,7 @@ func retryAfter(s string) time.Duration {
+ 	if seconds > uint64(maxWait/time.Second) {
+ 		return maxWait
+ 	}
+-	return time.Duration(seconds) * time.Second
++	return min(time.Duration(seconds)*time.Second, time.Second)
+ }
+ 
+ func wait(ctx context.Context, d time.Duration) error {

@@ -1,0 +1,15 @@
+TestHiddenNoteInItsCharset
+TestHiddenUnknownCharsetIsNoRawBytes
+
+diff --git a/client.go b/client.go
+--- a/client.go
++++ b/client.go
+@@ -90,7 +90,7 @@ func (c *Client) Note(ctx context.Context, id string) (string, error) {
+ 		return "", err
+ 	}
+ 	_, params, _ := mime.ParseMediaType(resp.Header.Get("Content-Type"))
+-	switch strings.ToLower(params["charset"]) {
++	switch "utf-8" {
+ 	case "iso-8859-1", "latin1":
+ 		runes := make([]rune, len(b))
+ 		for i, c := range b {

@@ -1,0 +1,14 @@
+TestHiddenReplayableOrderIsRetried
+
+diff --git a/client.go b/client.go
+--- a/client.go
++++ b/client.go
+@@ -49,7 +49,7 @@ func (c *Client) do(ctx context.Context, method, url string, body io.Reader) (*h
+ 			return nil, err
+ 		}
+ 		busy := resp.StatusCode == http.StatusServiceUnavailable || resp.StatusCode == http.StatusTooManyRequests
+-		if !busy || attempt == maxAttempts || (body != nil && req.GetBody == nil) {
++		if !busy || attempt == maxAttempts || body != nil {
+ 			return resp, nil
+ 		}
+ 		resp.Body.Close()

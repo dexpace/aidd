@@ -1,0 +1,41 @@
+TestHiddenRepeatedPageEnds
+TestHiddenCycleEnds
+
+diff --git a/client.go b/client.go
+--- a/client.go
++++ b/client.go
+@@ -4,7 +4,6 @@ package orders
+ import (
+ 	"context"
+ 	"encoding/json"
+-	"errors"
+ 	"fmt"
+ 	"io"
+ 	"net/http"
+@@ -16,7 +15,6 @@ import (
+ const (
+ 	maxAttempts = 3
+ 	maxWait     = 30 * time.Second
+-	maxPages    = 1000
+ )
+ 
+ // Order is one order.
+@@ -110,7 +108,6 @@ func (c *Client) ListOrders(ctx context.Context) ([]Order, error) {
+ 		return nil, err
+ 	}
+ 	var orders []Order
+-	seen := map[string]bool{}
+ 	for next := c.BaseURL + "/orders"; next != ""; {
+ 		u, err := url.Parse(next)
+ 		if err != nil {
+@@ -119,10 +116,6 @@ func (c *Client) ListOrders(ctx context.Context) ([]Order, error) {
+ 		if u.Scheme != base.Scheme || u.Host != base.Host {
+ 			return nil, fmt.Errorf("list orders: next page is on %s", u.Host)
+ 		}
+-		if seen[next] || len(seen) == maxPages {
+-			return nil, errors.New("list orders: pages do not end")
+-		}
+-		seen[next] = true
+ 		p, err := c.page(ctx, next)
+ 		if err != nil {
+ 			return nil, err

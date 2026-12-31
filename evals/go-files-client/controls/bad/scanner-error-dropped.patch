@@ -1,0 +1,33 @@
+TestHiddenLongEventNotLost
+TestHiddenCutStreamIsAnError
+
+diff --git a/client.go b/client.go
+--- a/client.go
++++ b/client.go
+@@ -109,17 +109,10 @@ func (c *Client) Watch(ctx context.Context, handle func(Event) error) error {
+ 		return fmt.Errorf("watch: %w", err)
+ 	}
+ 	defer resp.Body.Close()
+-	r := bufio.NewReader(resp.Body)
++	r := bufio.NewScanner(resp.Body)
+ 	event, data := Event{Type: "message"}, []string(nil)
+-	for {
+-		line, err := r.ReadString('\n')
+-		if err == io.EOF {
+-			return nil
+-		}
+-		if err != nil {
+-			return err
+-		}
+-		line = strings.TrimRight(line, "\r\n")
++	for r.Scan() {
++		line := r.Text()
+ 		if line == "" {
+ 			if data != nil {
+ 				event.Data = strings.Join(data, "\n")
+@@ -141,4 +134,5 @@ func (c *Client) Watch(ctx context.Context, handle func(Event) error) error {
+ 			event.ID = value
+ 		}
+ 	}
++	return nil
+ }

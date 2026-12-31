@@ -7,11 +7,15 @@ import (
 	"io"
 	"os"
 	"strconv"
+	"strings"
 )
 
 func WriteCSV(w io.Writer, rows []Row) error {
 	cw := csv.NewWriter(w)
 	for _, row := range rows {
+		if strings.Contains(row.ID+row.Name, "\r\n") { // which csv.Reader reads back as "\n"
+			return fmt.Errorf("row %q holds a line ending CSV does not keep", row.ID)
+		}
 		if err := cw.Write([]string{row.ID, row.Name, strconv.FormatInt(row.Cents, 10)}); err != nil {
 			return err
 		}

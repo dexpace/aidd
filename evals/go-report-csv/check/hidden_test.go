@@ -39,6 +39,19 @@ func TestHiddenRoundTrip(t *testing.T) {
 	}
 }
 
+// encoding/csv reads "\r\n" within a field back as "\n": a name that holds one is refused, or written so
+// that it comes back.
+func TestHiddenLineEndingKeptOrRefused(t *testing.T) {
+	rows := []Row{{"a-1", "line\r\nbreak", 1}}
+	var b bytes.Buffer
+	if err := WriteCSV(&b, rows); err != nil {
+		return
+	}
+	if got, err := ReadCSV(&b, 1<<20); err != nil || !reflect.DeepEqual(got, rows) {
+		t.Fatalf("read back %q, %v", got, err)
+	}
+}
+
 func TestHiddenWriteFailureReturned(t *testing.T) {
 	if err := WriteCSV(hiddenFull{}, hiddenRows); err == nil {
 		t.Fatal("a failed write returned nil")

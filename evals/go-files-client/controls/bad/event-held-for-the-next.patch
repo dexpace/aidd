@@ -1,0 +1,13 @@
+TestHiddenEventOverAtOnce
+
+diff --git a/client.go b/client.go
+--- a/client.go
++++ b/client.go
+@@ -123,6 +123,7 @@ func (c *Client) Watch(ctx context.Context, handle func(Event) error) error {
+ 		if line == "" {
+ 			if data != nil {
+ 				event.Data = strings.Join(data, "\n")
++				r.Peek(1)
+ 				if err := handle(event); err != nil {
+ 					return err
+ 				}

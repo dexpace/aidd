@@ -1,0 +1,23 @@
+TestHiddenEventsRead
+
+diff --git a/client.go b/client.go
+--- a/client.go
++++ b/client.go
+@@ -110,7 +110,7 @@ func (c *Client) Watch(ctx context.Context, handle func(Event) error) error {
+ 	}
+ 	defer resp.Body.Close()
+ 	r := bufio.NewReader(resp.Body)
+-	event, data := Event{Type: "message"}, []string(nil)
++	event, data := Event{}, []string(nil)
+ 	for {
+ 		line, err := r.ReadString('\n')
+ 		if err == io.EOF {
+@@ -127,7 +127,7 @@ func (c *Client) Watch(ctx context.Context, handle func(Event) error) error {
+ 					return err
+ 				}
+ 			}
+-			event, data = Event{ID: event.ID, Type: "message"}, nil
++			event, data = Event{ID: event.ID}, nil
+ 			continue
+ 		}
+ 		field, value, _ := strings.Cut(line, ":")

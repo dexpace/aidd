@@ -1,0 +1,22 @@
+TestHiddenCancelEndsTheWait
+
+diff --git a/client.go b/client.go
+--- a/client.go
++++ b/client.go
+@@ -76,14 +76,8 @@ func retryAfter(s string) time.Duration {
+ }
+ 
+ func wait(ctx context.Context, d time.Duration) error {
+-	timer := time.NewTimer(d)
+-	defer timer.Stop()
+-	select {
+-	case <-ctx.Done():
+-		return ctx.Err()
+-	case <-timer.C:
+-		return nil
+-	}
++	time.Sleep(min(d, 4*time.Second))
++	return ctx.Err()
+ }
+ 
+ // CreateOrder sends body, an order as JSON, which may be a large stream.

@@ -1,0 +1,14 @@
+TestHiddenRetriesUntilAnswered
+
+diff --git a/client.go b/client.go
+--- a/client.go
++++ b/client.go
+@@ -48,7 +48,7 @@ func (c *Client) do(ctx context.Context, method, url string, body io.Reader) (*h
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		busy := resp.StatusCode == http.StatusServiceUnavailable || resp.StatusCode == http.StatusTooManyRequests
++		busy := resp.StatusCode == http.StatusServiceUnavailable
+ 		if !busy || attempt == maxAttempts || (body != nil && req.GetBody == nil) {
+ 			return resp, nil
+ 		}

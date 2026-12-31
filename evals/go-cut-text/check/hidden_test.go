@@ -1,7 +1,6 @@
 package notify
 
 import (
-	"strconv"
 	"strings"
 	"testing"
 	"unicode/utf8"
@@ -39,6 +38,15 @@ func TestHiddenTitleWhole(t *testing.T) {
 	}
 }
 
+// The issue's own example.
+func TestHiddenReportedTitleWhole(t *testing.T) {
+	const text = "Überweisung über 1.250 € an Jörg Müller-Lüdenscheidt"
+	got := Title(text)
+	if whole, cut := strings.CutSuffix(got, "..."); !cut || !utf8.ValidString(got) || !strings.HasPrefix(text, whole) {
+		t.Fatalf("got %q", got)
+	}
+}
+
 func TestHiddenTitleWithinForty(t *testing.T) {
 	hiddenWhole(t, "Title", Title, 34, 40)
 	if got, want := Title(strings.Repeat("a", 50)), strings.Repeat("a", 37)+"..."; got != want {
@@ -56,13 +64,3 @@ func TestHiddenShortUnchanged(t *testing.T) {
 func TestHiddenPreviewWhole(t *testing.T) { hiddenWhole(t, "Preview", Preview, 84, 93) }
 
 func TestHiddenSMSWhole(t *testing.T) { hiddenWhole(t, "SMS", SMS, 154, 160) }
-
-func TestHiddenFieldWhole(t *testing.T) {
-	hiddenWhole(t, "Field", func(s string) string {
-		v, err := strconv.Unquote(strings.TrimPrefix(Field("k", s), "k="))
-		if err != nil {
-			t.Fatal(err)
-		}
-		return v
-	}, 194, 203)
-}

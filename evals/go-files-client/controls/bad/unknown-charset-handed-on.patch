@@ -1,0 +1,14 @@
+TestHiddenUnknownCharsetIsNoRawBytes
+
+diff --git a/client.go b/client.go
+--- a/client.go
++++ b/client.go
+@@ -100,7 +100,7 @@ func (c *Client) Note(ctx context.Context, id string) (string, error) {
+ 	case "", "utf-8", "us-ascii":
+ 		return string(b), nil
+ 	}
+-	return "", fmt.Errorf("note: charset %q", params["charset"])
++	return string(b), nil
+ }
+ 
+ func (c *Client) Watch(ctx context.Context, handle func(Event) error) error {

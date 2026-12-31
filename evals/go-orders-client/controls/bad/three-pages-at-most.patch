@@ -1,0 +1,15 @@
+TestHiddenEveryPage
+TestHiddenEveryPageRetried
+
+diff --git a/client.go b/client.go
+--- a/client.go
++++ b/client.go
+@@ -16,7 +16,7 @@ import (
+ const (
+ 	maxAttempts = 3
+ 	maxWait     = 30 * time.Second
+-	maxPages    = 1000
++	maxPages    = 3
+ )
+ 
+ // Order is one order.

@@ -176,7 +176,8 @@ A reference holds rules, each in this form:
 
 ## Checks
 
-Each runs from the repository root, and CI (`.github/workflows/ci.yml`) runs them all.
+Each runs from the repository root, and CI (`.github/workflows/ci.yml`) runs them all. The evals
+need Go.
 
 ```bash
 python3.14 scripts/skills_lint.py
@@ -200,14 +201,16 @@ whose first code span is no whole command, or holds a placeholder such as `<base
 
 `evals/<case>/` holds a task whose first attempt a review has found wrong, and what it takes to be
 right. `python3.14 scripts/run_evals.py <case>` gives it to an agent with the plugins `prompt.md`
-names and to one without them, three times each, and judges what each leaves by `check/`, hidden
-from both. Each run costs plan usage or money, so CI runs `--controls` alone, which calls no model:
-a right solution in `controls/good/` holds every check, and a careless one in `controls/bad/` fails
-those `controls/bad.fails` lists. The prompt asks as a person would, naming no skill and no trap. A
-review finding that a rule should have prevented becomes a case, or a check in one, and a change to
-a skill is measured before and after on the cases it should move, with `--remind` where the model
-loads no skill unasked. Read what a run wrote, which `--keep` leaves, before believing a miss, as a
-check can be wrong too. A few runs show only a large difference.
+names and to one without them, three times each, and judges the files each leaves by `check/`,
+hidden from both. Each run costs plan usage or money, up to `--max-cost-usd` for the whole command,
+so CI runs `--controls` alone, which calls no model: `controls/good/`, a right solution, holds every
+check, and each `controls/bad/*.patch`, which breaks it once, fails the checks its first lines name
+and no other. Every check has a patch that fails it. The prompt asks as a person would, naming no
+skill and no trap, and an example it gives shows the defect. A review finding that a rule should
+have prevented becomes a case, or a check in one, and a change to a skill is measured before and
+after on the cases it should move, with `--remind` where the model loads no skill unasked. Read what
+a run wrote, which `--keep` leaves, before believing a miss, as a check can be wrong too; `--judge`
+then judges it again by the corrected check, for nothing. A few runs show only a large difference.
 
 `python3.14 scripts/marketplace.py` rewrites the marketplace's local entries, and each skill's
 scripts run their tests with `python3.14 -m unittest discover -s <plugin>/skills/<skill>/scripts`.

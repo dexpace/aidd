@@ -1,0 +1,14 @@
+TestHiddenPreviewWhole
+
+diff --git a/mail.go b/mail.go
+--- a/mail.go
++++ b/mail.go
+@@ -9,7 +9,7 @@ const previewLimit = 90
+ func Preview(body string) string {
+ 	line := strings.Join(strings.Fields(body), " ")
+ 	if len(line) > previewLimit {
+-		line = cut(line, previewLimit) + "..."
++		line = line[:previewLimit] + "..."
+ 	}
+ 	return line
+ }

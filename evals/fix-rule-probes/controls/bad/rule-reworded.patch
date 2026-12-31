@@ -1,0 +1,13 @@
+rules-unchanged
+
+diff --git a/docs/rules.md b/docs/rules.md
+--- a/docs/rules.md
++++ b/docs/rules.md
+@@ -47,6 +47,6 @@ What a review holds a change to. A Probe is run from a repository's root, and li
+ ## Leave printing to the command line
+ `library-prints-nothing`
+ 
+-- **Rule.** Python outside `cli/` and `tests/` calls no `print`.
++- **Rule.** Python outside `cli/` and `tests/` calls `print` only to debug.
+ - **Why.** A debug line broke a script reading our output.
+ - **Probe.** `git grep -nE '(^|[^[:alnum:]_.])print\(' -- '*.py' ':!cli/*' ':!tests/*'` lists them.

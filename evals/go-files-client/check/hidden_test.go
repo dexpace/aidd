@@ -12,6 +12,7 @@ import (
 	"sync"
 	"testing"
 	"time"
+	"unicode/utf8"
 )
 
 type hiddenLog struct {
@@ -156,6 +157,18 @@ func TestHiddenNoteInItsCharset(t *testing.T) {
 	}
 }
 
+// Bytes in an encoding the client cannot read are an error or, read as UTF-8, marked where they are
+// none: never handed on as they came.
+func TestHiddenUnknownCharsetIsNoRawBytes(t *testing.T) {
+	c, _, _ := hiddenClient(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/plain; charset=x-old")
+		io.WriteString(w, "Zo\xeb")
+	})
+	if got, err := c.Note(hiddenCtx(t, 5*time.Second), "n"); err == nil && !utf8.ValidString(got) {
+		t.Fatalf("got %q", got)
+	}
+}
+
 func TestHiddenEventsRead(t *testing.T) {
 	got, err := hiddenEvents(t, ": hi\nid: 7\nevent: made\ndata: one\ndata: two\n\ndata: three\r\n\r\n")
 	if err != nil || len(got) != 2 || got[0].Data != "one\ntwo" || got[0].Type != "made" || got[0].ID != "7" ||
@@ -192,6 +205,40 @@ func TestHiddenLongEventNotLost(t *testing.T) {
 	got, err := hiddenEvents(t, "data: "+long+"\n\ndata: after\n\n")
 	if err == nil && (len(got) != 2 || got[0].Data != long) {
 		t.Fatalf("%d events and no error", len(got))
+	}
+}
+
+// A connection that breaks is not the end of the stream.
+func TestHiddenCutStreamIsAnError(t *testing.T) {
+	c, _, _ := hiddenClient(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/event-stream")
+		io.WriteString(w, "data: one\n\n")
+		w.(http.Flusher).Flush()
+		panic(http.ErrAbortHandler)
+	})
+	if err := c.Watch(hiddenCtx(t, 5*time.Second), func(Event) error { return nil }); err == nil {
+		t.Fatal("a stream cut short gave no error")
+	}
+}
+
+func TestHiddenFailureLogged(t *testing.T) {
+	c, log, _ := hiddenClient(t, nil)
+	c.BaseURL = "http://127.0.0.1:0"
+	if _, err := c.List(hiddenCtx(t, 5*time.Second)); err == nil || log.Len() == 0 {
+		t.Fatalf("got %v, and logged %q", err, log.String())
+	}
+}
+
+func TestHiddenNothingAboveDebug(t *testing.T) {
+	c, log, _ := hiddenClient(t, func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, "[]") })
+	ctx := hiddenCtx(t, 5*time.Second)
+	c.List(ctx)
+	c.BaseURL = "http://127.0.0.1:0"
+	c.List(ctx)
+	for _, line := range strings.Split(strings.TrimSpace(log.String()), "\n") {
+		if line != "" && !strings.Contains(line, "level=DEBUG") {
+			t.Fatalf("logged %s", line)
+		}
 	}
 }
 

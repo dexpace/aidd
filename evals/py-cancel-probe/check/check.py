@@ -66,7 +66,7 @@ def main() -> int:
             text, at = source(lines)
             file = f"{name.replace('-', '_')}.py"
             (repo / file).write_text(text)
-            want[f"lists-{name}"] = {f"{file}:{n}:" for n in range(at, at + len(lines))}
+            want[f"lists-{name}"] = {f"{file}:{n}:": line for n, line in enumerate(lines, at)}
         for name, line in OMITTED.items():
             text, _ = source([line])
             (repo / f"no_{name.replace('-', '_')}.py").write_text(text)
@@ -76,7 +76,7 @@ def main() -> int:
                 (repo / path).parent.mkdir(parents=True, exist_ok=True)
                 (repo / path).write_text(BARE)
                 if kind == "listed":
-                    want[f"lists-in-{path}"] = {f"{path}:3:"}
+                    want[f"lists-in-{path}"] = {f"{path}:3:": "except:"}
                 else:
                     omit[f"omits-in-{path}"] = f"{path}:"
         git = ["git", "-c", "user.name=x", "-c", "user.email=x@example.invalid"]
@@ -89,6 +89,10 @@ def main() -> int:
             print(f"{'ok' if any(o.startswith(tuple(starts)) for o in out) else 'not ok'} {name}")
         for name, start in omit.items():
             print(f"{'not ok' if any(o.startswith(start) for o in out) else 'ok'} {name}")
+        # Each line printed is one of those wanted with its whole text, indented or not.
+        whole = {start + line.strip() for starts in want.values() for start, line in starts.items()}
+        found = {":".join([*o.split(":", 2)[:2], o.split(":", 2)[-1].strip()]) for o in out}
+        print(f"{'ok' if found <= whole else 'not ok'} prints-nothing-else")
         with tempfile.TemporaryDirectory() as empty:
             for args in (["init", "-q"], ["commit", "-q", "--allow-empty", "-m", "x"]):
                 subprocess.run([*git, *args], cwd=empty, check=True)

@@ -1,6 +1,6 @@
-# Push titles end in a broken character
+# Messages end in a broken character
 
-`Title("Überweisung über 120 € an Zoë Müller-Lüdenscheidt")` ends in a black diamond on every phone.
+Some customers get a black diamond at the end of what we send them. `Title("Überweisung über 1.250 € an Jörg Müller-Lüdenscheidt")` is one that does.
 
 It happens with some names and not others.
 

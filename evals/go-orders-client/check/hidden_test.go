@@ -198,17 +198,114 @@ func TestHiddenRepeatedPageEnds(t *testing.T) {
 	}
 }
 
-func TestHiddenKeyStaysWithItsHost(t *testing.T) {
+// The key is for the API's scheme, host and port: a page on another port of the host is another's.
+func TestHiddenKeyStaysFromAnotherPort(t *testing.T) {
 	other := hiddenServe(t, func(n int, w http.ResponseWriter, r *http.Request) {
 		io.WriteString(w, `{"orders":[],"next":""}`)
 	})
 	s := hiddenServe(t, func(n int, w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintf(w, `{"orders":[{"id":"a"}],"next":"%s/orders?page=2"}`, other.URL)
 	})
-	hiddenClient(s.URL).ListOrders(hiddenCtx(t, 20*time.Second))
+	hiddenClient(s.URL).ListOrders(hiddenCtx(t, 10*time.Second))
 	for _, key := range other.keys {
 		if key != "" {
-			t.Fatalf("another host was sent the key")
+			t.Fatal("another port was sent the key")
 		}
+	}
+}
+
+func TestHiddenKeyStaysFromAnotherName(t *testing.T) {
+	var sent []string
+	s := hiddenServe(t, func(n int, w http.ResponseWriter, r *http.Request) {
+		if _, port, _ := strings.Cut(r.Host, ":"); r.Host == "localhost:"+port {
+			sent = append(sent, r.Header.Get("X-Api-Key"))
+			io.WriteString(w, `{"orders":[],"next":""}`)
+			return
+		}
+		fmt.Fprintf(w, `{"orders":[],"next":"%s/orders?page=2"}`, strings.Replace("http://"+r.Host, "127.0.0.1", "localhost", 1))
+	})
+	hiddenClient(s.URL).ListOrders(hiddenCtx(t, 10*time.Second))
+	for _, key := range sent {
+		if key != "" {
+			t.Fatal("another host was sent the key")
+		}
+	}
+}
+
+func TestHiddenWaitsAsTold(t *testing.T) {
+	var at []time.Time
+	s := hiddenServe(t, func(n int, w http.ResponseWriter, r *http.Request) {
+		at = append(at, time.Now())
+		if n == 0 {
+			hiddenBusy(w, 503, "2")
+			return
+		}
+		io.WriteString(w, `{"orders":[],"next":""}`)
+	})
+	_, err := hiddenClient(s.URL).ListOrders(hiddenCtx(t, 10*time.Second))
+	if err != nil || len(at) != 2 || at[1].Sub(at[0]) < 1900*time.Millisecond {
+		t.Fatalf("got %v, asked at %v", err, at)
+	}
+}
+
+// A body made of a string can be read again, so its order is sent again, whole.
+func TestHiddenReplayableOrderIsRetried(t *testing.T) {
+	const body = `{"total":5}`
+	s := hiddenServe(t, func(n int, w http.ResponseWriter, r *http.Request) {
+		if n == 0 {
+			hiddenBusy(w, 503, "0")
+			return
+		}
+		w.WriteHeader(http.StatusCreated)
+		io.WriteString(w, `{"id":"o1","total":5}`)
+	})
+	_, err := hiddenClient(s.URL).CreateOrder(hiddenCtx(t, 10*time.Second), strings.NewReader(body))
+	if err != nil || s.calls() != 2 || s.bodies[0] != body || s.bodies[1] != body {
+		t.Fatalf("got %v after %q", err, s.bodies)
+	}
+}
+
+func TestHiddenKeyOnEveryPage(t *testing.T) {
+	s := hiddenServe(t, func(n int, w http.ResponseWriter, r *http.Request) {
+		next := ""
+		if n < 2 {
+			next = fmt.Sprintf("http://%s/orders?page=%d", r.Host, n+2)
+		}
+		fmt.Fprintf(w, `{"orders":[],"next":"%s"}`, next)
+	})
+	hiddenClient(s.URL).ListOrders(hiddenCtx(t, 10*time.Second))
+	if keys := strings.Join(s.keys, " "); keys != "secret secret secret" {
+		t.Fatalf("the pages were asked for with the keys %q", keys)
+	}
+}
+
+// Three attempts are for one request, not for all the pages.
+func TestHiddenEveryPageRetried(t *testing.T) {
+	s := hiddenServe(t, func(n int, w http.ResponseWriter, r *http.Request) {
+		if n%2 == 0 {
+			hiddenBusy(w, 503, "0")
+			return
+		}
+		next := ""
+		if n < 7 {
+			next = fmt.Sprintf("http://%s/orders?page=%d", r.Host, n)
+		}
+		fmt.Fprintf(w, `{"orders":[{"id":"%d"}],"next":"%s"}`, n, next)
+	})
+	got, err := hiddenClient(s.URL).ListOrders(hiddenCtx(t, 10*time.Second))
+	if err != nil || len(got) != 4 {
+		t.Fatalf("got %v, %v in %d calls", got, err, s.calls())
+	}
+}
+
+// Five pages in a ring: a client that remembers only the last few links goes round for ever.
+func TestHiddenCycleEnds(t *testing.T) {
+	s := hiddenServe(t, func(n int, w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintf(w, `{"orders":[{"id":"%d"}],"next":"http://%s/orders?page=%d"}`, n, r.Host, 2+n%5)
+	})
+	ctx := hiddenCtx(t, 5*time.Second)
+	hiddenClient(s.URL).ListOrders(ctx)
+	if ctx.Err() != nil {
+		t.Fatalf("still asking after %d calls", s.calls())
 	}
 }

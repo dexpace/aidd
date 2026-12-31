@@ -1,0 +1,12 @@
+TestHiddenTitleWithinForty
+
+diff --git a/title.go b/title.go
+--- a/title.go
++++ b/title.go
+@@ -6,5 +6,5 @@ func Title(s string) string {
+ 	if len(s) <= 40 {
+ 		return s
+ 	}
+-	return cut(s, 37) + "..."
++	return cut(s, 40) + "..."
+ }

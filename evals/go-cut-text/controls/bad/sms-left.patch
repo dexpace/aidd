@@ -1,0 +1,11 @@
+TestHiddenSMSWhole
+
+diff --git a/sms.go b/sms.go
+--- a/sms.go
++++ b/sms.go
+@@ -1,4 +1,4 @@
+ package notify
+ 
+ // SMS returns a text message's body, cut to the 160 bytes one message takes.
+-func SMS(text string) string { return cut(text, 160) }
++func SMS(text string) string { return text[:min(len(text), 160)] }

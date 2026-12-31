@@ -1,0 +1,14 @@
+TestHiddenDotNameRefused
+
+diff --git a/client.go b/client.go
+--- a/client.go
++++ b/client.go
+@@ -35,7 +35,7 @@ type Event struct {
+ func (c *Client) get(ctx context.Context, segments ...string) (*http.Response, error) {
+ 	address := c.BaseURL
+ 	for _, s := range segments {
+-		if s == "." || s == ".." || s == "" {
++		if s == "" {
+ 			return nil, fmt.Errorf("%q names nothing", s)
+ 		}
+ 		address += "/" + url.PathEscape(s)
