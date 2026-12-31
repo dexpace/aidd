@@ -11,7 +11,9 @@ A Maven run answers for the phase it reached, in the modules it built. Each rule
   `mvn test -pl <module> -am -Dtest='<Class>#<method>' -Dsurefire.failIfNoSpecifiedTests=false`. A
   kill is a `<class>.<method> ... <<< FAILURE!` line, or `<<< ERROR!` for an exception, from a
   mutant that compiled. `COMPILATION ERROR`, `Tests run: 0`, a module failing before Surefire ran
-  and a run an outer `timeout` ended are no verdict. As that flag lets a misspelt test pass, delete
+  and a run a limit ended
+  (`aidd:verifying-changes/references/mutation.md#run-a-limit-or-a-stray-panic-ended`) are no
+  verdict. As that flag lets a misspelt test pass, delete
   `<module>/target/surefire-reports/TEST-<FQCN>.xml` before each run and see it written again: a run
   matching nothing leaves the last one's.
 - **Why.** Without the flag, `-am` fails in the first sibling holding no such test, with

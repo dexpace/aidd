@@ -15,8 +15,8 @@ angles itself, which must stay unanchored, it reads only each round's first line
 and a delegated reader gets only what `references/readers.md#fresh-reader-for-the-second-round`
 allows. With no `origin`, or in a repository that must stay unwritten, take
 `references/rounds.md#review-without-origin`; and where the PR's stacked base has landed, as
-`gh pr view <base PR> --json state,mergedAt` shows while a `baseRefName` read before the retarget
-still names the deleted branch, take
+`gh api 'repos/{owner}/{repo}/pulls/<base PR>' --jq .merged_at` shows while a base branch read
+before the retarget still names the deleted one, take
 `aidd-dexpace:dexpace-shipping-prs/references/merging-main.md#merge-a-landed-bases-final-head`.
 
 Before the PR exists, as before a branch's first push, the setup is the second block below: `<base>`
@@ -33,9 +33,9 @@ Each round reviews the tree as it will land, in a throwaway worktree
 (`references/rounds.md#review-head-in-own-ref`):
 
 ```bash
-base=$(gh pr view <N> --json baseRefName --jq .baseRefName)
-h=$(gh pr view <N> --json headRefName --jq .headRefName)
-git fetch origin "+refs/heads/main:refs/remotes/origin/main" "+refs/heads/$base:refs/remotes/origin/$base" "+pull/<N>/head:refs/rv<session>/<N>" &&
+base=$(gh api 'repos/{owner}/{repo}/pulls/<N>' --jq .base.ref) &&
+  h=$(gh api 'repos/{owner}/{repo}/pulls/<N>' --jq .head.ref) &&
+  git fetch origin "+refs/heads/main:refs/remotes/origin/main" "+refs/heads/$base:refs/remotes/origin/$base" "+pull/<N>/head:refs/rv<session>/<N>" &&
   { [ "$(git rev-parse --is-shallow-repository)" = false ] || git fetch -q --unshallow origin; } &&
   main=$(git rev-parse origin/main) && b=$(git rev-parse "origin/$base") &&
   git worktree add --detach <dir> refs/rv<session>/<N> && cd <dir> &&
@@ -63,7 +63,10 @@ clone is completed before a merge reads its history
 (`aidd:shipping-prs/references/commits-and-prs.md#deepen-a-shallow-clone`). Each merge is
 titled for the PR's branch, as the round's fixes push it there
 (`aidd-dexpace:dexpace-shipping-prs/references/merging-main.md#merge-titled-for-the-branch`):
-untitled, a detached merge reads `Merge commit '<sha>' into HEAD`.
+untitled, a detached merge reads `Merge commit '<sha>' into HEAD`. Where
+`git var GIT_COMMITTER_IDENT` fails, git has no identity and each merge exits 128, leaving the tree
+at the PR's head: pass the one the merge will carry once the round's fixes push it, by
+`git -c user.name=<name> -c user.email=<email> merge ...`.
 
 A conflict the review can resolve mechanically is resolved in that worktree and reported as the
 review's own resolution, so every angle reads `main`'s new commits beside the branch; one whose
@@ -107,7 +110,7 @@ where the base conflicts with `main`
   `main` printed "Already up to date" (dexpace/morphic#1464); a correct no-op printed the same and
   failed a check by both parents (dexpace/morphic#1605).
 - **Probe.** `git rev-parse HEAD` in the worktree, beside
-  `gh pr view <N> --json headRefOid --jq .headRefOid`, or the setup's commit.
+  `gh api 'repos/{owner}/{repo}/pulls/<N>' --jq .head.sha`, or the setup's commit.
 
 ## Pin main's and the base's commits, as every worktree shares their refs
 `pin-main-for-the-round`

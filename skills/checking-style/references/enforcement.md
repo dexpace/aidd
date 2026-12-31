@@ -42,5 +42,6 @@ repository's own, and its departures govern a rule they name.
 - **Why.** Rules on a `cmp.Diff` failure's direction key and on a test double's behaviour prefix
   went unlisted until reviews raised them (dexpace/morphic#1192, dexpace/morphic#1208), then were
   filed (dexpace/morphic#1206, dexpace/morphic#1279).
-- **Probe.** `gh issue list --state open --limit 1000 --search styleguide` lists what is filed; a
+- **Probe.** `gh issue list --state open --limit 1000 --search styleguide`, or its REST form
+  (`aidd:shipping-prs/references/github-rest.md#gh-porcelain-rest-forms`), lists what is filed; a
   breach on a line the change adds is a finding whatever it lists.

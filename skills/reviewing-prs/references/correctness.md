@@ -79,13 +79,27 @@ requirement where one exists, and both trees' runs.
 
 - **Rule.** For a refactor that rewrites readers (parsers, splitters, containment tests), copy the
   old functions from `$main` beside the new ones in a scratch module and fuzz that each pair
-  agrees. Turn intended divergences into narrow, named exclusions. Afterwards diff the shipped
+  agrees. Turn intended divergences into narrow, named exclusions
+  (`references/correctness.md#differential-through-every-consumer`). Afterwards diff the shipped
   function bodies against the copies the harness ran.
 - **Why.** A rewritten reader parts from the old one on inputs no table holds, since a table
   written beside the rewrite shares its blind spots; fuzzed pairs covered tens of millions of
   inputs per reader in a minute and made every intended divergence explicit (dexpace/morphic#510).
 - **Probe.** The report names each pair, the inputs the fuzzer ran, and each exclusion with its
   reason.
+
+## Compare a rewritten reader through every consumer of its output
+`differential-through-every-consumer`
+
+- **Rule.** Where an intended divergence moves
+  `references/correctness.md#refactor-differential-fuzz`'s comparison past the rewritten function,
+  to a result the divergence leaves alike, compare what every consumer of the function's output
+  gives, never one consumer's result. For a function published to other repositories, their callers
+  are one too: state the divergence as `references/correctness.md#better-than-main` states a change
+  of output.
+- **Why.** A sweep holding a rewritten word reader to `main`'s through one consumer stayed green
+  while a check it also feeds missed 60 citations (dexpace/morphic#2609).
+- **Probe.** Plant a divergence only a second consumer sees: the sweep reddens.
 
 ## Diff what a dependency update changes under the code calling it
 `dependency-update-differential`

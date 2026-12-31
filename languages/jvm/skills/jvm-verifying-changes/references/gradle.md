@@ -10,8 +10,9 @@ A Gradle run answers for the tasks it ran, on the JDK it ran on. Each rule narro
 - **Rule.** Run each verdict as `./gradlew :<module>:test --tests '<FQCN>' --rerun`, since an
   up-to-date or cached test task runs nothing. A kill is a `<Class> > <test> FAILED` line from a
   mutant that compiled. A compile error (javac's `error:` or Kotlin's `e:`),
-  `No tests found for given includes`, a task failing before the test task ran, and a run an outer
-  `timeout` ended (exit 124 or 137) are no verdict.
+  `No tests found for given includes`, a task failing before the test task ran, and a run a limit
+  ended (`aidd:verifying-changes/references/mutation.md#run-a-limit-or-a-stray-panic-ended`) are no
+  verdict.
 - **Why.** Unused variables and imports turned mutants into build failures, read as "not caught"
   (dexpace/morphic#321, dexpace/morphic#322) and as "killed" with no failure listed
   (dexpace/morphic#1100); a `timeout` on a hanging test exited 124, printing no failure

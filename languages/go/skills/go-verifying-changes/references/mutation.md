@@ -68,17 +68,44 @@ one of `aidd:verifying-changes/references/mutation.md`.
 - **Probe.** `for i in $(seq 10); do go test -race -count=1 ./<pkg> 2>&1 | grep -c 'WARNING: DATA RACE'; done`,
   counting the runs above 0.
 
+## Measure a race plant's rate in the scope its claim names
+`race-rate-in-the-claims-scope`
+
+- **Rule.** "The race run catches it" means the package, `go test -race -count=1 ./<pkg>`, so
+  measure the rate there, and quote one taken on tests narrowed by `-run` or `-skip` beside it. A
+  gap is a finding: a test that is not parallel orders the two accesses in the package's run, so the
+  claim needs another check, such as one that the package writes no package-level variable.
+- **Why.** A planted package-level cache raced in 10 of 10 runs of its concurrency tests alone, and
+  in none of 10 of the package, whose serial tests filled it first (dexpace/morphic#2576).
+- **Probe.** `references/mutation.md#race-detector-kill-rate`'s loop with `-run '<tests>'` and
+  without it, both counts quoted.
+
 ## Plant through an overlay only where no test reads the source
 `overlay-reaches-the-compiler-alone`
 
 - **Rule.** `go test -overlay=<file>`, with `{"Replace": {"<absolute path>": "<planted copy>"}}`,
-  writes no tree, so several plants run at once beside a control. It reaches the compiler alone: a
-  test reading sources at run time, as an architecture test or a declaration reader does, reads the
-  disk and passes. Re-plant in a worktree before calling such a survivor untested.
+  writes no tree, so several plants run at once beside a control. It reaches the compiler alone, bar
+  a package coverage instruments (`references/mutation.md#coverage-reads-the-disk`): a test reading
+  sources at run time, as an architecture test or a declaration reader does, reads the disk and
+  passes. Re-plant in a worktree before calling such a survivor untested.
 - **Why.** Six at once took 48 to 121 s a plant on a loaded machine, and a `//nolint` line and a new
   enum member each passed through an overlay and failed on disk (dexpace/morphic#1216).
 - **Probe.** Plant a line a source-reading test refuses through an overlay: that test passes, and
   fails with the same line on disk.
+
+## Under `-cover`, read a plant's verdict and a change's coverage on disk, never through an overlay
+`coverage-reads-the-disk`
+
+- **Rule.** `go test -cover`, `-coverprofile` and `-coverpkg` build each package they instrument
+  from the files on disk, whatever `-overlay` replaces: a plant there never runs and reads as a
+  survivor, and the profile measures the file on disk. Read either in a worktree or an unpacked
+  copy, under a `GOCACHE` no overlay coverage run has used, as such a run caches the disk's build
+  under the overlay's content.
+- **Why.** Tests passing through an overlay without coverage failed with it (dexpace/morphic#2480).
+  A mutant copied onto disk after such a run passed on the same cache and failed on a fresh one
+  (dexpace/morphic#2543).
+- **Probe.** In a scratch module, overlay a mutant a test kills: `go test -count=1 -overlay=<file>`
+  prints `FAIL`, and with `-cover`, under a fresh `GOCACHE`, `ok`.
 
 ## Plant, swap or add through an overlay before a copy
 `overlay-before-a-copy`

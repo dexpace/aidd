@@ -22,7 +22,7 @@ From the repository root, each fetch fills its tracking ref, deepening a shallow
 (`aidd:shipping-prs/references/commits-and-prs.md#fetch-into-the-tracking-ref`). N is the PR's
 number, or before it opens one past
 `gh api 'repos/{owner}/{repo}/issues?state=all&per_page=1' --jq '.[0].number'`;
-`<base>` is the branch it targets (`gh pr view N --json baseRefName --jq .baseRefName`).
+`<base>` is the branch it targets (`gh api 'repos/{owner}/{repo}/pulls/N' --jq .base.ref`).
 
 ```bash
 art='scr[a]tchpad|sub[a]gent|coordi[n]ator|(the|this|your) bri[e]f([^a-z]|$)|remedi[a]tion|audit sw[e]ep|/h[o]me/[a-z]|/U[s]ers/[^/[:space:]]+/|/p[r]ivate/(tmp|var)'
@@ -39,14 +39,21 @@ grep -niE "${art:?}" "$o"; grep -nE "${ids:?}" "$o"
 ```
 
 `git status` is empty, as the push carries HEAD; judge each hit, and grep the PR's text alike
-(`gh pr view N --json title,body --jq '.title, .body'`). Where the repository forbids attribution,
-grep for it too. With every hit fixed or justified, push behind `<checks>` and the subject check
-(`references/commits-and-prs.md#pushed-subject-is-disclosed`); `<title>` serves until the PR opens.
-Where the script's path below starts with a variable, write this skill's folder in its place.
+(`gh api 'repos/{owner}/{repo}/pulls/N' --jq '.title, .body'`). Where the repository forbids
+attribution, grep for it too. With every hit fixed or justified, push behind `<checks>` and the
+subject check (`references/commits-and-prs.md#pushed-subject-is-disclosed`); `<title>` serves until
+the PR opens. Where the script's path below starts with a variable, write this skill's folder in its
+place.
 
 ```bash
-t=$(gh pr view N --json title --jq .title 2>/dev/null) || t="<title>"
-h=$(gh pr view N --json headRefName --jq .headRefName 2>/dev/null) || h=$(git branch --show-current)
+e=$(mktemp)
+pr() {  # field, and its value where GitHub has no such pull request; empty on any other failure
+  v=$(gh api 'repos/{owner}/{repo}/pulls/N' --jq "${1}" 2>"$e") ||
+    if grep -q 'HTTP 404' "$e"; then v="${2}"; else cat "$e" >&2; v=; fi
+  printf '%s\n' "$v"
+}
+t=$(pr .title "<title>")
+h=$(pr .head.ref "$(git branch --show-current)")
 git fetch -q origin "+refs/heads/$h:refs/remotes/origin/$h" 2>/dev/null
 <checks> &&
   python3.14 ${CLAUDE_SKILL_DIR}/scripts/subjects.py --base "origin/<base>" --pushed "origin/$h" N "$t" &&

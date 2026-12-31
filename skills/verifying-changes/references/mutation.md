@@ -11,9 +11,10 @@ repository enables one, names its runner's lines and its ways to plant without w
 - **Rule.** Plant a mutant or instrumentation in a detached worktree, never in
   the tree you work in: `git add` new files, then
   `git worktree add --detach <dir> $(git stash create)`, which holds uncommitted work without
-  touching the stash list. Restore with `git -C <dir> reset -q --hard && git -C <dir> clean -qfd`,
-  which undoes a `git mv` too, and `git worktree remove --force <dir>` at the end. A tool caching
-  what it compiled takes `references/mutation.md#plant-without-stale-output`.
+  touching the stash list. Restore it by `references/mutation.md#restore-however-the-run-ends`, and
+  `git worktree remove --force <dir>` at the end, never `git worktree prune`, which drops every
+  worktree whose directory is missing. A tool caching what it compiled takes
+  `references/mutation.md#plant-without-stale-output`.
 - **Why.** Restores in the working tree failed: a backup from the wrong copy (dexpace/morphic#591),
   one shared by two files (dexpace/morphic#566), a full disk (dexpace/morphic#1141,
   dexpace/morphic#1143), bytecode outliving a mutant (dexpace/morphic#1143), and a
@@ -21,14 +22,27 @@ repository enables one, names its runner's lines and its ways to plant without w
 - **Probe.** `git status --short` in your own tree lists only your changes, and
   `git worktree list` no longer names the throwaway.
 
+## Restore a planted worktree before each plant, however the last run ended
+`restore-however-the-run-ends`
+
+- **Rule.** Restore at the start of each plant, as a timeout, a signal or a failed step skips what
+  follows a run. Stop the last run (`references/mutation.md#stop-a-plant-run`), then
+  `git -C <dir> checkout -qf --detach <commit it was added at> && git -C <dir> clean -qffdx`,
+  undoing a `git mv` or commit, ignored files too; `-e node_modules` keeps a folder installed before
+  the first plant. `git -C <dir> status --short --ignored` then prints only what was kept, or the
+  loop ends. A new runner adds a new worktree, as a killed one's test can still write the old.
+- **Why.** A restore after the run left a timed-out plant (dexpace/morphic#2519); a leftover ignored
+  file failed the next run (dexpace/morphic#2543).
+- **Probe.** End one plant's run by `KILL`: the next plant's `status` prints only what was kept.
+
 ## Plant in an unpacked copy where the repository must stay unwritten and no overlay reaches
 `plant-in-an-unpacked-copy`
 
 - **Rule.** `git worktree add` writes metadata into the repository. Where that is ruled out and no
   overlay reaches the plant, unpack a copy with `git archive <head> | tar -x -C <dir>`, then
-  `git init`, `git add -A` and a commit there, since `git init` alone leaves `status` and
-  `diff HEAD` nothing to compare. The copy holds no history, so it serves a plant alone; a review
-  reading the branch's commits takes a clone, made with `git clone -n`.
+  `git init`, `git add -A` and a commit there (`git -c` gives an identity), since `git init` alone
+  leaves `status` and `diff HEAD` nothing to compare. The copy holds no history, so it serves a
+  plant alone; a review reading the branch's commits takes a `git clone -n`.
 - **Why.** Reviews improvised this, one writing the metadata its round ruled out
   (dexpace/morphic#1233, dexpace/morphic#1235, dexpace/morphic#1238). In a copy, the subject check
   read only the copy's own commit, and the merge of `main` refused unrelated histories
@@ -79,10 +93,11 @@ repository enables one, names its runner's lines and its ways to plant without w
 ## A run a limit or a stray panic ended is read by what it printed
 `run-a-limit-or-a-stray-panic-ended`
 
-- **Rule.** A run that exits 124 or 137, the codes `timeout` and a `KILL` give, or prints fewer
-  results than the units it ran, is no verdict: an outer limit ended it before any failure. A crash
-  with no failing test named above it, as one off the test's own thread prints, bar the runner's own
-  timeout, is a kill only where its stack passes through the plant, reported with its test unnamed.
+- **Rule.** A run that names no failing test and exits 124, 137 or 143, the codes `timeout`, a
+  `KILL` and a `TERM` give, or prints fewer results than units it ran, is no verdict: a limit ended
+  it. A crash with no failing test above it, as one off the test's own thread prints, bar the
+  runner's timeout, is a kill only where its stack passes through the plant, reported with its test
+  unnamed.
 - **Why.** A `timeout 5` on a hanging test exited 124 with no failure, a panic on another goroutine
   printed a package failure alone (dexpace/morphic#1585), and the runner's timeout held in its stack
   a function a plant only slowed.
@@ -196,13 +211,13 @@ repository enables one, names its runner's lines and its ways to plant without w
 ## A plant a run's schedule decides needs a measured kill rate
 `kill-rate-for-a-scheduled-detector`
 
-- **Rule.** A plant a race detector or a concurrent test catches only under one interleaving, such
-  as a removed lock, gives no verdict in one run. Run it at least
-  10 times, each run its own process with no cached result, and report the rate. A plant caught in
-  fewer than every run moves to a path more tests take, or its rate is the result.
-- **Why.** A race planted in one function was reported in 3 of 14 runs, one on a path many tests
-  take in 5 of 5 (dexpace/morphic#1438).
-- **Probe.** `for i in $(seq 10); do <test one> 2>&1 | grep -q '<failure line>' && echo killed; done | grep -c killed`
+- **Rule.** A plant a race detector or concurrent test catches only under one interleaving, such as
+  a removed lock, gives no verdict in one run. Run it at least 10 times over every test its claim
+  names, each an uncached process of its own, and report the rate. One caught in fewer than every
+  run moves to a path more tests take, or its rate is the result.
+- **Why.** A race in one function was reported in 3 of 14 runs, one on a path many tests take in 5
+  of 5 (dexpace/morphic#1438).
+- **Probe.** `for i in $(seq 10); do <those tests> 2>&1 | grep -q '<failure line>' && echo killed; done | grep -c killed`
   on the plant, and on the clean tree, which counts 0, as does a name matching no test.
 
 ## Rebuild a plant set nobody kept, rather than carrying its result over
@@ -280,8 +295,8 @@ repository enables one, names its runner's lines and its ways to plant without w
 - **Rule.** Record a survivor as equivalent only with the reason no input can observe it. A green
   suite answers for the inputs it holds, so first run inputs across the construct's domain, in both
   orders where order could matter, and diff a build holding the mutant against a clean one. A
-  mutant moving only a cost is observed
-  (`aidd:reviewing-prs/references/testing.md#guard-only-a-cost-test-notices`).
+  mutant moving only a cost is judged by
+  `aidd:reviewing-prs/references/testing.md#cost-move-by-a-measure`.
 - **Why.** A guard's removal passed every test and was recorded as equivalent, while
   `{allOf: [{format: int32}, {type: integer}]}` then lowered to `any` and the swapped order to
   `integer` (dexpace/morphic#1254, dexpace/morphic#1269). Another's changed no output and made

@@ -224,11 +224,11 @@ ones.
   hidden in another merge order (dexpace/morphic#1809, dexpace/morphic#1810,
   dexpace/morphic#1813), and the merge train found more (dexpace/morphic#1840 with
   dexpace/morphic#1819, dexpace/morphic#1846 with dexpace/morphic#1833).
-- **Probe.** For each pair of the plan's open pull requests reading or writing one fact, the review
-  runs on their trial merge,
-  `git worktree add --detach <dir> <one head> && git -C <dir> merge <other head>`, in a complete
-  clone (`aidd:shipping-prs/references/commits-and-prs.md#deepen-a-shallow-clone`) and each having
-  taken `main` first (`aidd:shipping-prs/references/merging-main.md#merge-main-first`), and
+- **Probe.** For each pair of the plan's open pull requests on one fact, the review runs on their
+  trial merge, `git worktree add --detach <dir> <one head> && git -C <dir> merge <other head>`, with
+  an identity by `git -c` where git has none, in a complete clone
+  (`aidd:shipping-prs/references/commits-and-prs.md#deepen-a-shallow-clone`) and each having taken
+  `main` first (`aidd:shipping-prs/references/merging-main.md#merge-main-first`), and
   `git -C <dir> rev-list --parents -n1 HEAD` lists both heads.
 
 ## Assign no version ahead of the merge in a plan of several pull requests

@@ -14,8 +14,9 @@ cost where it has one.
    in a rule a design document states, and what the work grows with under it
    (`aidd:designing-code/references/design-rules.md#bound-the-product`). A limit the change moves
    re-measures what its comments state.
-2. Hold each limit at N and N+1 by lowering it by one at each site, and bound what a server or a
-   caller sizes
+2. Hold each limit at N and N+1 by lowering it by one at each site applying it, never where it is
+   declared (`aidd:verifying-changes/references/tests-that-bite.md#lower-a-bound-where-it-applies`),
+   and bound what a server or a caller sizes
    (`aidd:designing-code/references/design-rules.md#bound-what-callers-and-servers-size`).
 3. Build the shapes that grow the work fastest, deep, wide, cyclic, aliased and chained across
    inputs, and run them on both trees. A crash or exhaustion on the head that `main` survives is an

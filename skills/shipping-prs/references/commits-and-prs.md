@@ -62,6 +62,19 @@ rule here yields to the repository's own.
   reviewer settled the clash unaided (dexpace/morphic#1387, dexpace/morphic#1557).
 - **Probe.** The artifact grep with that pattern prints no hit but on a commit the body names.
 
+## Leave a generated-with line the client appends to every write, and tell the maintainer
+`client-appended-line-stays`
+
+- **Rule.** Where the tool posting to GitHub appends a generated-with line to each body or comment
+  it writes, that line stays, whatever
+  `references/commits-and-prs.md#attribution-is-the-repositorys-call` finds: rewriting the body only
+  appends it again. Tell the maintainer, who can delete it in the web interface. An edit of a
+  fetched body drops the appended lines before its greps and its send, or they add up.
+- **Why.** A body sent from a file the artifact grep found clean was stored ending in such a line,
+  so the repository's rule could not be met (dexpace/morphic#2542).
+- **Probe.** After a write, `diff` the body fetched back with the file sent: only the appended lines
+  differ.
+
 ## Mark a change that breaks callers outside the repository
 `breaking-change-marked`
 
@@ -150,34 +163,48 @@ rule here yields to the repository's own.
 `edit-pr-body-from-live-copy`
 
 - **Rule.** Build an edited body from the live one, not a local draft, after fetching the branch to
-  see who else works on it. Fetch it with `gh pr view <N> --json body --template '{{.body}}'`,
-  which adds no newline, and send it behind
-  `references/commits-and-prs.md#send-only-what-the-fetch-produced` with
-  `gh api -X PATCH 'repos/{owner}/{repo}/pulls/<N>' -F body=@<file>`, not `--input`, which sends
-  the file as the request. Anchor a scripted edit on the text as written, line breaks included, and
-  stop when an anchor is absent.
+  see who else works on it. Fetch it with
+  `gh api 'repos/{owner}/{repo}/pulls/<N>' --template '{{with .body}}{{.}}{{end}}'`, which adds no
+  newline, and send it behind `references/commits-and-prs.md#send-only-what-the-fetch-produced` with
+  `gh api -X PATCH 'repos/{owner}/{repo}/pulls/<N>' -F body=@<file>`, not `--input`, which sends the
+  file as the request. Anchor a scripted edit on the text as written, line breaks included, and stop
+  when an anchor is absent.
 - **Why.** A body rebuilt from a stale draft erased another author's rewrite
   (dexpace/morphic#1143), and `gh pr edit` applied a body and never exited (dexpace/morphic#724).
   `--jq .body` appends a newline, so each edit added a blank line (dexpace/morphic#1143).
-- **Probe.** Fetch it back the same way and `cmp` it with the file sent.
+- **Probe.** Fetch it back the same way and `cmp` it with the file sent, bar the lines
+  `references/commits-and-prs.md#client-appended-line-stays` names.
 
 ## State the head in a PR body, and each fix in its commit
 `body-states-the-head`
 
 - **Rule.** A PR body states the head: its summary, what was tested and what breaks as they now
-  hold, rewritten in place when a commit changes what they say. What a review fixed is told in the
-  commits that fixed it, never appended to the body as a log.
+  hold, rewritten in place when a commit changes what they say, and a sentence about CI as
+  `references/commits-and-prs.md#ci-sentence-names-the-heads-run` says. What a review fixed is told
+  in the commits that fixed it, never appended to the body as a log.
 - **Why.** A body gained a paragraph per review round saying what it fixed, which each later
   round's reader re-read and re-checked against the tree (dexpace/morphic#1530).
 - **Probe.** Read `gh pr view <N> --json body --jq .body`: each sentence holds of the head, and none
   tells what an earlier commit changed, bar one naming that commit.
+
+## State CI's result in a body once the head's own run has concluded
+`ci-sentence-names-the-heads-run`
+
+- **Rule.** A body sentence about CI names the head and its run's conclusion, written once that run
+  has concluded. An edit made as its push lands meets a run just started, so it states the local
+  run alone, at its commit; the author comes back once the head's run has concluded and edits the
+  sentence from the live copy (`references/commits-and-prs.md#edit-pr-body-from-live-copy`).
+- **Why.** A body last edited 15 seconds after its head's run started still named the head before's
+  run once the head's own had passed (dexpace/morphic#2518).
+- **Probe.** The head by `gh api 'repos/{owner}/{repo}/pulls/<N>' --jq .head.sha`, its run by
+  `gh run list --commit <head>`: each sentence about CI names that head and that conclusion.
 
 ## Send only a body the fetch produced
 `send-only-what-the-fetch-produced`
 
 - **Rule.** Gate a body's send on its fetch in one command, keeping the fetched copy to restore
   from: a failed fetch leaves an empty or partial file, and sending it replaces the description.
-  `f=$(mktemp) && gh pr view <N> --json body --template '{{.body}}' > "$f" && test -s "$f" && cp "$f" "$f.orig" && <edit "$f"> && gh api -X PATCH 'repos/{owner}/{repo}/pulls/<N>' -F body=@"$f"`.
+  `f=$(mktemp) && gh api 'repos/{owner}/{repo}/pulls/<N>' --template '{{with .body}}{{.}}{{end}}' > "$f" && test -s "$f" && cp "$f" "$f.orig" && <edit "$f"> && gh api -X PATCH 'repos/{owner}/{repo}/pulls/<N>' -F body=@"$f"`.
 - **Why.** A timed-out fetch left an empty file that a send outside the `&&` chain put on a PR
   (dexpace/morphic#1322), and a fetch from a removed worktree wrote one (dexpace/morphic#1219).
 - **Probe.** With `<N>` set to 0, the command stops at the fetch and sends nothing.
@@ -221,18 +248,21 @@ rule here yields to the repository's own.
   the head.
 - **Why.** A wait for a PR's checks ran nine minutes after another PR landed a conflicting edit,
   with no run to wait for (dexpace/morphic#1210).
-- **Probe.** `gh pr view <N> --json mergeable,statusCheckRollup --jq '{m:.mergeable,n:(.statusCheckRollup|length)}'`.
+- **Probe.** `gh pr view <N> --json mergeable,statusCheckRollup --jq '{m:.mergeable,n:(.statusCheckRollup|length)}'`,
+  or over REST `mergeable` by `references/github-rest.md#gh-pr-fields-in-rest` and the checks by
+  `references/github-rest.md#gh-checks-in-rest`.
 
-## Read a CI job's log with `gh run view`, and check its size
+## Read a CI job's log with `gh run view`, and check its exit and size
 `read-a-ci-jobs-log`
 
 - **Rule.** Read a job's log with `gh run view <run> --log --job <job>`, the job's id from
-  `gh run view <run> --json jobs`, and check the size of what a redirect wrote: the REST read,
-  `gh api 'repos/{owner}/{repo}/actions/jobs/<job>/logs'`, exits 1 and writes nothing without
-  `--allow-escape-sequences`, so a count over its file reads as a real zero. While the run goes on,
-  only that read, with the flag, returns a finished job's log.
+  `gh run view <run> --json jobs`. While the run goes on, only
+  `gh api 'repos/{owner}/{repo}/actions/jobs/<job>/logs'` returns a finished job's log. Over a log
+  holding escape sequences, gh 2.102.1 exits 1 there, writing nothing, without
+  `--allow-escape-sequences`, a flag gh 2.89.0 refuses as unknown. Check each read's exit and size:
+  a count over an empty file reads as a real zero.
 - **Why.** The obvious command wrote 0 bytes to its file, and mid-run `gh run view` refused a
-  finished job's log (dexpace/morphic#1602).
+  finished job's log (dexpace/morphic#1602). gh 2.89.0 failed on the flag (dexpace/morphic#2543).
 - **Probe.** `gh run view <run> --log --job <job> | wc -c` prints more than 0.
 
 ## Re-read the prose when a review changes the design

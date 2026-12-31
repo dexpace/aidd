@@ -156,16 +156,16 @@ names a repository's work, it gives what a run on go1.27.5 showed.
 
 - **Rule.** For `aidd:designing-code/references/design-rules.md#functional-core` and
   `aidd:designing-code/references/design-rules.md#function-over-a-type-is-its-method`, count a
-  type's methods by receiver, a generic receiver included, and list the same-package functions
-  taking the type or its pointer as any parameter, over production files; read each function listed
-  for a field read. The second grep misses a signature wrapping, or holding a parenthesis, before
-  the type.
+  type's methods by receiver, a generic receiver included, and list the same-package functions and
+  other types' methods taking the type or its pointer as any parameter, over production files; read
+  each one listed for a field read. The second grep also lists the type's own methods taking it,
+  counted already, and misses a signature wrapping, or holding a parenthesis, before the type.
 - **Why.** A count by first parameter is evaded by reordering parameters, and missed 34 of the 40
   functions taking one type, 28 of them after the context parameter (dexpace/morphic#2377).
 - **Probe.** `git grep -hE '^func \(([[:alnum:]_]+ )?\*?<Type>(\[[^]]*\])?\) ' -- ':(glob)<dir>/*.go' ':!*_test.go' | wc -l`
   counts methods;
-  `git grep -hE '^func [[:alnum:]_]+(\[[^]]*\])?\(([^()]*[ ,])?\*?<Type>(\[[^]]*\])?[,)]' -- ':(glob)<dir>/*.go' ':!*_test.go'`
-  lists functions.
+  `git grep -hE '^func (\([^()]*\) )?[[:alnum:]_]+(\[.*\])?\(([^()]*[ ,])?(\.\.\.)?\*?<Type>(\[.*\])?[,)]' -- ':(glob)<dir>/*.go' ':!*_test.go'`
+  lists the rest.
 
 ## List a Go function's calls and a context's reads by call graph, never a line grep
 `calls-listed-by-callgraph`

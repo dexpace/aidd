@@ -13,4 +13,4 @@ Where a lesson written into a tracking issue, a plan or a handoff goes, and when
   dexpace/morphic#2098 changed decisions inside their builds, which dexpace/morphic#1918's had been
   told not to do (dexpace/morphic#1918, dexpace/morphic#2297).
 - **Probe.** Each bullet under the record's lessons heading names a rule key or an issue
-  (`gh issue view <N> --json body --template '{{.body}}'`).
+  (`gh api 'repos/{owner}/{repo}/issues/<N>' --jq .body`).

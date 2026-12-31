@@ -158,11 +158,24 @@ hold so that the plant has something to redden.
 - **Rule.** A cap, depth bound, budget or threshold needs cases at the limit, one below and one
   above, comparing the whole output and asserting the charged amount where a bound charges. Assert
   that the production constructor wires the constant. Plant "lowered by one" at each site
-  separately, on the arithmetic rather than through a type that clamps it. Name in the PR any
-  constant past test scale.
+  separately (`references/tests-that-bite.md#lower-a-bound-where-it-applies`), on the arithmetic
+  rather than through a type that clamps it. Name in the PR any constant past test scale.
 - **Why.** Off-by-one mutants passed tests placed a level past the bound; ten bound sites survived
   on `main` because their tests used budgets far from the edge; a limit constructor clamps -1 to
   zero, so planting through it changed nothing (dexpace/morphic#340, dexpace/morphic#1140).
+
+## Plant a bound lowered by one where it is applied, never where it is declared
+`lower-a-bound-where-it-applies`
+
+- **Rule.** Plant "lowered by one" where the bound is applied, never at its declaration: a test
+  sizing its input and its expectation from the constant moves with that plant and stays green. A
+  test asserting the bound's value as a literal catches a changed constant, which one reading the
+  constant cannot. Where the bound is slack, plant also at the tightest value that still holds.
+- **Why.** A limit on listed lines, lowered where it was declared, passed the test reading it, and
+  lowered in the call applying it failed; a slack bound of 256 passed at 255
+  (dexpace/morphic#2474).
+- **Probe.** Lower the constant, then restore it and lower its use: a test that holds the bound
+  fails on the second, whatever it does on the first.
 
 ## Raise a time limit's outcome through a seam, not a real timeout
 `limit-outcome-through-a-seam`
@@ -271,8 +284,9 @@ hold so that the plant has something to redden.
 
 - **Rule.** Before writing a test to reach a fallback, catch or guard, name an input through the
   public API that takes it and changes the result. Where no input changes the result, delete the
-  branch, bar one `aidd:reviewing-prs/references/testing.md#guard-no-input-observes` keeps: a
-  coverage floor is met by behaviour, not by visiting lines no caller reaches.
+  branch, bar one `aidd:reviewing-prs/references/testing.md#guard-no-input-observes` or
+  `aidd:reviewing-prs/references/testing.md#guard-a-binding-rule-requires` keeps: a coverage floor
+  is met by behaviour, not by visiting lines no caller reaches.
 - **Why.** A test reached a fallback formatter that throws whenever the primary throws, "for
   coverage"; a handler closed a response its caller never passes on failure; a buffer's grow kept
   an arm its one caller never took (dexpace/java-sdk#379, dexpace/java-sdk#389,
