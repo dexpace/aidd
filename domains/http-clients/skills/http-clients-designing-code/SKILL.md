@@ -39,9 +39,10 @@ origin** is the scheme, host and port of the first request, before any redirect 
 | text encoded into a body, or decoded from one | `references/design-rules.md#charset-from-the-media-type` |
 | a body written through a pipe or a native client's sink | `references/design-rules.md#body-write-failure-aborts` |
 | a path that may send a request again (a retry, a redirect, an authentication replay, a next page, a fallback) | `references/design-rules.md#one-shot-body-written-once` |
+| a wait or a count a server names | clamp it before converting or multiplying it (`aidd:designing-code/references/boundaries.md#outside-numbers-cannot-overflow`) |
 | a parser, preview or wrapper over a response's stream | `references/design-rules.md#no-read-ahead-on-a-live-source` |
 | an exit from code holding a response | `aidd:designing-code/references/boundaries.md#close-what-you-abandon` |
-| an iterable or stream over pages, responses or events | `aidd:designing-code/references/boundaries.md#views-release-on-every-exit` |
+| a loop, iterable or stream over pages, responses or events | `aidd:designing-code/references/boundaries.md#views-release-on-every-exit`; end at a link seen before (`aidd:designing-code/references/design-rules.md#bound-what-callers-and-servers-size`) |
 | a request to a URL a response supplied | `references/design-rules.md#credentials-stay-with-the-seed-origin`, `references/design-rules.md#redirect-safety-at-the-choke-point` |
 | a check or header rule every request needs | `references/design-rules.md#redirect-safety-at-the-choke-point` |
 | an adapter over a third-party HTTP client | `aidd:designing-code/references/deciding-once.md#native-defaults-pinned`, `aidd:designing-code/references/boundaries.md#failures-surface-as-the-declared-type` |

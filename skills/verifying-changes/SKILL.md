@@ -5,9 +5,9 @@ description: Use when writing or changing a test, a verifier, a lint or architec
 
 # Verifying changes
 
-A result holds only when something outside could disagree: a planted defect, a probe, a run of the
-default branch, another order or thread. The repository's own `CLAUDE.md`, `AGENTS.md` and skills
-come first; where it enables them, `go-verifying-changes`, `jvm-verifying-changes` and
+A result holds only when something outside could disagree: a planted defect, a probe, a run of
+`main`, the default branch, another order or thread. The repository's own `CLAUDE.md`, `AGENTS.md`
+and skills come first; where it enables them, `go-verifying-changes`, `jvm-verifying-changes` and
 `language-tooling-verifying-changes` add their own probes.
 
 ## Terms
@@ -15,22 +15,23 @@ come first; where it enables them, `go-verifying-changes`, `jvm-verifying-change
 To **plant** is to put a defect in on purpose, to see whether a test notices (mutation testing). The
 planted build is a **mutant**, which a failing test **kills**; otherwise it **survives**. A
 **control** is a run whose answer is known beforehand, an **oracle** decides whether an output is
-right, and a **golden** is a committed expected output. `main` is the default branch.
+right, and a **golden** is a committed expected output.
 
 ## What the repository supplies
 
-- `<gate>`: the command CI runs. Without one named, read it from the CI configuration.
-- `<test one>`: its command running one test. Without one, the test runner's own filter.
-- `<differential>`: its tool comparing two builds over many inputs. Without one, run both builds on
-  the changed input and `diff` the outputs.
+- `<gate>`: the command CI runs. Without one named, what CI's configuration runs.
+- `<test one>`: its command running one test. Without one, the runner's filter.
+- `<differential>`: its tool comparing two builds over many inputs. Without one, `diff` both builds'
+  outputs on the changed input.
 
 ## How much to verify
 
 | The change | Verify |
 |---|---|
 | only prose | each claim and command it states |
+| a fix | the same defect in every file and spelling, fixed at the state's owner (`references/sweep-every-site.md#fix-at-the-invariants-owner`) or named as left (`references/sweep-every-site.md#sweep-every-site-of-the-mechanism`) |
 | behaviour | a test that fails without it, a plant per new branch, then `<gate>` |
-| shared, concurrent, security or money code | the same, and every row below that it touches |
+| shared, concurrent, security or money code | the same, and each row below it touches |
 
 ## Claim → probe
 
@@ -43,13 +44,12 @@ right, and a **golden** is a committed expected output. `main` is the default br
 | thread-safe | a test failing with the lock removed, at a measured rate (`references/mutation.md#kill-rate-for-a-scheduled-detector`) |
 | cancellation honoured | `references/claims.md#cancellation-gaps` |
 | no network reached | `references/claims.md#no-network-through-a-logging-proxy` |
-| an input is accepted or refused | run that literal input; read the output and every error |
-| a count, size or cost | derive it with a command and name the revision |
+| an input is accepted or refused | run that literal input, reading the output and every error |
+| a count, size or cost | derive it by a command, naming the revision |
 | done | `references/toolchain.md#build-before-done` |
 
 Before trusting "identical" or "none found", print what ran
-(`references/differentials.md#validate-the-instrument-first`). A fix goes to the type owning the
-broken state (`references/sweep-every-site.md#fix-at-the-invariants-owner`).
+(`references/differentials.md#validate-the-instrument-first`).
 
 ## References
 
