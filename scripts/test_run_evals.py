@@ -89,7 +89,8 @@ class Tool:
                 events += [{"type": "user", "message": {"content": [
                     {"type": "tool_result", "is_error": e, "content": text}]}}
                     for e, text in r.get("answers", [])]
-                events += [{"type": "user", "message": {"content": "A prompt."}}]
+                events += [{"type": "user", "message": {"content": "A prompt."}},
+                           {"type": "system", "subtype": "permission_denied", "message": "No."}]
                 trace = kept / "out/trace.jsonl"
                 trace.write_text("".join(json.dumps(e) + "\n" for e in events))
                 if home.parent.name == "sealed":

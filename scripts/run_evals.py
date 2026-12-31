@@ -280,7 +280,8 @@ def transcript(path: Path) -> tuple[list[str], str | None, str | None]:
             continue
         if event.get("type") == "system" and event.get("subtype") == "init":
             model, version = event.get("model"), event.get("claude_code_version")
-        content = (event.get("message") or {}).get("content")
+        message = event.get("message")  # Text, in an event that says a permission was denied.
+        content = message.get("content") if isinstance(message, dict) else None
         for block in content if isinstance(content, list) else []:
             if block.get("type") == "tool_use" and block.get("name") == "Skill":
                 skills.append(block["input"].get("skill", "?"))
