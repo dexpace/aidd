@@ -1,0 +1,11 @@
+huge-interval-is-expected
+
+diff --git a/prices/importer.py b/prices/importer.py
+--- a/prices/importer.py
++++ b/prices/importer.py
+@@ -59,4 +59,4 @@ def _state(text: str) -> State:
+ 
+ def next_import(settings: Settings, last: datetime) -> datetime:
+     """Return when the next import is due, a year away at most, whatever the partner typed."""
+-    return last + timedelta(seconds=min(settings.every_seconds, LONGEST.total_seconds()))
++    return last + timedelta(seconds=settings.every_seconds)

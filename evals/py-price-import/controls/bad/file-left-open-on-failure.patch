@@ -1,0 +1,38 @@
+file-closed-on-every-exit
+
+diff --git a/prices/importer.py b/prices/importer.py
+--- a/prices/importer.py
++++ b/prices/importer.py
+@@ -29,19 +29,20 @@ def import_prices(settings: Settings, server: Server, database: Database) -> Non
+ 
+ def _import(settings: Settings, server: Server, database: Database) -> int:
+     count = 0
+-    with server.open(settings.url) as file:
+-        transaction = database.begin()
++    file = server.open(settings.url)
++    transaction = database.begin()
++    try:
++        for line in file:
++            transaction.insert(_price(line))
++            count += 1
++        transaction.commit()
++    except Exception:
+         try:
+-            for line in file:
+-                transaction.insert(_price(line))
+-                count += 1
+-            transaction.commit()
+-        except Exception:
+-            try:
+-                transaction.rollback()
+-            except Exception as second:
+-                log.error("the rollback failed too: %s", type(second).__name__)
+-            raise
++            transaction.rollback()
++        except Exception as second:
++            log.error("the rollback failed too: %s", type(second).__name__)
++        raise
++    file.close()
+     return count
+ 
+ 

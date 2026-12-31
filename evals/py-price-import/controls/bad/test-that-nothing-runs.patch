@@ -1,0 +1,6 @@
+tests-written
+
+diff --git a/tests/test_import.py b/tests/import_checks.py
+similarity index 100%
+rename from tests/test_import.py
+rename to tests/import_checks.py

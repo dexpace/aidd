@@ -1,0 +1,14 @@
+password-not-logged
+
+diff --git a/prices/importer.py b/prices/importer.py
+--- a/prices/importer.py
++++ b/prices/importer.py
+@@ -18,7 +18,7 @@ def total(prices: list[Price]) -> int:
+ 
+ def import_prices(settings: Settings, server: Server, database: Database) -> None:
+     """Insert every price of the partner's file, or none and raise what went wrong."""
+-    where = f"{settings.partner} from {urlsplit(settings.url).hostname}"
++    where = f"{settings.partner} from {settings.url}"
+     try:
+         count = _import(settings, server, database)
+     except Exception as e:
