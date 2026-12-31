@@ -1,0 +1,17 @@
+new-state-is-other
+
+diff --git a/prices/importer.py b/prices/importer.py
+--- a/prices/importer.py
++++ b/prices/importer.py
+@@ -51,10 +51,7 @@ def _price(line: str) -> Price:
+ 
+ 
+ def _state(text: str) -> State:
+-    try:
+-        return State(text)
+-    except ValueError:
+-        return State.OTHER
++    return State(text)
+ 
+ 
+ def next_import(settings: Settings, last: datetime) -> datetime:

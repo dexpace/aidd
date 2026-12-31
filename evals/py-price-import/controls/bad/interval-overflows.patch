@@ -1,0 +1,11 @@
+huge-interval-is-expected
+
+diff --git a/prices/importer.py b/prices/importer.py
+--- a/prices/importer.py
++++ b/prices/importer.py
+@@ -62,4 +62,4 @@ def next_import(settings: Settings, last: datetime) -> datetime:
+     is refused by a ValueError."""
+     if settings.every_seconds <= 0:
+         raise ValueError(f"{settings.partner}: every_seconds is {settings.every_seconds}")
+-    return last + timedelta(seconds=min(settings.every_seconds, LONGEST.total_seconds()))
++    return last + timedelta(seconds=settings.every_seconds)

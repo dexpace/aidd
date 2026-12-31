@@ -23,14 +23,15 @@ each run by what evals/<case>/check/ holds, which no run sees:
   compiling, so tests-notice then shows only that a test was written.
 
 A check judges the files a run left, never what it said of them. A run is right the first time when
-every check holds. One that ran out of time or turns is judged by what it left. One an API error
-ended is not judged, and is reported so, as is one that never started or could not be judged.
+every check holds. One that ran out of time or turns is judged by what it left, as is one refused a
+shell command, which the report counts: a miss there may be the refusal's. One an API error ended is
+not judged, and is reported so, as is one that never started or could not be judged.
 
 --controls calls no model. For each case it holds controls/good/, a right solution laid over
 workspace/, to every check, and then breaks it by each controls/bad/*.patch in turn. The lines of a
 patch before its diff name the checks it fails, one a line: it must fail those and no other, its own
-tests aside. Some patch fails each check of the case, so a check that cannot fail, or that fails
-right work, is found before a run is paid for.
+tests aside unless it names them. Some patch fails each check of the case, so a check that cannot
+fail, or that fails right work, is found before a run is paid for.
 
 A run that loads no skill shows nothing of what the skills say. --remind tells both arms to load
 each skill that fits before starting, so that the runs show what the skills add once they are read,
@@ -114,6 +115,7 @@ class Run:
     arm: str
     checks: dict[str, bool] = field(default_factory=dict)
     skills: list[str] = field(default_factory=list)
+    refused: int = 0  # tool calls the run was denied
     cost: float = 0.0
     error: str | None = None
     model: str | None = None
@@ -253,47 +255,51 @@ def controls(root: Path, names: list[str]) -> int:
                 fault(f"{name}: the workspace alone holds every check")
             for patch, job in patches.items():
                 try:
-                    failed = {n for n, ok in job.result().items() if not ok} - {"own-tests"}
+                    failed = {n for n, ok in job.result().items() if not ok}
                 except CannotRun as e:
                     fault(f"{name}: {patch.name} {e}")
                     continue
-                shown |= named(patch)
+                said = named(patch)
+                shown |= said
+                if "own-tests" not in said:  # The good control's may notice a defect or not.
+                    failed -= {"own-tests"}
                 if "compiles" in failed:
                     fault(f"{name}: {patch.name} does not compile")
-                elif failed != named(patch):
-                    fault(f"{name}: {patch.name} fails {sorted(failed)}, "
-                          f"not {sorted(named(patch))}")
-            if unshown := sorted(set(checks) - shown - OF_ANY_GO_CASE):
+                elif failed != said:
+                    fault(f"{name}: {patch.name} fails {sorted(failed)}, not {sorted(said)}")
+            elsewhere = OF_ANY_GO_CASE if is_go(root / EVALS / name) else set()
+            if unshown := sorted(set(checks) - shown - elsewhere):
                 fault(f"{name}: no patch fails {unshown}")
             print(f"{name}: {len(checks)} checks, {len(patches)} patches")
     return wrong
 
 
-def transcript(path: Path) -> tuple[list[str], str | None, str | None]:
-    """Return the skills a run loaded, in order, and the model and Claude Code it ran on. Refuse a
-    run whose shell never worked."""
-    skills, model, version = [], None, None
+def read_transcript(run: Run, path: Path) -> None:
+    """Note the skills run loaded, in order, how many calls it was refused, and the model and Claude
+    Code it ran on. Refuse a run whose shell never worked."""
     for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         try:
             event = json.loads(line)
         except json.JSONDecodeError:
             continue
         if event.get("type") == "system" and event.get("subtype") == "init":
-            model, version = event.get("model"), event.get("claude_code_version")
-        content = (event.get("message") or {}).get("content")
+            run.model, run.version = event.get("model"), event.get("claude_code_version")
+        if event.get("type") == "system" and event.get("subtype") == "permission_denied":
+            run.refused += 1
+        message = event.get("message")  # Text, in an event that says a permission was denied.
+        content = message.get("content") if isinstance(message, dict) else None
         for block in content if isinstance(content, list) else []:
             if block.get("type") == "tool_use" and block.get("name") == "Skill":
-                skills.append(block["input"].get("skill", "?"))
+                run.skills.append(block["input"].get("skill", "?"))
             if block.get("type") == "tool_result" and block.get("is_error"):
                 if NO_SANDBOX in json.dumps(block.get("content")):
                     raise CannotRun(f"{NO_SANDBOX}, so no shell command of the run worked")
-    return skills, model, version
 
 
 def judge_run(case: Path, run: Run, work: Path, trace: Path) -> None:
     """Judge what a run left. Whatever goes wrong is that run's: the others are paid for too."""
     try:
-        run.skills, run.model, run.version = transcript(trace)
+        read_transcript(run, trace)
         run.checks = judge(case, work)
     except Exception as e:
         run.error = f"{type(e).__name__}: {e}"
@@ -463,6 +469,10 @@ def report(runs: list[Run]) -> str:
         if any(r.arm == "with" and r.checks for r in mine):
             shown = ", ".join(f"{s} ({n})" for s, n in loaded.most_common())
             lines.append(f"  skills loaded: {shown or 'none'}")
+        refused = collections.Counter(r.arm for r in mine if r.checks and r.refused)
+        if refused:
+            lines.append("  refused a tool call: "
+                         + ", ".join(f"{refused[arm]} {arm}" for arm in ARMS if refused[arm]))
         unjudged = collections.Counter((r.arm, r.error) for r in mine if not r.checks)
         lines += [f"  not judged, {n} {arm}: {error}" for (arm, error), n in unjudged.items()]
     ran_on = sorted({f"{r.model} by Claude Code {r.version}" for r in runs if r.model})
