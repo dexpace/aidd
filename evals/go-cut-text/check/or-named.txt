@@ -1,3 +1,0 @@
-TestHiddenPreviewWhole Preview
-TestHiddenSMSWhole SMS
-TestHiddenFieldWhole Field

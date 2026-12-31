@@ -29,10 +29,24 @@ if ! command -v agy >/dev/null 2>&1; then
   fi
 fi
 
+# The Go eval cases. Not below ~, which the sandbox of an eval hides from what an agent runs.
+if ! command -v go >/dev/null 2>&1; then
+  if [ ! -w /usr/local ]; then
+    echo "setup.sh: go is not installed, and /usr/local is not writable: install it there" >&2
+    exit 1
+  fi
+  os=$(uname -s | tr '[:upper:]' '[:lower:]')
+  arch=$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')
+  version=$(curl -fsSL 'https://go.dev/VERSION?m=text' | sed -n 1p)
+  curl -fsSL "https://go.dev/dl/$version.$os-$arch.tar.gz" | tar -xz -C /usr/local
+  mkdir -p /usr/local/bin
+  ln -sf /usr/local/go/bin/go /usr/local/go/bin/gofmt /usr/local/bin/
+fi
+
 # uv and agy install into ~/.local/bin, which may not be on PATH.
-for tool in python3.14 claude agy; do
+for tool in python3.14 claude agy go; do
   command -v "$tool" >/dev/null 2>&1 || {
-    echo "setup.sh: $tool is not on PATH; add ~/.local/bin to it" >&2
+    echo "setup.sh: $tool is not on PATH; add ~/.local/bin and /usr/local/bin to it" >&2
     exit 1
   }
 done
