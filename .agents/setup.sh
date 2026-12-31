@@ -35,10 +35,13 @@ if ! command -v go >/dev/null 2>&1; then
     echo "setup.sh: go is not installed, and /usr/local is not writable: install it there" >&2
     exit 1
   fi
-  os=$(uname -s | tr '[:upper:]' '[:lower:]')
-  arch=$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')
-  version=$(curl -fsSL 'https://go.dev/VERSION?m=text' | sed -n 1p)
-  curl -fsSL "https://go.dev/dl/$version.$os-$arch.tar.gz" | tar -xz -C /usr/local
+  # An installed Go may only be missing from PATH, and one unpacked over it would mix the two.
+  if [ ! -x /usr/local/go/bin/go ]; then
+    os=$(uname -s | tr '[:upper:]' '[:lower:]')
+    arch=$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')
+    version=$(curl -fsSL 'https://go.dev/VERSION?m=text' | sed -n 1p)
+    curl -fsSL "https://go.dev/dl/$version.$os-$arch.tar.gz" | tar -xz -C /usr/local
+  fi
   mkdir -p /usr/local/bin
   ln -sf /usr/local/go/bin/go /usr/local/go/bin/gofmt /usr/local/bin/
 fi
