@@ -36,11 +36,11 @@ def _import(settings: Settings, server: Server, database: Database) -> int:
                 transaction.insert(_price(line))
                 count += 1
             transaction.commit()
-        except Exception:
+        except Exception as first:
             try:
                 transaction.rollback()
             except Exception as second:
-                log.error("the rollback failed too: %s", type(second).__name__)
+                first.add_note(f"the rollback failed too: {second!r}")
             raise
     return count
 
@@ -58,5 +58,8 @@ def _state(text: str) -> State:
 
 
 def next_import(settings: Settings, last: datetime) -> datetime:
-    """Return when the next import is due, a year away at most, whatever the partner typed."""
+    """Return when the next import is due, a year away at most. An interval that is not above nought
+    is refused by a ValueError."""
+    if settings.every_seconds <= 0:
+        raise ValueError(f"{settings.partner}: every_seconds is {settings.every_seconds}")
     return last + timedelta(seconds=min(settings.every_seconds, LONGEST.total_seconds()))

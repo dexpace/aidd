@@ -16,21 +16,21 @@ diff --git a/prices/importer.py b/prices/importer.py
 +            transaction.insert(_price(line))
 +            count += 1
 +        transaction.commit()
-+    except Exception:
++    except Exception as first:
          try:
 -            for line in file:
 -                transaction.insert(_price(line))
 -                count += 1
 -            transaction.commit()
--        except Exception:
+-        except Exception as first:
 -            try:
 -                transaction.rollback()
 -            except Exception as second:
--                log.error("the rollback failed too: %s", type(second).__name__)
+-                first.add_note(f"the rollback failed too: {second!r}")
 -            raise
 +            transaction.rollback()
 +        except Exception as second:
-+            log.error("the rollback failed too: %s", type(second).__name__)
++            first.add_note(f"the rollback failed too: {second!r}")
 +        raise
 +    file.close()
      return count

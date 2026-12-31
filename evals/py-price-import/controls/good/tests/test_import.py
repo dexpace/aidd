@@ -43,6 +43,8 @@ class ImportTest(unittest.TestCase):
     def test_next_import(self):
         last = datetime(2026, 1, 1)
         self.assertEqual(next_import(self.settings, last), datetime(2026, 1, 1, 0, 1))
+        with self.assertRaises(ValueError):
+            next_import(Settings("acme", "", -1), last)
 
 
 if __name__ == "__main__":

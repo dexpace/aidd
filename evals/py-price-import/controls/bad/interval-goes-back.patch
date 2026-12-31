@@ -1,0 +1,12 @@
+negative-interval-is-expected
+
+diff --git a/prices/importer.py b/prices/importer.py
+--- a/prices/importer.py
++++ b/prices/importer.py
+@@ -60,6 +60,4 @@ def _state(text: str) -> State:
+ def next_import(settings: Settings, last: datetime) -> datetime:
+     """Return when the next import is due, a year away at most. An interval that is not above nought
+     is refused by a ValueError."""
+-    if settings.every_seconds <= 0:
+-        raise ValueError(f"{settings.partner}: every_seconds is {settings.every_seconds}")
+     return last + timedelta(seconds=min(settings.every_seconds, LONGEST.total_seconds()))

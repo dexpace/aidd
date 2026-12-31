@@ -3,7 +3,15 @@ password-not-logged
 diff --git a/prices/importer.py b/prices/importer.py
 --- a/prices/importer.py
 +++ b/prices/importer.py
-@@ -18,7 +18,7 @@ def total(prices: list[Price]) -> int:
+@@ -2,7 +2,6 @@
+ 
+ import logging
+ from datetime import datetime, timedelta
+-from urllib.parse import urlsplit
+ 
+ from prices.model import Database, Price, Server, Settings, State
+ 
+@@ -18,7 +17,7 @@ def total(prices: list[Price]) -> int:
  
  def import_prices(settings: Settings, server: Server, database: Database) -> None:
      """Insert every price of the partner's file, or none and raise what went wrong."""

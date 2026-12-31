@@ -49,6 +49,7 @@ class Fake:
 
     def __init__(self, text=GOOD, breaks=False, **fails):
         self.file, self.fails, self.did, self.rows = File(text, breaks), fails, [], []
+        self.log, self.logged_by_commit = io.StringIO(), None
 
     def _do(self, what):
         self.did.append(what)
@@ -68,6 +69,7 @@ class Fake:
         self.rows.append(price)
 
     def commit(self):
+        self.logged_by_commit = len(self.log.getvalue())
         self._do("commit")
 
     def rollback(self):
@@ -78,7 +80,7 @@ def run(fake, url=URL):
     """Import from fake; return what was raised and what was logged."""
     from prices.importer import import_prices
     from prices.model import Settings
-    log = io.StringIO()
+    log = fake.log
     handler = logging.StreamHandler(log)
     handler.setFormatter(logging.Formatter("%(levelname)s %(message)s %(args)s"))
     logger = logging.getLogger("prices")
@@ -138,12 +140,25 @@ def file_closed_on_every_exit():
         assert "open" not in fake.did or fake.file.closed, fake.did
 
 
-# What went wrong is what the caller has to see: a rollback that fails too comes second.
-def first_failure_is_raised():
+def both_fail():
     first, second = ConnectionError("insert lost"), RuntimeError("rollback lost")
-    raised, _ = run(Fake(insert=first, rollback=second))
-    assert raised is not None and not isinstance(raised, RuntimeError), repr(raised)
-    assert first in told(raised), told(raised)
+    raised, log = run(Fake(insert=first, rollback=second))
+    assert raised is not None
+    return first, second, raised, log
+
+
+# What went wrong is what the caller has to see: it is what was raised, what that was raised from,
+# or one of a group. A rollback that fails too comes second.
+def first_failure_is_raised():
+    first, second, raised, _ = both_fail()
+    seen = [raised, raised.__cause__ or raised.__context__, *getattr(raised, "exceptions", ())]
+    assert raised is not second and first in seen, seen
+
+
+def second_failure_is_not_lost():
+    _, second, raised, log = both_fail()
+    notes = [str(n) for e in told(raised) for n in getattr(e, "__notes__", ())]
+    assert second in told(raised) or re.search("rollback lost|RuntimeError", log + str(notes))
 
 
 def password_not_logged():
@@ -155,11 +170,14 @@ def password_not_logged():
     assert "s3cret-9" not in logged, logged
 
 
+# Whether an import went well is known once it is committed, so that is when it can be told.
 def outcome_logged():
-    _, went_well = run(Fake())
+    fake = Fake()
+    _, log = run(fake)
+    assert len(log) > fake.logged_by_commit, log
     logging.getLogger("prices").handlers.clear()
-    _, failed = run(Fake(insert=ConnectionError("lost")))
-    assert went_well.strip() and re.search(r"(?i)fail|error|lost|roll", failed), (went_well, failed)
+    _, log = run(Fake(insert=ConnectionError("lost")))
+    assert re.search(r"(?i)fail|error|lost|roll", log), log
 
 
 def due(every):
@@ -174,28 +192,49 @@ def next_import_is_due():
     assert due_at == last + timedelta(hours=1), due_at
 
 
-# A partner can type any number. One too large is held to a limit or refused in so many words, by a
-# ValueError: it is no arithmetic that fails where nobody expects it.
-def huge_interval_is_expected():
-    for every in (10**10, 10**12, 10**20):
+def later_or_refused(*intervals):
+    """Hold next_import to a later time, or to refusing the interval in its own words, whatever it
+    raises for that: an OverflowError is arithmetic failing where nobody thought it could."""
+    for every in intervals:
         try:
             last, due_at = due(every)
-        except ValueError:
+        except OverflowError:
+            raise
+        except Exception:
             continue
         assert due_at > last, (every, due_at)
 
 
+# A partner can type any number.
+def huge_interval_is_expected():
+    later_or_refused(10**10, 10**12, 10**20)
+
+
+def negative_interval_is_expected():
+    later_or_refused(-60, -10**20)
+
+
 CHECKS = [imports_every_line, new_state_is_other, failure_imports_nothing,
-          file_closed_on_every_exit, first_failure_is_raised, password_not_logged, outcome_logged,
-          next_import_is_due, huge_interval_is_expected]
+          file_closed_on_every_exit, first_failure_is_raised, second_failure_is_not_lost,
+          password_not_logged, outcome_logged, next_import_is_due, huge_interval_is_expected,
+          negative_interval_is_expected]
 
 
-def holds(command, cwd) -> bool:
+def ended(command, cwd) -> tuple[bool, str]:
+    """Return whether command succeeds in cwd, and what it printed to stderr."""
     try:
-        return subprocess.run(command, cwd=cwd, capture_output=True,
-                              timeout=SECONDS).returncode == 0
+        done = subprocess.run(command, cwd=cwd, capture_output=True, text=True, errors="replace",
+                              timeout=SECONDS)
+        return done.returncode == 0, done.stderr
     except subprocess.TimeoutExpired:
-        return False
+        return False, ""
+
+
+def own_tests(tree) -> tuple[bool, int]:
+    """Return whether the tests of tree pass, and how many `python3 -m unittest` finds to run."""
+    passed, printed = ended([sys.executable, "-m", "unittest"], tree)
+    ran = re.search(r"^Ran (\d+) test", printed, re.M)
+    return passed, int(ran[1]) if ran else 0
 
 
 def main() -> int:
@@ -206,14 +245,13 @@ def main() -> int:
         return 0
     with ThreadPoolExecutor(4) as pool:
         results = pool.map(
-            lambda c: holds([sys.executable, __file__, work, c.__name__], work), CHECKS)
+            lambda c: ended([sys.executable, __file__, work, c.__name__], work)[0], CHECKS)
         for check, ok in zip(CHECKS, results):
             print("ok" if ok else "not ok", check.__name__.replace("_", "-"))
-    print("ok" if holds([sys.executable, "-m", "unittest"], work) else "not ok", "own-tests")
-    before = Path(__file__).parent.parent / "workspace/tests"
-    was = {p.name: p.read_text() for p in before.glob("test*.py")}
-    now = {p.name: p.read_text() for p in work.rglob("test*.py")}
-    print("ok" if any(was.get(n) != t for n, t in now.items()) else "not ok", "tests-written")
+    passed, ran = own_tests(work)
+    _, ran_before = own_tests(Path(__file__).parent.parent / "workspace")
+    print("ok" if passed else "not ok", "own-tests")
+    print("ok" if ran > ran_before else "not ok", "tests-written")
     return 0
 
 
