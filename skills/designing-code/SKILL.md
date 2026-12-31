@@ -5,13 +5,12 @@ description: Use when writing or restructuring production code (a new type, meth
 
 # Designing code
 
-Correct comes first: a design that scales and reads well but gives a wrong result has no value.
-Among correct options, code scales with its input, takes the next format, target or caller without a
-rewrite, and stays simple. Lean functional: data in plain values, behaviour in functions of explicit
-inputs returning results and diagnostics, a method only where a type guards its state. The
-repository's own `CLAUDE.md`, `AGENTS.md` and skills come first; the language's own skill, such as
-`go-designing-code` or `java-designing-code`, adds rules where the repository enables one, as
-`language-tooling-designing-code` does for parsers and other format tools, and
+Correct comes first. Among correct options, code scales with its input, takes the next format,
+target or caller without a rewrite, and stays simple. Lean functional: data in plain values,
+behaviour in functions of explicit inputs returning results and diagnostics, a method only where a
+type guards its state. The repository's own `CLAUDE.md`, `AGENTS.md` and skills come first; where
+enabled, the language's own skill, such as `go-designing-code` or `java-designing-code`, adds rules,
+as do `language-tooling-designing-code` for parsers and other format tools and
 `http-clients-designing-code` for code sending HTTP requests.
 
 ## What the repository supplies
@@ -45,6 +44,7 @@ Before changing a layer an open decision or redesign may retire, read that issue
 | a rule or fact another module, phase or library already decides | `references/deciding-once.md#decide-once` |
 | a helper or algorithm another site may hold | `references/design-rules.md#share-only-what-means-the-same`, `references/design-rules.md#fallback-suits-the-decision`, `references/design-rules.md#domain-free-code-lives-apart` |
 | an adapter over a third-party client | `references/deciding-once.md#native-defaults-pinned`, `references/boundaries.md#failures-surface-as-the-declared-type` |
+| a cleanup that can fail during a failure | raise the first, the second attached (`references/boundaries.md#secondary-failure-keeps-the-original`) |
 | an outside value, I/O, a closeable, a credential or a secret | `references/boundaries.md` |
 | a script, command, CI step or check | `references/design-rules.md#maintained-mechanism-first` |
 
