@@ -49,10 +49,11 @@ No `plugin.json` sets `version`, so in Claude Code each commit to `main` is a ne
 repository receives on `claude plugin update` or by auto-update. A `version` would freeze every
 repository on it until someone bumped it.
 
-`scripts/` holds this repository's own tooling, never a skill's, and `tests/probes/` the fixtures
-`scripts/probes.py` runs. `.agents/` sets Antigravity up to work on this repository: `skills.json`
-registers `skills/` and `dexpace/skills/`, which work here follows, and `environment.json` runs
-`setup.sh`, which installs what the checks need, in a remote environment.
+`scripts/` holds this repository's own tooling, never a skill's, `tests/probes/` the fixtures
+`scripts/probes.py` runs, and `evals/` the tasks `scripts/run_evals.py` gives an agent. `.agents/`
+sets Antigravity up to work on this repository: `skills.json` registers `skills/` and
+`dexpace/skills/`, which work here follows, and `environment.json` runs `setup.sh`, which installs
+what the checks need, in a remote environment.
 
 ## Where a skill goes
 
@@ -180,6 +181,7 @@ python3.14 scripts/skills_lint.py
 python3.14 scripts/marketplace.py --check
 python3.14 -m unittest discover -s scripts
 python3.14 scripts/probes.py
+python3.14 scripts/run_evals.py --controls
 claude plugin validate .
 agy plugin validate .
 ```
@@ -193,6 +195,17 @@ tree, and fails a case on a line missing or extra or on anything written to stde
 `python3.14 scripts/probes.py <key>` runs one rule's. A fix to a Probe that listed too much or too
 little adds the case it missed to the rule's fixtures, creating them if the rule has none. A Probe
 whose first code span is no whole command, or holds a placeholder such as `<base>`, takes none.
+
+`evals/<case>/` holds a task whose first attempt a review has found wrong, and what it takes to be
+right. `python3.14 scripts/run_evals.py <case>` gives it to an agent with the plugins `prompt.md`
+names and to one without them, three times each, and judges what each leaves by `check/`, hidden
+from both. Each run costs plan usage or money, so CI runs `--controls` alone, which calls no model:
+a right solution in `controls/good/` holds every check, and a careless one in `controls/bad/` fails
+those `controls/bad.fails` lists. The prompt asks as a person would, naming no skill and no trap. A
+review finding that a rule should have prevented becomes a case, or a check in one, and a change to
+a skill is measured before and after on the cases it should move, with `--remind` where the model
+loads no skill unasked. Read what a run wrote, which `--keep` leaves, before believing a miss, as a
+check can be wrong too. A few runs show only a large difference.
 
 `python3.14 scripts/marketplace.py` rewrites the marketplace's local entries, and each skill's
 scripts run their tests with `python3.14 -m unittest discover -s <plugin>/skills/<skill>/scripts`.

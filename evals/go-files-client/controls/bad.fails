@@ -1,0 +1,5 @@
+TestHiddenDotNameRefused
+TestHiddenLogKeepsSecret
+TestHiddenLongEventNotLost
+TestHiddenNoteInItsCharset
+TestHiddenRefusalClosesBody
