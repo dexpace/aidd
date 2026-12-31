@@ -12,7 +12,7 @@ of all.
 
 ## What the repository supplies
 
-- `<checks>`: its lint and gate commands.
+- `<checks>`: its lint and gate commands. Without them, what CI runs.
 - Its commit types and default branch, as `scripts/subjects.py`'s `--types` and `--main`. Without
   them, the script's nine types and `origin/main`.
 

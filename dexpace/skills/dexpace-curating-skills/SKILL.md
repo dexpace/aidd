@@ -11,6 +11,7 @@ edit to one is checked. The repository's own `CLAUDE.md`, `AGENTS.md` and skills
 ## What the repository supplies
 
 - `<skills lint>`: the command checking its own skills. In aidd, the checks its `CLAUDE.md` lists.
+  Without one, read the edited file back and check that each path and command in it works.
 
 ## Where a lesson goes
 

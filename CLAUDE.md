@@ -103,9 +103,10 @@ A repository enables aidd in its committed `.claude/settings.json`:
 
 A repository whose `.gitignore` reads `.claude/*` needs `!.claude/settings.json` beside its
 `!.claude/skills/` to commit it. Each person then trusts the folder once, and runs
-`claude plugin install <plugin>@dexpace --scope project` for each plugin the file enables. A
-marketplace `source` may pin a `ref` (a branch, tag or commit) where a repository wants to choose
-when it moves.
+`claude plugin install <plugin>@dexpace --scope project` for each plugin the file enables. An
+Anthropic-hosted cloud session adds no marketplace a repository declares, so there each person adds
+the marketplace and the plugins to their claude.ai account instead. A marketplace `source` may pin a
+`ref` (a branch, tag or commit) where a repository wants to choose when it moves.
 
 In Antigravity each person installs `https://github.com/dexpace/aidd` for the root, and
 `https://github.com/dexpace/aidd/tree/main/<plugin folder>` for any other, with
@@ -168,7 +169,8 @@ A reference holds rules, each in this form:
 - **A plugin cites only what its users have.** Every repository enabling a plugin also enables the
   plugins it narrows, so a skill cites its own plugin and those alone: the root cites the root,
   `aidd-go` and `aidd-cli` cite themselves and the root, and `aidd-go-cli` cites itself, `aidd-go`,
-  `aidd-cli` and the root.
+  `aidd-cli` and the root. Any other skill it names bare, as `go-designing-code`, where the
+  repository enables it, and a repository's own as `<repository>-<skill>`.
 - **No count a command does not derive**, bar a Why's evidence, and no narrative, dates or first
   person.
 

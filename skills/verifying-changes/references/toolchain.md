@@ -62,8 +62,9 @@ repository enables one, holds its build tool's own traps.
 
 - **Rule.** A timeout or wall-clock bound failing in a package the change does not touch, at a load
   average above the cores the run has, is load until a rerun says otherwise. Rerun each failed
-  package alone with the gate's flags, pinned to a core count (`taskset -c` where it exists), then the steps the failure skipped, and report each run; a failure that
-  holds there is real. Where reruns keep failing, take
+  package alone with the gate's flags, pinned to a core count (`taskset -c` where it exists), then
+  the steps the failure skipped, and report each run; a failure that holds there is real. Where
+  reruns keep failing, take
   `references/toolchain.md#queue-gates-one-at-a-time`. Reruns never make the gate green, though a
   coverage run's profile still gives the coverage verdict.
 - **Why.** Gates failed on load while several changes were built side by side, and a race run's

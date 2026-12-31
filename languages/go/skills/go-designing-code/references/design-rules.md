@@ -25,9 +25,9 @@ names a repository's work, it gives what a run on go1.27.5 showed.
   type, which is not nil. Declare results and helpers as `error`, not as the concrete type.
 - **Why.** `var e *MyError; return e` from a function returning `error` passed the caller's
   `err != nil` (https://go.dev/doc/faq).
-- **Probe.** `git grep -nE '^func .*\) \(?([^()]*, )?\*[A-Za-z.]*Err(or)?\)? +\{' -- '*.go'` lists
-  the functions returning a concrete error so named; a test of each caller asserts `err == nil` on
-  success.
+- **Probe.** `git grep -nE '^func .*\) (\*[[:alnum:]_.]*Err(or)?|\(([^()]*[ ,])?\*[[:alnum:]_.]*Err(or)?(,[^()]*)?\)) +\{' -- '*.go'`
+  lists the functions returning a concrete error so named; a test of each caller asserts
+  `err == nil` on success.
 
 ## Give each goroutine a way out before starting it
 `goroutine-has-a-way-out`

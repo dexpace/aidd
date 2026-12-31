@@ -56,6 +56,17 @@ For everyone working in a repository, commit its `.claude/settings.json`:
 and add the plugins for its language and kind of project beside `aidd`. A repository whose
 `.gitignore` reads `.claude/*` also needs `!.claude/settings.json`.
 
+The file turns the plugins on and installs none of them. In each clone, each person trusts the
+folder once, then runs this for each plugin the file enables:
+
+```bash
+claude plugin install aidd@dexpace --scope project
+```
+
+An Anthropic-hosted cloud session adds no marketplace a repository declares. To use the plugins
+there, each person adds this marketplace and the plugins to their claude.ai account, at
+https://claude.ai/customize/plugins, and starts a new session.
+
 In Antigravity:
 
 ```bash

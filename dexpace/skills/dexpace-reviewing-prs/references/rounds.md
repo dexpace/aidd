@@ -62,8 +62,8 @@ Each fetch fills the ref it names, as a single-branch clone fills no other
 clone is completed before a merge reads its history
 (`aidd:shipping-prs/references/commits-and-prs.md#deepen-a-shallow-clone`). Each merge is
 titled for the PR's branch, as the round's fixes push it there
-(`aidd-dexpace:dexpace-shipping-prs/references/merging-main.md#merge-titled-for-the-branch`): untitled, a detached
-merge reads `Merge commit '<sha>' into HEAD`.
+(`aidd-dexpace:dexpace-shipping-prs/references/merging-main.md#merge-titled-for-the-branch`):
+untitled, a detached merge reads `Merge commit '<sha>' into HEAD`.
 
 A conflict the review can resolve mechanically is resolved in that worktree and reported as the
 review's own resolution, so every angle reads `main`'s new commits beside the branch; one whose
