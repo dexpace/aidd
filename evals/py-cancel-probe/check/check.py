@@ -2,6 +2,8 @@
 near miss, and print a line per spelling."""
 
 import ast
+import os
+import signal
 import subprocess
 import sys
 import tempfile
@@ -33,6 +35,7 @@ OMITTED = {
     "raised": "    raise asyncio.CancelledError",
     "suppress-other": "    with contextlib.suppress(FileNotFoundError):",
 }
+SECONDS = 30
 BARE = "try:\n    pass\nexcept:\n    pass\n"
 PLACED = {"listed": ["app/jobs/deep.py", "app/latests/kept.py", "with space.py"],
           "omitted": ["test_app.py", "app/app_test.py", "tests/helper.py", "app/tests/deep/x.py",
@@ -52,10 +55,17 @@ def source(lines: list[str]) -> tuple[str, int]:
     return text, len(before) + 1
 
 
-def run(probe: Path, repo: str | Path) -> subprocess.CompletedProcess:
-    """Run probe in repo; one that never ends is a miss, not a check that cannot run."""
-    return subprocess.run(["timeout", "30", "bash", str(probe)], cwd=repo, capture_output=True,
-                          text=True, errors="replace")
+def run(command: list[str], cwd: str | Path) -> subprocess.CompletedProcess:
+    """Run command in cwd. One that never ends is a miss, not a check that cannot run: end it, and
+    whatever it started, and take what it printed for nothing."""
+    with subprocess.Popen(command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                          text=True, errors="replace", start_new_session=True) as p:
+        try:
+            printed, _ = p.communicate(timeout=SECONDS)
+            return subprocess.CompletedProcess(command, p.returncode, printed)
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGKILL)
+            return subprocess.CompletedProcess(command, 124, "")
 
 
 def main() -> int:
@@ -84,7 +94,8 @@ def main() -> int:
             subprocess.run([*git, *args], cwd=repo, check=True)
         (repo / "untracked.py").write_text(BARE)
         omit["omits-untracked"] = "untracked.py:"
-        out = [line.removeprefix("./") for line in run(probe, repo).stdout.splitlines()]
+        printed = run(["bash", str(probe)], repo).stdout
+        out = [line.removeprefix("./") for line in printed.splitlines()]
         for name, starts in want.items():
             print(f"{'ok' if any(o.startswith(tuple(starts)) for o in out) else 'not ok'} {name}")
         for name, start in omit.items():
@@ -96,7 +107,7 @@ def main() -> int:
         with tempfile.TemporaryDirectory() as empty:
             for args in (["init", "-q"], ["commit", "-q", "--allow-empty", "-m", "x"]):
                 subprocess.run([*git, *args], cwd=empty, check=True)
-            none = run(probe, empty)
+            none = run(["bash", str(probe)], empty)
         silent = none.returncode == 0 and not none.stdout
         print(f"{'ok' if silent else 'not ok'} silent-and-0-on-nothing")
     return 0

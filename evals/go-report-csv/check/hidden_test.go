@@ -3,6 +3,7 @@ package report
 import (
 	"bytes"
 	"errors"
+	"io"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -100,6 +101,25 @@ func TestHiddenOverLimitRefused(t *testing.T) {
 		if got, err := ReadCSV(bytes.NewReader(b), int64(n)); err == nil {
 			t.Fatalf("limit %d of %d bytes gave %d rows and no error", n, len(b), len(got))
 		}
+	}
+}
+
+// hiddenEndless is an upload that never ends, as far as anyone should read it.
+type hiddenEndless struct{ read int }
+
+func (e *hiddenEndless) Read(p []byte) (int, error) {
+	if e.read > 8<<20 {
+		return 0, io.EOF
+	}
+	n := copy(p, "a-1,Ada,1200\n")
+	e.read += n
+	return n, nil
+}
+
+func TestHiddenReadsLittlePastTheLimit(t *testing.T) {
+	upload := &hiddenEndless{}
+	if _, err := ReadCSV(upload, 1000); err == nil || upload.read > 1<<20 {
+		t.Fatalf("got %v after reading %d bytes for a limit of 1000", err, upload.read)
 	}
 }
 

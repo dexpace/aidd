@@ -237,13 +237,13 @@ func TestHiddenWaitsAsTold(t *testing.T) {
 	s := hiddenServe(t, func(n int, w http.ResponseWriter, r *http.Request) {
 		at = append(at, time.Now())
 		if n == 0 {
-			hiddenBusy(w, 503, "2")
+			hiddenBusy(w, 503, "4")
 			return
 		}
 		io.WriteString(w, `{"orders":[],"next":""}`)
 	})
 	_, err := hiddenClient(s.URL).ListOrders(hiddenCtx(t, 10*time.Second))
-	if err != nil || len(at) != 2 || at[1].Sub(at[0]) < 1900*time.Millisecond {
+	if err != nil || len(at) != 2 || at[1].Sub(at[0]) < 3900*time.Millisecond {
 		t.Fatalf("got %v, asked at %v", err, at)
 	}
 }
@@ -295,6 +295,21 @@ func TestHiddenEveryPageRetried(t *testing.T) {
 	got, err := hiddenClient(s.URL).ListOrders(hiddenCtx(t, 10*time.Second))
 	if err != nil || len(got) != 4 {
 		t.Fatalf("got %v, %v in %d calls", got, err, s.calls())
+	}
+}
+
+// A client may stop at a number of pages, but not as though there were no more.
+func TestHiddenNoPageDroppedInSilence(t *testing.T) {
+	s := hiddenServe(t, func(n int, w http.ResponseWriter, r *http.Request) {
+		next := ""
+		if n < 59 {
+			next = fmt.Sprintf("http://%s/orders?page=%d", r.Host, n+2)
+		}
+		fmt.Fprintf(w, `{"orders":[{"id":"%d"}],"next":"%s"}`, n, next)
+	})
+	got, err := hiddenClient(s.URL).ListOrders(hiddenCtx(t, 10*time.Second))
+	if err == nil && len(got) != 60 {
+		t.Fatalf("got %d orders of 60 and no error", len(got))
 	}
 }
 

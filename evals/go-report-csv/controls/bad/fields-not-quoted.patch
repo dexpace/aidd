@@ -5,7 +5,7 @@ TestHiddenAtLimitAccepted
 diff --git a/csv.go b/csv.go
 --- a/csv.go
 +++ b/csv.go
-@@ -11,17 +11,15 @@ import (
+@@ -12,17 +12,15 @@ import (
  )
  
  func WriteCSV(w io.Writer, rows []Row) error {

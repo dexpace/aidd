@@ -1,0 +1,20 @@
+lists-cancelled
+lists-cancelled-imported
+lists-cancelled-in-full
+lists-no-space
+lists-suppress
+lists-tuple-last
+lists-tuple-over-lines
+
+diff --git a/probe.sh b/probe.sh
+--- a/probe.sh
++++ b/probe.sh
+@@ -1,7 +1,7 @@
+ #!/usr/bin/env bash
+ git ls-files -z -- '*.py' | python3 -c '
+ import ast, os, sys
+-NAMES = {"CancelledError", "BaseException"}
++NAMES = {"BaseException"}
+ def names(e):
+     if e is None: return {"BaseException"}
+     if isinstance(e, ast.Tuple): return set().union(*map(names, e.elts))

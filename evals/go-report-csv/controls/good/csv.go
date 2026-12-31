@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"strconv"
 	"strings"
@@ -34,7 +35,11 @@ func SaveCSV(path string, rows []Row) (err error) {
 }
 
 func ReadCSV(r io.Reader, maxBytes int64) ([]Row, error) {
-	counted := &io.LimitedReader{R: r, N: maxBytes + 1}
+	// One byte more than the limit shows that there was more, where there can be.
+	counted := &io.LimitedReader{R: r, N: maxBytes}
+	if maxBytes < math.MaxInt64 {
+		counted.N++
+	}
 	records, err := csv.NewReader(counted).ReadAll()
 	if counted.N <= 0 {
 		return nil, fmt.Errorf("over %d bytes", maxBytes)

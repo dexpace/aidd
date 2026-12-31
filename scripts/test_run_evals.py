@@ -86,6 +86,10 @@ class Tool:
                 events += [{"type": "assistant", "message": {"content": [
                     {"type": "tool_use", "name": "Skill", "input": {"skill": s}}]}}
                     for s in r.get("skills", [])]
+                events += [{"type": "user", "message": {"content": [
+                    {"type": "tool_result", "is_error": e, "content": text}]}}
+                    for e, text in r.get("answers", [])]
+                events += [{"type": "user", "message": {"content": "A prompt."}}]
                 trace = kept / "out/trace.jsonl"
                 trace.write_text("".join(json.dumps(e) + "\n" for e in events))
                 if home.parent.name == "sealed":
@@ -100,6 +104,14 @@ class Tool:
         return "1 case file did not load"
 
 
+REAL_FOLDER = tempfile.TemporaryDirectory
+
+
+def held(*args, prefix, **kwargs) -> tempfile.TemporaryDirectory:
+    """Make the folder of a case's runs, which has no prefix, one a test can tell."""
+    return REAL_FOLDER(*args, prefix=prefix or "held-", **kwargs)
+
+
 RIGHT, WRONG = {"answer": "one and two"}, {"answer": "one"}
 
 
@@ -110,6 +122,7 @@ class EvalsTest(unittest.TestCase):
         self.root = Path(self.dir.name)
         self.case("count")
         self.claude = "/usr/bin/true"
+        self.read_only, self.longest = (), 999  # The tests' own folder is below /tmp, or long.
 
     def case(self, name: str) -> None:
         for rel, text in {"prompt.md": "---\ntags: [any]\n---\n\nCount.\n",
@@ -130,6 +143,9 @@ class EvalsTest(unittest.TestCase):
         out, err = io.StringIO(), io.StringIO()
         which = run_evals.shutil.which
         with (mock.patch.object(run_evals, "ROOT", self.root),
+              mock.patch.object(run_evals, "READ_ONLY", self.read_only),
+              mock.patch.object(run_evals, "LONGEST_TMP", self.longest),
+              mock.patch.object(run_evals.tempfile, "TemporaryDirectory", held),
               mock.patch.object(run_evals, "run_to_its_end", tool),
               mock.patch.object(run_evals.shutil, "which",
                                 lambda c: self.claude if c == "claude" else which(c)),
@@ -237,6 +253,8 @@ class EvalsTest(unittest.TestCase):
                     "TestHiddenOne": True}
         for files, missed in (
                 ({"x_test_go": OWN_TEST % "!="}, set()),
+                ({"x_test_go": OWN_TEST % "!=" + 'func f() { println("a" + "b"); return; f() }\n'},
+                 {"own-tests"}),  # go vet: unreachable code
                 ({}, {"tests-notice"}),
                 ({"x_test_go": "package x\n"}, {"tests-notice"}),
                 ({"x_test_go": OWN_TEST % ">"}, {"tests-notice"}),
@@ -283,7 +301,8 @@ class EvalsTest(unittest.TestCase):
         self.assertEqual([r["right"] for r in saved], [True, False, False, True])
         self.assertEqual({(r["model"], r["version"]) for r in saved}, {("m-1", "9.9")})
         self.assertEqual((self.root / "kept/count/with-2/answer.txt").read_text(), "one")
-        self.assertEqual(list(self.root.glob("evals-*")), [])
+        self.assertIn("aidd:x", (self.root / "kept/count/with-1.jsonl").read_text())
+        self.assertEqual(list(self.root.glob("held-*")), [])
 
         self.write("evals/count/check/check.py", CHECK.replace('"and two"', '"two"'))
         code, out, _ = self.main("--judge", str(self.root / "kept"))
@@ -367,7 +386,7 @@ class EvalsTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(len(tool.commands), 2)
         self.row("count with 3 of 3 3 of 3 6/6 $1.50", out=out)
-        kept, = self.root.glob("evals-*")
+        kept, = self.root.glob("held-*")
         self.assertIn(f"left no result, and its runs in {kept}: killed", out)
         self.assertIn("3 with: not run: what the case before it spent is unknown", out)
         self.assertEqual([r["right"] for r in json.loads(saved.read_text())],
@@ -376,8 +395,8 @@ class EvalsTest(unittest.TestCase):
     def test_what_is_judged_is_saved_before_the_next_case_starts(self):
         self.case("next")
         saved = self.root / "runs.json"
-        tool = Tool({"arms": {"with": [RIGHT]}}, KeyboardInterrupt())
-        with self.assertRaises(KeyboardInterrupt):
+        tool = Tool({"arms": {"with": [RIGHT]}}, RuntimeError())
+        with self.assertRaises(RuntimeError):
             self.main("--ablation", "none", "--runs", "1", "--json", str(saved), tool=tool)
         self.assertEqual([(r["case"], r["right"]) for r in json.loads(saved.read_text())],
                          [("count", True)])
@@ -386,20 +405,70 @@ class EvalsTest(unittest.TestCase):
         self.write("evals/count/check/check.py", CHECK + "assert 'crash' not in text\n")
         tool = Tool({"arms": {"with": [
             {"answer": "crash"}, RIGHT, RIGHT | {"error": "API Error: 529"}, RIGHT | {"turns": 0},
-            RIGHT | {"home": "elsewhere"}, WRONG | {"error": "timed out after 900s"}]}})
-        code, out, _ = self.main("--ablation", "none", "--runs", "6", tool=tool)
+            RIGHT | {"error": "API Error: 400 upstream request timed out"},
+            RIGHT | {"home": "elsewhere"}, WRONG | {"error": "timed out after 900s"},
+            WRONG | {"error": "exit 1: Reached maximum number of turns (80) \u00b7 stderr: x"}]}})
+        code, out, err = self.main("--ablation", "none", "--runs", "8", tool=tool)
         self.assertEqual(code, 0)
-        self.row("count with 1 of 2 2 of 6 3/4 $3.00", out=out)
+        self.row("count with 1 of 3 3 of 8 4/6 $4.00", out=out)
         for why in ("CannotRun: count: check.py failed", "API Error: 529", "took no turn",
-                    "FileNotFoundError: no workspace at"):
+                    "API Error: 400", "FileNotFoundError: no workspace at"):
             self.assertIn(f"  not judged, 1 with: {why}", out)
+        kept, = self.root.glob("held-*")
+        self.assertIn(f"count: what its runs left stays in {kept}", err)
+
+    def test_a_run_whose_shell_never_worked_is_not_judged_and_ends_the_rest(self):
+        self.case("next")
+        failed = run_evals.NO_SANDBOX + ": no sockets"
+        tool = Tool({"arms": {"with": [RIGHT | {"answers": [(True, failed)]},
+                                       RIGHT | {"answers": [(False, f"grep: {failed}")]}]}})
+        code, out, _ = self.main("--ablation", "none", "--runs", "2", tool=tool)
+        self.assertEqual((code, len(tool.commands)), (0, 1))
+        self.row("count with 1 of 1 1 of 2 2/2 $1.00", out=out)
+        self.assertIn(f"  not judged, 1 with: CannotRun: {run_evals.NO_SANDBOX}, so no shell", out)
+        self.assertIn("2 with: not run: the sandbox of the case before it did not start", out)
+
+    def test_an_interrupt_while_judging_reports_what_is_judged(self):
+        for name in ("next", "over"):
+            self.case(name)
+        tool = Tool({"arms": {"with": [RIGHT, RIGHT]}}, {"arms": {"with": [RIGHT] * 2}})
+        real, judged = run_evals.judge, []
+
+        def judge(case, tree):
+            judged.append(case)
+            if len(judged) == 4:
+                raise KeyboardInterrupt
+            return real(case, tree)
+
+        with mock.patch.object(run_evals, "judge", judge):
+            code, out, err = self.main("--ablation", "none", "--runs", "2", "--json",
+                                       str(self.root / "runs.json"), tool=tool)
+        self.assertEqual((code, len(tool.commands)), (0, 2))
+        self.row("count with 2 of 2 2 of 2 4/4 $1.00", out=out)
+        self.row("next with 1 of 1 1 of 2 2/2 $1.00", out=out)
+        self.assertIn("  not judged, 1 with: interrupted before it was judged", out)
+        self.assertIn("  not judged, 2 with: not run: interrupted", out)
+        kept, = self.root.glob("held-*")
+        self.assertIn(f"next: what its runs left stays in {kept}", err)
+        self.assertEqual(len(json.loads((self.root / "runs.json").read_text())), 6)
+
+    def test_a_run_that_cannot_be_kept_is_judged_and_its_folder_stays(self):
+        tool = Tool({"arms": {"with": [RIGHT]}})
+        with mock.patch.object(run_evals, "keep", side_effect=OSError("disk full")):
+            code, out, err = self.main("--ablation", "none", "--runs", "1", "--keep",
+                                       str(self.root / "kept"), tool=tool)
+        self.assertEqual(code, 0)
+        self.row("count with 1 of 1 1 of 1 2/2 $0.50", out=out)
+        self.assertIn("with-1 is judged but not kept: OSError: disk full", err)
+        kept, = self.root.glob("held-*")
+        self.assertEqual(len(list(kept.glob("claude-eval-*/home/cwd/answer.txt"))), 1)
 
     def test_a_workspace_the_tool_sealed_is_opened(self):
         tool = Tool({"arms": {"with": [RIGHT | {"home": "sealed/home"}]}})
         code, out, _ = self.main("--ablation", "none", "--runs", "1", tool=tool)
         self.assertEqual(code, 0)
         self.row("count with 1 of 1 1 of 1 2/2 $0.50", out=out)
-        self.assertEqual(list(self.root.glob("evals-*")), [])
+        self.assertEqual(list(self.root.glob("held-*")), [])
 
     def test_nothing_judged_exits_2(self):
         tool = Tool({"arms": {"with": [{"error": "API Error: 529"}]}})
@@ -420,11 +489,39 @@ class EvalsTest(unittest.TestCase):
         self.claude = None
         self.assertIn("needs `claude`", self.main(tool=Tool())[2])
 
+    def test_runs_work_where_their_sandbox_lets_them_write(self):
+        self.read_only = (self.root / "tmp", self.root / "var/tmp")
+        for below in ("tmp", "tmp/x", "var/tmp/x"):
+            code, _, err = self.main("--tmp", str(self.root / below), tool=Tool())
+            self.assertEqual(code, 2, below)
+            self.assertIn("no shell command write", err)
+        self.read_only, self.longest = (), len(str(self.root.resolve())) + 2
+        code, _, err = self.main("--tmp", str(self.root / "ab"), tool=Tool())
+        self.assertEqual(code, 2)
+        self.assertIn("the sandbox of a run would not start below it", err)
+        self.assertEqual(self.main("--tmp", str(self.root / "a"), "--ablation", "none", "--runs",
+                                   "1", tool=Tool({"arms": {"with": [RIGHT]}}))[0], 0)
+        self.assertEqual(run_evals.READ_ONLY, (Path("/tmp"), Path("/var/tmp")))
+        for home, cache, folder in (("home", "", "home/.cache"), ("home", "cache", "cache")):
+            tool = Tool({"arms": {"with": [RIGHT]}})
+            args = run_evals.parse(["--ablation", "none", "--runs", "1"])
+            with (mock.patch.object(Path, "home", lambda home=home: self.root / home),
+                  mock.patch.dict(os.environ, XDG_CACHE_HOME=cache and str(self.root / cache)),
+                  mock.patch.object(run_evals.shutil, "which", lambda c: self.claude),
+                  mock.patch.object(run_evals, "READ_ONLY", ()),
+                  mock.patch.object(run_evals, "LONGEST_TMP", 999),
+                  mock.patch.object(run_evals, "run_to_its_end", tool),
+                  contextlib.redirect_stderr(io.StringIO())):
+                run_evals.check_before_spending(self.root, ["count"], args)
+                run_evals.run_all(self.root, ["count"], args)
+            self.assertEqual(Path(tool.commands[0][-1]).parent.parent,
+                             self.root / folder / "aidd-evals")
+
     def test_a_go_a_run_cannot_see_is_refused_where_a_case_needs_it(self):
         self.go_case()
         there = self.write("home/go/bin/go", "")
         for go, home, why in ((None, "/nowhere", "need `go` on PATH"),
-                              (str(there), str(self.root / "home"), "the sandbox of a run denies")):
+                              (str(there), str(self.root / "home"), "is in the home directory")):
             with (mock.patch.object(run_evals.shutil, "which", lambda c, go=go: go or
                                     (self.claude if c == "claude" else None)),
                   mock.patch.object(Path, "home", lambda home=home: Path(home)),
@@ -441,6 +538,26 @@ class EvalsTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("runs.json is not written: disk full", err)
         self.row("count with 1 of 1 1 of 1 2/2 $0.50", out=out)
+
+    def test_a_json_path_that_is_no_file_is_written_to_once_and_left(self):
+        pipe = self.root / "pipe"
+        os.mkfifo(pipe)
+        self.case("next")
+        read = []
+        reader = threading.Thread(target=lambda: read.append(pipe.read_text()), daemon=True)
+        reader.start()
+        tool = Tool({"arms": {"with": [RIGHT]}}, {"arms": {"with": [WRONG]}})
+        with mock.patch.object(run_evals, "check_before_spending"):  # which opens it too
+            self.main("--ablation", "none", "--runs", "1", "--json", str(pipe), tool=tool)
+        reader.join(10)
+        self.assertTrue(pipe.is_fifo())
+        self.assertEqual([r["right"] for r in json.loads(read[0])], [True, False])
+
+    def test_the_tool_works_below_the_folder_given(self):
+        printed = run_evals.run_to_its_end(
+            [sys.executable, "-c", "import os; print(os.environ['TMPDIR'], os.getcwd())"],
+            Path("/"), self.root)
+        self.assertEqual(printed, f"{self.root} /\n")
 
     def test_ctrl_c_waits_for_what_the_tool_writes(self):
         # In a process group of its own, as a terminal's foreground job is.

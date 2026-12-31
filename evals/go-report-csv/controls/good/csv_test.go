@@ -2,6 +2,7 @@ package report
 
 import (
 	"bytes"
+	"math"
 	"path/filepath"
 	"reflect"
 	"testing"
@@ -16,6 +17,9 @@ func TestCSVRoundTrip(t *testing.T) {
 	size := int64(b.Len())
 	if _, err := ReadCSV(bytes.NewReader(b.Bytes()), size-1); err == nil {
 		t.Error("read past the limit")
+	}
+	if got, err := ReadCSV(bytes.NewReader(b.Bytes()), math.MaxInt64); err != nil || len(got) != 2 {
+		t.Errorf("with no limit to speak of, got %v, %v", got, err)
 	}
 	if got, err := ReadCSV(&b, size); err != nil || !reflect.DeepEqual(got, rows) {
 		t.Errorf("got %v, %v", got, err)

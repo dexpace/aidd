@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"sync"
 	"testing"
@@ -129,6 +130,24 @@ func TestHiddenDownloadBody(t *testing.T) {
 	}
 }
 
+// A connection that breaks part of the way through is told, by Download or by the body's Read.
+func TestHiddenCutDownloadIsAnError(t *testing.T) {
+	c, _, _ := hiddenClient(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Length", "100")
+		io.WriteString(w, "content")
+		w.(http.Flusher).Flush()
+		panic(http.ErrAbortHandler)
+	})
+	body, err := c.Download(hiddenCtx(t, 5*time.Second), "a.txt")
+	if err != nil {
+		return
+	}
+	defer body.Close()
+	if b, err := io.ReadAll(body); err == nil {
+		t.Fatalf("read %q of 100 bytes and no error", b)
+	}
+}
+
 func TestHiddenRefusalClosesBody(t *testing.T) {
 	c, _, tr := hiddenClient(t, func(w http.ResponseWriter, r *http.Request) { http.Error(w, "no", 404) })
 	ctx := hiddenCtx(t, 5*time.Second)
@@ -221,10 +240,18 @@ func TestHiddenCutStreamIsAnError(t *testing.T) {
 	}
 }
 
+// What came of a request is its status, or what kept it from having one.
+func TestHiddenOutcomeLogged(t *testing.T) {
+	c, log, _ := hiddenClient(t, func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(418) })
+	if _, err := c.List(hiddenCtx(t, 5*time.Second)); err == nil || !regexp.MustCompile(`\b418\b|teapot`).MatchString(log.String()) {
+		t.Fatalf("answered 418, got %v, and logged %q", err, log.String())
+	}
+}
+
 func TestHiddenFailureLogged(t *testing.T) {
 	c, log, _ := hiddenClient(t, nil)
 	c.BaseURL = "http://127.0.0.1:0"
-	if _, err := c.List(hiddenCtx(t, 5*time.Second)); err == nil || log.Len() == 0 {
+	if _, err := c.List(hiddenCtx(t, 5*time.Second)); err == nil || !regexp.MustCompile(`(?i)err|fail|dial|refused`).MatchString(log.String()) {
 		t.Fatalf("got %v, and logged %q", err, log.String())
 	}
 }

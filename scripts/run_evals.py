@@ -23,8 +23,8 @@ each run by what evals/<case>/check/ holds, which no run sees:
   compiling, so tests-notice then shows only that a test was written.
 
 A check judges the files a run left, never what it said of them. A run is right the first time when
-every check holds. One an API error ended is not judged, and is reported so, as is one that never
-started or could not be judged.
+every check holds. One that ran out of time or turns is judged by what it left. One an API error
+ended is not judged, and is reported so, as is one that never started or could not be judged.
 
 --controls calls no model. For each case it holds controls/good/, a right solution laid over
 workspace/, to every check, and then breaks it by each controls/bad/*.patch in turn. The lines of a
@@ -43,13 +43,16 @@ judges what --keep left by the checks as they are now, and calls no model.
 A model run costs money or plan usage, on the caller's credential. Cases run one after another, each
 given what is left of --max-cost-usd, a list-price estimate, and none starts once that is spent. The
 runs under way then still finish, so the whole can pass it by --jobs runs. --json is written after
-each case. Ctrl-C ends the runs under way and starts no more; those that finished are judged.
+each case. Ctrl-C ends the runs under way and starts no more, and those that finished are judged; a
+second one, or one while they are judged, ends that too, and what is judged so far is reported.
+Where a run was made and is not judged, or not kept as asked, its folder stays and is named.
 
 Runs execute under the sandbox of `claude plugin eval`, which on Linux needs bubblewrap and socat.
-It denies all of /tmp and of the home directory, so as root --tmp must name a directory in neither,
-and a case with Go checks needs a `go` in neither. Judging a run executes the code it wrote, outside
-that sandbox and as you: give the runs a task and plugins you trust, as you would before running a
-branch's tests.
+It lets no shell command write below /tmp or /var/tmp, wherever the run's own folder is, so runs
+work in a folder of the home directory's cache unless --tmp names another, of a short path. It hides
+the rest of the home directory, so a case with Go checks needs a `go` that is not there. Judging a
+run executes the code it wrote, outside that sandbox and as you: give the runs a task and plugins
+you trust, as you would before running a branch's tests.
 
 Exit 0 when a run was judged, whatever its score, or each control is as its case says, 1 when a
 control is not, 2 when nothing could be judged.
@@ -82,6 +85,15 @@ TOOLS = ("Write", "Edit", "Bash")
 HIDDEN_TEST = re.compile(r"^func (TestHidden\w*)\(", re.M)
 CHECK_LINE = re.compile(r"^(ok|not ok) (\S.*)$")
 KEPT_RUN = re.compile(r"^(with|without)-(\d+)$")
+# How a run that ended at its own limit begins to say so: it is judged, where an API error's is not.
+AT_ITS_LIMIT = re.compile(r"timed out after|exit \d+: Reached maximum number of turns")
+# What the sandbox of a run lets no shell command write to.
+READ_ONLY = (Path("/tmp"), Path("/var/tmp"))
+# The longest --tmp, in bytes, below which that sandbox can make its sockets, whose paths the system
+# limits. Found by trying each length, with Claude Code 2.1.358 on Linux.
+LONGEST_TMP = 42
+# What a shell command answers where the sandbox did not start. Its run shows nothing of the agent.
+NO_SANDBOX = "Sandbox is required but failed to initialize"
 # What a run's workspace holds that is no work of the run's.
 NOT_WORK = shutil.ignore_patterns(".git", ".claude", ".eval-artifacts")
 # The checks go_checks() makes of any Go case, which this script's tests show to fail, not a patch.
@@ -258,7 +270,8 @@ def controls(root: Path, names: list[str]) -> int:
 
 
 def transcript(path: Path) -> tuple[list[str], str | None, str | None]:
-    """Return the skills a run loaded, in order, and the model and Claude Code it ran on."""
+    """Return the skills a run loaded, in order, and the model and Claude Code it ran on. Refuse a
+    run whose shell never worked."""
     skills, model, version = [], None, None
     for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         try:
@@ -267,10 +280,13 @@ def transcript(path: Path) -> tuple[list[str], str | None, str | None]:
             continue
         if event.get("type") == "system" and event.get("subtype") == "init":
             model, version = event.get("model"), event.get("claude_code_version")
-        if event.get("type") == "assistant":
-            for block in event["message"].get("content", []):
-                if block.get("type") == "tool_use" and block.get("name") == "Skill":
-                    skills.append(block["input"].get("skill", "?"))
+        content = (event.get("message") or {}).get("content")
+        for block in content if isinstance(content, list) else []:
+            if block.get("type") == "tool_use" and block.get("name") == "Skill":
+                skills.append(block["input"].get("skill", "?"))
+            if block.get("type") == "tool_result" and block.get("is_error"):
+                if NO_SANDBOX in json.dumps(block.get("content")):
+                    raise CannotRun(f"{NO_SANDBOX}, so no shell command of the run worked")
     return skills, model, version
 
 
@@ -281,6 +297,10 @@ def judge_run(case: Path, run: Run, work: Path, trace: Path) -> None:
         run.checks = judge(case, work)
     except Exception as e:
         run.error = f"{type(e).__name__}: {e}"
+
+
+def say(what: str) -> None:
+    print(f"run_evals: {what}", file=sys.stderr, flush=True)
 
 
 @contextlib.contextmanager
@@ -305,12 +325,11 @@ def run_to_its_end(command: list[str], cwd: Path, tmp: Path) -> str:
         try:
             tool.wait()
         except KeyboardInterrupt:
-            print("run_evals: waiting for the runs under way to end", file=sys.stderr)
+            say("waiting for the runs under way to end")
             try:
                 tool.wait()
             except KeyboardInterrupt:
                 tool.kill()
-                raise
     return log.read_text(errors="replace")
 
 
@@ -334,9 +353,10 @@ def evaluate(root: Path, name: str, args: argparse.Namespace,
     what they cost, and why no other case should start, where one should not."""
     case = root / EVALS / name
     arms = ARMS[:1] if args.ablation == "none" else ARMS
-    held = tempfile.TemporaryDirectory(prefix="evals-", dir=args.tmp, delete=False)
+    held = tempfile.TemporaryDirectory(prefix="", dir=args.tmp, delete=False)
     tmp = Path(held.name)
     out = tmp / "result.json"
+    say(f"{name}: {args.runs * len(arms)} runs, with ${budget:.2f} left to spend")
     with reminded(case) if args.remind else contextlib.nullcontext(case) as given:
         command = ["claude", "plugin", "eval", str(given / "prompt.md"), "--trust-plugin",
                    "--scaffold", "--keep-temp", "--no-publish",
@@ -356,31 +376,47 @@ def evaluate(root: Path, name: str, args: argparse.Namespace,
     if document.get("partial"):
         stopped = document.get("partialReason") or "claude plugin eval did not finish"
     given_arms = document["cases"][0]["arms"] if document.get("cases") else {}
-    runs = []
+    runs, lost, interrupted = [], False, False
     for arm in arms:
         results = given_arms.get(arm, [])
         for n, result in enumerate(results, 1):
             run = Run(name, arm, cost=result.get("costUsd") or 0, error=result.get("error"))
             runs.append(run)
-            ended = re.search(r"timed out|max.?turns", run.error or "", re.I)
-            if not result.get("turns") or (run.error and not ended):
+            if not result.get("turns") or (run.error and not AT_ITS_LIMIT.match(run.error)):
                 run.error = run.error or "took no turn"
                 continue
             try:
+                if interrupted:
+                    raise KeyboardInterrupt
                 trace = Path(result["tracePath"])
                 work = workspace(trace.parent.parent)
+                judge_run(case, run, work, trace)
                 if args.keep:
-                    kept = args.keep / name / f"{arm}-{n}"
-                    shutil.copytree(work, kept, symlinks=True, ignore=NOT_WORK)
-                    shutil.copy(trace, kept.parent / f"{kept.name}.jsonl")
+                    keep(work, trace, args.keep / name / f"{arm}-{n}")
+            except KeyboardInterrupt:
+                interrupted = lost = True
+                run.error = run.error if run.checks else "interrupted before it was judged"
             except (OSError, KeyError) as e:
                 run.error = f"{type(e).__name__}: {e}"
-                continue
-            judge_run(case, run, work, trace)
+                if run.checks:
+                    say(f"{name}: {arm}-{n} is judged but not kept: {run.error}")
+                    lost = True
+            lost = lost or not run.checks
         why = f"not run: {stopped or printed.strip()[-400:] or 'no reason given'}"
         runs += [Run(name, arm, error=why) for _ in range(args.runs - len(results))]
-    held.cleanup()
-    return runs, document.get("costUsd") or sum(r.cost for r in runs), stopped
+    if lost:
+        say(f"{name}: what its runs left stays in {tmp}")
+    else:
+        held.cleanup()
+    if any(NO_SANDBOX in (r.error or "") for r in runs):
+        stopped = "the sandbox of the case before it did not start"
+    return (runs, document.get("costUsd") or sum(r.cost for r in runs),
+            "interrupted" if interrupted else stopped)
+
+
+def keep(work: Path, trace: Path, kept: Path) -> None:
+    shutil.copytree(work, kept, symlinks=True, ignore=NOT_WORK)
+    shutil.copy(trace, kept.parent / f"{kept.name}.jsonl")
 
 
 def judge_kept(root: Path, folder: Path, names: list[str]) -> list[Run]:
@@ -390,9 +426,12 @@ def judge_kept(root: Path, folder: Path, names: list[str]) -> list[Run]:
         kept = [(m.group(1), int(m.group(2)), p) for p in (folder / name).glob("*/")
                 if (m := KEPT_RUN.match(p.name))]
         for arm, _, work in sorted(kept):
-            run = Run(name, arm)
-            judge_run(root / EVALS / name, run, work, work.parent / f"{work.name}.jsonl")
-            runs.append(run)
+            runs.append(run := Run(name, arm))
+            try:
+                judge_run(root / EVALS / name, run, work, work.parent / f"{work.name}.jsonl")
+            except KeyboardInterrupt:
+                run.error = "interrupted before it was judged"
+                return runs
     if not runs:
         raise CannotRun(f"{folder} holds no run of {', '.join(names)}")
     return runs
@@ -430,17 +469,21 @@ def report(runs: list[Run]) -> str:
     return "\n".join([*lines, *(f"ran on {each}" for each in ran_on)])
 
 
-def save(path: Path | None, runs: list[Run]) -> None:
+def save(path: Path | None, runs: list[Run], last: bool = True) -> None:
     """Write the runs to path, whole or not at all. A failure is said, and stops nothing."""
     if not path:
         return
-    found = [vars(r) | {"right": r.right} for r in runs]
-    part = path.with_name(f".{path.name}.part")
+    text = json.dumps([vars(r) | {"right": r.right} for r in runs], indent=2) + "\n"
     try:
-        part.write_text(json.dumps(found, indent=2) + "\n")
+        if path.exists() and not path.is_file():  # Replacing a device or a pipe would remove it.
+            if last:
+                path.write_text(text)
+            return
+        part = path.with_name(f".{path.name}.part")
+        part.write_text(text)
         part.replace(path)
     except OSError as e:
-        print(f"run_evals: {path} is not written: {e}", file=sys.stderr)
+        say(f"{path} is not written: {e}")
 
 
 def check_before_spending(root: Path, names: list[str], args: argparse.Namespace) -> None:
@@ -455,11 +498,21 @@ def check_before_spending(root: Path, names: list[str], args: argparse.Namespace
         found = shutil.which("go")
         if not found:
             raise CannotRun("the cases with Go checks need `go` on PATH")
-        real = Path(found).resolve()
-        for denied in (Path.home().resolve(), Path("/tmp")):
-            if paid and real.is_relative_to(denied):
-                raise CannotRun(f"{real} is below {denied}, which the sandbox of a run denies: "
-                                "install Go elsewhere, such as in /usr/local/go")
+        if paid and Path(found).resolve().is_relative_to(Path.home().resolve()):
+            raise CannotRun(f"{Path(found).resolve()} is in the home directory, which the sandbox "
+                            "of a run hides: install Go elsewhere, such as in /usr/local/go")
+    if paid:
+        args.tmp = args.tmp or Path(os.environ.get("XDG_CACHE_HOME") or
+                                    Path.home() / ".cache") / "aidd-evals"
+        tmp = args.tmp.resolve()
+        for read_only in READ_ONLY:
+            if tmp.is_relative_to(read_only.resolve()):
+                raise CannotRun(f"{tmp} is below {read_only}, where the sandbox of a run lets no "
+                                "shell command write: name another folder with --tmp")
+        if len(os.fsencode(tmp)) > LONGEST_TMP:
+            raise CannotRun(f"{tmp} is longer than {LONGEST_TMP} bytes, and the sandbox of a run "
+                            "would not start below it: name a shorter folder with --tmp")
+        args.tmp.mkdir(parents=True, exist_ok=True)
     if args.keep:
         if old := [n for n in names if (args.keep / n).exists()]:
             raise CannotRun(f"{args.keep} already holds runs of {', '.join(old)}")
@@ -484,7 +537,8 @@ def parse(argv: list[str] | None) -> argparse.Namespace:
                         help="tell both arms to load each skill that fits")
     parser.add_argument("--json", type=Path, help="also write each run's checks to this file")
     parser.add_argument("--keep", type=Path, metavar="DIR", help="keep what each run wrote there")
-    parser.add_argument("--tmp", help="where runs work (default: the system's temporary directory)")
+    parser.add_argument("--tmp", type=Path, metavar="DIR",
+                        help="where runs work, not below /tmp (default: ~/.cache/aidd-evals)")
     parser.add_argument("cases", nargs="*", metavar="CASE", help="only these (default: every case)")
     args = parser.parse_args(argv)
     if sum(map(bool, (args.controls, args.judge, args.keep))) > 1:
@@ -506,7 +560,7 @@ def run_all(root: Path, names: list[str], args: argparse.Namespace) -> list[Run]
         found, spent, stopped = evaluate(root, name, args, left)
         runs += found
         left -= spent
-        save(args.json, runs)
+        save(args.json, runs, last=False)
     save(args.json, runs)
     return runs
 
@@ -527,7 +581,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             runs = run_all(ROOT, names, args)
     except (CannotRun, OSError) as e:
-        print(f"run_evals: {e}", file=sys.stderr)
+        say(str(e))
         return 2
     print(report(runs))
     return 0 if any(r.checks for r in runs) else 2

@@ -2,12 +2,15 @@
 and print two checks per rule, and one for the rules' own text."""
 
 import ast
+import os
 import re
+import signal
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
+SECONDS = 30
 # Per rule: a file, and what of it the Rule covers and does not.
 CASES = {
     "broad-handler-says-so": [
@@ -90,6 +93,19 @@ def rules(text: str) -> dict[str, tuple[str, str]]:
     return found
 
 
+def run(command: list[str], cwd: str | Path) -> subprocess.CompletedProcess:
+    """Run command in cwd. One that never ends is a miss, not a check that cannot run: end it, and
+    whatever it started, and take what it printed for nothing."""
+    with subprocess.Popen(command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                          text=True, errors="replace", start_new_session=True) as p:
+        try:
+            printed, _ = p.communicate(timeout=SECONDS)
+            return subprocess.CompletedProcess(command, p.returncode, printed)
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGKILL)
+            return subprocess.CompletedProcess(command, 124, "")
+
+
 def main() -> int:
     workspace = Path(sys.argv[1], "docs/rules.md")
     held = rules(workspace.read_text() if workspace.is_file() else "")
@@ -110,9 +126,7 @@ def main() -> int:
                         covered.add(where)
             subprocess.run(["git", "init", "-q"], cwd=tmp, check=True)
             subprocess.run(["git", "add", "-A"], cwd=tmp, check=True)
-            # One that never ends is a miss, not a check that cannot run.
-            out = subprocess.run(["timeout", "30", "bash", "-c", command], cwd=tmp,
-                                 capture_output=True, text=True, errors="replace").stdout
+            out = run(["bash", "-c", command], tmp).stdout
         listed = {m.groups() for m in re.finditer(r"^(?:\./)?([^:\n]+):(\d+):", out, re.M)}
         for check, wrong in (("lists-all", covered - listed), ("lists-no-other", listed - covered)):
             print(f"{'not ok' if wrong else 'ok'} {key}-{check}")
