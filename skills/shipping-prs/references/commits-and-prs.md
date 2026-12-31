@@ -164,16 +164,16 @@ rule here yields to the repository's own.
 
 - **Rule.** Build an edited body from the live one, not a local draft, after fetching the branch to
   see who else works on it. Fetch it with
-  `gh api 'repos/{owner}/{repo}/pulls/<N>' --template '{{.body}}'`, which adds no newline, and send
-  it behind
-  `references/commits-and-prs.md#send-only-what-the-fetch-produced` with
-  `gh api -X PATCH 'repos/{owner}/{repo}/pulls/<N>' -F body=@<file>`, not `--input`, which sends
-  the file as the request. Anchor a scripted edit on the text as written, line breaks included, and
-  stop when an anchor is absent.
+  `gh api 'repos/{owner}/{repo}/pulls/<N>' --template '{{with .body}}{{.}}{{end}}'`, which adds no
+  newline, and send it behind `references/commits-and-prs.md#send-only-what-the-fetch-produced` with
+  `gh api -X PATCH 'repos/{owner}/{repo}/pulls/<N>' -F body=@<file>`, not `--input`, which sends the
+  file as the request. Anchor a scripted edit on the text as written, line breaks included, and stop
+  when an anchor is absent.
 - **Why.** A body rebuilt from a stale draft erased another author's rewrite
   (dexpace/morphic#1143), and `gh pr edit` applied a body and never exited (dexpace/morphic#724).
   `--jq .body` appends a newline, so each edit added a blank line (dexpace/morphic#1143).
-- **Probe.** Fetch it back the same way and `cmp` it with the file sent.
+- **Probe.** Fetch it back the same way and `cmp` it with the file sent, bar the lines
+  `references/commits-and-prs.md#client-appended-line-stays` names.
 
 ## State the head in a PR body, and each fix in its commit
 `body-states-the-head`
@@ -204,7 +204,7 @@ rule here yields to the repository's own.
 
 - **Rule.** Gate a body's send on its fetch in one command, keeping the fetched copy to restore
   from: a failed fetch leaves an empty or partial file, and sending it replaces the description.
-  `f=$(mktemp) && gh api 'repos/{owner}/{repo}/pulls/<N>' --template '{{.body}}' > "$f" && test -s "$f" && cp "$f" "$f.orig" && <edit "$f"> && gh api -X PATCH 'repos/{owner}/{repo}/pulls/<N>' -F body=@"$f"`.
+  `f=$(mktemp) && gh api 'repos/{owner}/{repo}/pulls/<N>' --template '{{with .body}}{{.}}{{end}}' > "$f" && test -s "$f" && cp "$f" "$f.orig" && <edit "$f"> && gh api -X PATCH 'repos/{owner}/{repo}/pulls/<N>' -F body=@"$f"`.
 - **Why.** A timed-out fetch left an empty file that a send outside the `&&` chain put on a PR
   (dexpace/morphic#1322), and a fetch from a removed worktree wrote one (dexpace/morphic#1219).
 - **Probe.** With `<N>` set to 0, the command stops at the fetch and sends nothing.
@@ -249,7 +249,7 @@ rule here yields to the repository's own.
 - **Why.** A wait for a PR's checks ran nine minutes after another PR landed a conflicting edit,
   with no run to wait for (dexpace/morphic#1210).
 - **Probe.** `gh pr view <N> --json mergeable,statusCheckRollup --jq '{m:.mergeable,n:(.statusCheckRollup|length)}'`,
-  or over REST by `references/github-rest.md#gh-pr-fields-in-rest`.
+  or over REST by `references/github-rest.md#gh-checks-in-rest`.
 
 ## Read a CI job's log with `gh run view`, and check its exit and size
 `read-a-ci-jobs-log`

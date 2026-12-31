@@ -170,7 +170,9 @@ function-by-class cells and the mutants planted, killed and judged equivalent, e
 - **Rule.** `references/testing.md#redundant-guard` deletes no check that a rule of the repository
   requires of every function whatever the outcome, such as an error's check where every error is
   handled, or a limit on a loop, queue, retry, buffer or timeout where each is bounded. A survivor
-  removing one is recorded as equivalent, with the rule that keeps it.
+  removing one is recorded as equivalent, with the rule that keeps it, only where no input class
+  moves an outcome (`references/testing.md#guard-judged-by-input-class`). Where one does, as a limit
+  no test reaches, a test is missing.
 - **Why.** A parse error's check decided nothing the check beside it did not, and a limit capped a
   report read only at its start. Each removal passed every test, and the rule read as asking for
   their deletion (dexpace/morphic#2585).
@@ -207,16 +209,16 @@ function-by-class cells and the mutants planted, killed and judged equivalent, e
 ## Read a cost-only mutant by a measure at two input sizes
 `cost-move-by-a-measure`
 
-- **Rule.** Measure a mutant changing no answer by the work it does, such as statements run,
-  allocations or bytes, never by time, at two sizes of each input dimension it touches. A move no
-  measure sees, or one constant across both sizes and under 1% of the total, leaves it equivalent,
-  its reason naming the measure and the move, unless a cost test already holds it
-  (`references/testing.md#guard-only-a-cost-test-notices`). Any other move, as one growing with the
-  input, makes it observed.
-- **Why.** Three review rounds each settled a cost-only equivalent by hand, among them two checks
-  reordered, 93,233 statements against 93,179 (dexpace/morphic#2595).
-- **Probe.** Each cost-only equivalent the report lists names its measure, the two sizes and the
-  move.
+- **Rule.** Measure a mutant changing no answer by the work it does, such as statements, allocations
+  or bytes, never by time, at two sizes of each input dimension it touches. One moving concurrency,
+  waiting or calls to another system is measured by the most in flight or the calls made. A move
+  constant across both sizes and under 1% of the total leaves it equivalent, its reason naming the
+  measure and the move, unless a cost test already holds it
+  (`references/testing.md#guard-only-a-cost-test-notices`); any other makes it observed. Where no
+  measure fits, it is unsettled.
+- **Why.** Three review rounds each settled one by hand (dexpace/morphic#2595). A pool of 8 workers
+  cut to 1 took eight times as long over the same work.
+- **Probe.** Each cost-only equivalent listed names its measure, both sizes and the move.
 
 ## Find the guards only unit tests reach from the end-to-end suite's profile
 `guard-only-unit-tests-reach`

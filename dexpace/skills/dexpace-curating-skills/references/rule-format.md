@@ -24,8 +24,8 @@ repository runs the skill, so a rule keeps its evidence when it moves to aidd. I
 issue, a merged PR or a revision (`references/rule-format.md#pin-a-revision-where-it-stays`), never
 by a claim resting on an open PR's moving head. A Why may name an open PR as its evidence's source
 when the pin is durable; the PR adding the citation is such a pin, merged by the time the citation
-lands. `gh pr view <N> -R <owner>/<repo> --json state --jq .state` prints a cited PR's `OPEN`,
-`CLOSED` or `MERGED`.
+lands. `gh api repos/<owner>/<repo>/pulls/<N> --jq '.merged_at // .state'` prints when a cited PR
+merged, else `open` or `closed`.
 
 A rule in the same skill is cited as `references/<file>.md#<key>`, one in an aidd skill as
 `<plugin>:<skill>/references/<file>.md#<key>`, a whole aidd skill as `<plugin>:<skill>`, and one in

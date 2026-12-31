@@ -93,7 +93,7 @@ one of `aidd:verifying-changes/references/mutation.md`.
 - **Probe.** Plant a line a source-reading test refuses through an overlay: that test passes, and
   fails with the same line on disk.
 
-## Read a plant's verdict and a change's coverage on disk, never through an overlay
+## Under `-cover`, read a plant's verdict and a change's coverage on disk, never through an overlay
 `coverage-reads-the-disk`
 
 - **Rule.** `go test -cover`, `-coverprofile` and `-coverpkg` build each package they instrument

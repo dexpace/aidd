@@ -284,8 +284,9 @@ hold so that the plant has something to redden.
 
 - **Rule.** Before writing a test to reach a fallback, catch or guard, name an input through the
   public API that takes it and changes the result. Where no input changes the result, delete the
-  branch, bar one `aidd:reviewing-prs/references/testing.md#guard-no-input-observes` keeps: a
-  coverage floor is met by behaviour, not by visiting lines no caller reaches.
+  branch, bar one `aidd:reviewing-prs/references/testing.md#guard-no-input-observes` or
+  `aidd:reviewing-prs/references/testing.md#guard-a-binding-rule-requires` keeps: a coverage floor
+  is met by behaviour, not by visiting lines no caller reaches.
 - **Why.** A test reached a fallback formatter that throws whenever the primary throws, "for
   coverage"; a handler closed a response its caller never passes on failure; a buffer's grow kept
   an arm its one caller never took (dexpace/java-sdk#379, dexpace/java-sdk#389,

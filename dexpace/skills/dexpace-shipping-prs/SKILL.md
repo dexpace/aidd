@@ -46,7 +46,9 @@ the PR opens. Where the script's path below starts with a variable, write this s
 place.
 
 ```bash
-t=$(gh api 'repos/{owner}/{repo}/pulls/N' --jq .title 2>/dev/null) || t="<title>"
+e=$(mktemp)
+t=$(gh api 'repos/{owner}/{repo}/pulls/N' --jq .title 2>"$e") ||
+  if grep -q 'HTTP 404' "$e"; then t="<title>"; else cat "$e"; t=; fi
 h=$(gh api 'repos/{owner}/{repo}/pulls/N' --jq .head.ref 2>/dev/null) || h=$(git branch --show-current)
 git fetch -q origin "+refs/heads/$h:refs/remotes/origin/$h" 2>/dev/null
 <checks> &&

@@ -26,25 +26,25 @@ repository enables one, names its runner's lines and its ways to plant without w
 `restore-however-the-run-ends`
 
 - **Rule.** Stop the run (`references/mutation.md#stop-a-plant-run`), then restore with
-  `git -C <dir> checkout -qf --detach <its commit> && git -C <dir> clean -qffdx`, which undoes a
-  `git mv` or a commit too and takes ignored files; `-e <folder>` keeps one installed before the
-  first plant, such as `node_modules`. A script restores in a `finally`, which `TERM` skips without
-  a handler, or in `bash`, not `dash`, by `trap '<restore>' EXIT`. Before each plant,
-  `git -C <dir> status --short --ignored` prints only what was kept; a failed restore ends the loop.
-- **Why.** An ignored file left behind, as `clean -fd` leaves each, failed the next run
-  (dexpace/morphic#2543); a restore written after the run left a timed-out plant
-  (dexpace/morphic#2519).
-- **Probe.** Let one plant's command time out, and send another's runner `TERM`: that `status` is
-  then empty.
+  `git -C <dir> checkout -qf --detach <its commit> && git -C <dir> clean -qffdx`, undoing a `git mv`
+  or commit, ignored files too; `-e node_modules` keeps a folder installed before the first plant. A
+  script does both in a `finally`, which `TERM` and `HUP` skip without a handler, or in `bash` alone
+  by `trap 'trap "" INT TERM HUP; <stop>; <restore>' EXIT`. Before each plant,
+  `git -C <dir> status --short --ignored` prints only what was kept, or the loop ends.
+- **Why.** A leftover ignored file failed the next run (dexpace/morphic#2543), and a restore after
+  the run left a timed-out plant (dexpace/morphic#2519). A trap restoring alone left the test
+  writing the tree.
+- **Probe.** Send a runner `TERM` mid-test: that `status` is empty, and stays so past the test's
+  end.
 
 ## Plant in an unpacked copy where the repository must stay unwritten and no overlay reaches
 `plant-in-an-unpacked-copy`
 
 - **Rule.** `git worktree add` writes metadata into the repository. Where that is ruled out and no
   overlay reaches the plant, unpack a copy with `git archive <head> | tar -x -C <dir>`, then
-  `git init`, `git add -A` and a commit there, since `git init` alone leaves `status` and
-  `diff HEAD` nothing to compare. The copy holds no history, so it serves a plant alone; a review
-  reading the branch's commits takes a clone, made with `git clone -n`.
+  `git init`, `git add -A` and a commit there (`git -c` gives an identity), since `git init` alone
+  leaves `status` and `diff HEAD` nothing to compare. The copy holds no history, so it serves a
+  plant alone; a review reading the branch's commits takes a `git clone -n`.
 - **Why.** Reviews improvised this, one writing the metadata its round ruled out
   (dexpace/morphic#1233, dexpace/morphic#1235, dexpace/morphic#1238). In a copy, the subject check
   read only the copy's own commit, and the merge of `main` refused unrelated histories
@@ -95,10 +95,11 @@ repository enables one, names its runner's lines and its ways to plant without w
 ## A run a limit or a stray panic ended is read by what it printed
 `run-a-limit-or-a-stray-panic-ended`
 
-- **Rule.** A run that exits 124, 137 or 143, the codes `timeout`, a `KILL` and a `TERM` give, or
-  prints fewer results than units it ran, is no verdict: a limit outside it ended it first. A crash
-  with no failing test named above it, as one off the test's own thread prints, bar the runner's own
-  timeout, is a kill only where its stack passes through the plant, reported with its test unnamed.
+- **Rule.** A run that names no failing test and exits 124, 137 or 143, the codes `timeout`, a
+  `KILL` and a `TERM` give, or prints fewer results than units it ran, is no verdict: a limit ended
+  it. A crash with no failing test above it, as one off the test's own thread prints, bar the
+  runner's timeout, is a kill only where its stack passes through the plant, reported with its test
+  unnamed.
 - **Why.** A `timeout 5` on a hanging test exited 124 with no failure, a panic on another goroutine
   printed a package failure alone (dexpace/morphic#1585), and the runner's timeout held in its stack
   a function a plant only slowed.
@@ -218,7 +219,7 @@ repository enables one, names its runner's lines and its ways to plant without w
   run moves to a path more tests take, or its rate is the result.
 - **Why.** A race in one function was reported in 3 of 14 runs, one on a path many tests take in 5
   of 5 (dexpace/morphic#1438).
-- **Probe.** `for i in $(seq 10); do <test one> 2>&1 | grep -q '<failure line>' && echo killed; done | grep -c killed`
+- **Probe.** `for i in $(seq 10); do <those tests> 2>&1 | grep -q '<failure line>' && echo killed; done | grep -c killed`
   on the plant, and on the clean tree, which counts 0, as does a name matching no test.
 
 ## Rebuild a plant set nobody kept, rather than carrying its result over

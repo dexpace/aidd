@@ -1,7 +1,7 @@
 # GitHub over REST
 
 What to run where `gh` reaches GitHub's REST API alone, as in a Claude Code cloud session: there
-`gh pr`, `gh issue` and `gh label` answer HTTP 403, `GitHub GraphQL is not available`, while
+`gh pr`, `gh issue` and `gh label list` answer HTTP 403, `GitHub GraphQL is not available`, while
 `gh api` and `gh run` work. A path below that starts at `issues`, `pulls`, `commits` or `labels`
 follows `repos/{owner}/{repo}/`, which `gh` fills in as written; quote the whole path, as `&` ends a
 shell command. A search query names the repository itself.
@@ -16,8 +16,8 @@ shell command. A search query names the repository itself.
   the query holding `is:issue` or `is:pull-request`. Page each until one holds fewer than 100. A
   field goes by `references/github-rest.md#gh-pr-fields-in-rest`, a list or write by
   `references/github-rest.md#gh-porcelain-rest-lists-and-writes`.
-- **Why.** The refusal named no route, a search without `is:issue` answered HTTP 422
-  (dexpace/morphic#2557), and an unpaged read stops at 30 (dexpace/morphic#2543).
+- **Why.** A session met the refusal with no form to use, and HTTP 422 searching without `is:issue`
+  (dexpace/morphic#2557); an unpaged read stops at 30 (dexpace/morphic#2543).
 - **Probe.** The search without `is:issue` exits 1 on HTTP 422; with it, `--jq .total_count` prints
   a number.
 
@@ -27,20 +27,33 @@ shell command. A search query names the repository itself.
 - **Rule.** REST names fields apart from `--json`, and a name it lacks prints an empty line and
   exits 0. On `pulls/<N>`: `headRefOid` is `.head.sha`, `headRefName` `.head.ref`, `baseRefName`
   `.base.ref`, `mergedAt` `.merged_at`; `mergeable` is `true`, `false` for a conflict, or `null`
-  while GitHub computes it. On either: `url` is `.html_url`, `stateReason` `.state_reason`,
-  `updatedAt` `.updated_at`; `state` is `open` or `closed`, a merged pull request being closed with
-  `.merged_at` set. `statusCheckRollup` is `commits/<sha>/check-runs?per_page=100`.
+  while GitHub computes it and once merged. On `issues/<N>`, `stateReason` is `.state_reason`. On
+  either, `url` is `.html_url`, `updatedAt` `.updated_at`, and `state` `open` or `closed`, a merged
+  pull request being closed with `.merged_at` set. A search's items hold no `.head` or `.base`: read
+  them from `pulls/<N>`.
 - **Why.** `--jq .headRefOid` printed an empty line and exited 0, and a merged pull request's
   `.state` read `closed` (dexpace/morphic#2543).
 - **Probe.** `gh api 'repos/{owner}/{repo}/pulls/<N>' --jq '[.headRefOid, .head.sha] | @tsv'` prints
   the hash alone, after a tab.
+
+## Read a commit's checks over REST from its check runs and its statuses together
+`gh-checks-in-rest`
+
+- **Rule.** `statusCheckRollup` is two REST reads: `commits/<sha>/check-runs?per_page=100`, and
+  `commits/<sha>/status`, which holds what a CI service posts as a commit status. Count the second
+  by `.total_count`: its `.state` reads `pending` where there is no status at all.
+- **Why.** The first alone counts nothing for a repository whose CI posts statuses, which reads as
+  no run (https://docs.github.com/en/rest/commits/statuses).
+- **Probe.** `gh api 'repos/{owner}/{repo}/commits/<sha>/status' --jq '[.state, .total_count] | @tsv'`
+  prints `pending` beside 0 where only check runs exist.
 
 ## Read a closing link over REST by keyword, and a sidebar link by its event
 `gh-closing-links-in-rest`
 
 - **Rule.** `closingIssuesReferences` has no REST form. Count a body's closing issues by the grep of
   `references/closing-issues.md#closing-sidebar-link`, and find a sidebar link as a `connected`
-  event with no later `disconnected` one in `issues/<N>/timeline?per_page=100&page=<n>`.
+  event, its `.subject.number` the issue, with no later `disconnected` one in
+  `issues/<N>/timeline?per_page=100&page=<n>`.
 - **Why.** A pull request's keyword links made no timeline event, so neither read stands for the
   other (dexpace/morphic#2543).
 - **Probe.** `gh api 'repos/{owner}/{repo}/issues/<N>/timeline?per_page=100' --jq '.[].event'` lists

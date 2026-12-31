@@ -38,14 +38,13 @@ resources, failures and secrets.
 ## Shed a function from a type by giving it the narrower input it reads
 `leave-a-type-by-a-narrower-input`
 
-- **Rule.** A type over the cap sheds a function by giving it the narrower input it reads, as
-  dexpace/morphic#2081 moved one type's methods onto the context and a narrower reader, never by
+- **Rule.** A type over the cap sheds a function by giving it the narrower input it reads, never by
   turning a method into a function over the same type, which still counts while a cap counting
-  receivers stays green. A narrower input made a type is counted too: one starting near the cap took
-  the problem along.
-- **Why.** A type held 20 methods beside 15 functions over it, and a builder near the cap read that
-  as the convention (dexpace/morphic#2365). A split bore two types at 16, its count reading the old
-  type alone (dexpace/morphic#2475).
+  receivers stays green. A narrower input made a type is counted too. A value of few fields that
+  many functions take is a parameter object, in a package of its own.
+- **Why.** dexpace/morphic#2081 moved one type's methods onto a context and a narrower reader.
+  Another's 20 methods beside 15 functions read as the convention (dexpace/morphic#2365). A split
+  bore two types at 16, its count reading the old type alone (dexpace/morphic#2475).
 - **Probe.** `references/design-rules.md#function-over-a-type-is-its-method`'s count for the type
   falls across the change, and each new type's is well under the cap.
 
@@ -183,9 +182,10 @@ resources, failures and secrets.
 `no-declaration-without-a-production-caller`
 
 - **Rule.** Each function, override, option, parameter and branch a change adds has a production
-  caller in it, or waits for the feature calling it, bar a guard
-  `aidd:reviewing-prs/references/testing.md#guard-no-input-observes` keeps. One only tests call goes,
-  with its test and any dependency only it reached; no documentation says the code calls what
+  caller in it, or waits for the feature calling it, bar guards
+  `aidd:reviewing-prs/references/testing.md#guard-no-input-observes` or
+  `aidd:reviewing-prs/references/testing.md#guard-a-binding-rule-requires` keeps. One only tests
+  call goes, with its test and any dependency it alone reached; no document says the code calls what
   nothing calls. An issue or requirement asking for one excepts it, unless an issue records that the
   requirement only described code (dexpace/java-sdk#419).
 - **Why.** Two helpers called only by tests made a core module ship a reflection library

@@ -25,8 +25,8 @@ Reading how a change meets the other open pull requests before either lands.
   (`aidd-dexpace:dexpace-reviewing-prs/references/rounds.md`).
 - **Why.** With no identity configured, a review setup's merge exited 128 at
   `unable to auto-detect email address` (dexpace/morphic#2514), and `commit-tree` does the same.
-- **Probe.** With `HOME` an empty directory and `GIT_CONFIG_NOSYSTEM=1`, `commit-tree` exits 128,
-  and 0 with the `-c` pair.
+- **Probe.** With `HOME` an empty directory and `GIT_CONFIG_NOSYSTEM=1`,
+  `git -c user.useConfigOnly=true commit-tree` exits 128, and 0 with the `-c` pair.
 
 ## Confirm a trial merge by both its parents before reading a result
 `trial-merge-happened`
