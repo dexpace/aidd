@@ -35,7 +35,7 @@ Defaults that make a check look stricter than it is. A rule here yields to the r
   named after an import, where enabled. One hiding a package-level name or an outer local passes
   them: `shadow`, which neither `go vet` nor golangci-lint runs unless configured, reports only a
   local whose type is identical to the shadowed name's. Read each inner `:=` a change adds for a
-  name it hides, above all `err`.
+  name it hides, above all `err`, bar `references/tool-gaps.md#shadowing-exempt-forms`.
 - **Why.** golangci-lint printed `0 issues` over 27 package-level shadowing sites in one package,
   of which `shadow` found the 4 whose types matched (dexpace/morphic#2033, dexpace/morphic#2034),
   and a closure shadowed a package function (dexpace/morphic#1996).
@@ -43,3 +43,16 @@ Defaults that make a check look stricter than it is. A rule here yields to the r
   passes it, and so does `go vet -vettool=<dir>/shadow ./<package>` once
   `GOBIN=<dir> go install golang.org/x/tools/go/analysis/passes/shadow/cmd/shadow@latest` has
   built the analyzer.
+
+## Leave a `t.Run` closure's `t` and a type switch rebinding its operand
+`shadowing-exempt-forms`
+
+- **Rule.** Two forms that hide an outer local are Go's own idiom and no finding: a `t.Run`
+  closure's `t *testing.T` over the test's `t`, and a type switch rebinding its operand's name,
+  `switch x := x.(type)`, whose every clause holds the operand's own value. `shadow` reports
+  neither, and Effective Go calls the second idiomatic
+  (https://go.dev/doc/effective_go#type_switch).
+- **Why.** Each round of one review settled both forms again, renaming four switches
+  (dexpace/morphic#2592).
+- **Probe.** `go vet -vettool=<dir>/shadow` over a module holding each form beside a local over a
+  local of its type reports that local alone.

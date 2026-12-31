@@ -138,18 +138,56 @@ function-by-class cells and the mutants planted, killed and judged equivalent, e
 `redundant-guard`
 
 - **Rule.** When a PR adds one predicate at many sites, revert each site to `main`'s spelling alone.
-  For any guard whose revert or mutant survives
-  (`references/testing.md#guard-only-a-cost-test-notices`), or that
+  For any guard (`references/testing.md#unreached-alternative-is-a-guard`) whose revert or mutant
+  survives (`references/testing.md#guard-only-a-cost-test-notices`), or that
   `references/testing.md#guard-only-unit-tests-reach` finds, ask whether removing it changes an
-  outcome, the reader it falls through to included. Where one changes, even in the function's
-  result before a later stage masks it, keep the guard, pinned directly. Where none can, a second
-  reader already makes the check: delete the guard, bar one
-  `references/testing.md#guard-no-input-observes` keeps, and let a test reaching the branch fail if
-  that reader changes.
+  outcome (`references/testing.md#guard-judged-by-input-class`), the reader it falls through to
+  included. Where one changes, even in the function's result before a later stage masks it, keep the
+  guard, pinned directly. Where none can, a second reader makes the check: delete the guard, bar one
+  `references/testing.md#guard-no-input-observes` or
+  `references/testing.md#guard-a-binding-rule-requires` keeps, and let a test reaching the branch
+  fail if that reader changes.
 - **Why.** A choke point covered five survivors and a function's own grammar one
   (dexpace/morphic#1066, dexpace/morphic#1140). A null check before a null-safe library getter had
   nothing to pin, while the same check beside it kept a test from crashing (dexpace/morphic#742,
   dexpace/morphic#1189).
+
+## Judge a guard redundant by an input of each class its reader tells apart
+`guard-judged-by-input-class`
+
+- **Rule.** Before deleting a guard by `references/testing.md#redundant-guard`, name the input
+  classes the reader it falls through to tells apart, such as each kind of value it judges, and run
+  one input of each with the guard in place and removed. A class whose outcome moves keeps the
+  guard, as does one only a later toolchain or library sends, commented by
+  `references/testing.md#guard-no-input-observes`.
+- **Why.** A guard its mutant left green was deleted, and a one-item list reaching the reader
+  through a union then lost its finding until the guard came back (dexpace/morphic#2570).
+- **Probe.** The report lists each class with its input and both outcomes, never a green suite.
+
+## Keep a check another rule requires, though no outcome needs it
+`guard-a-binding-rule-requires`
+
+- **Rule.** `references/testing.md#redundant-guard` deletes no check that a rule of the repository
+  requires of every function whatever the outcome, such as an error's check where every error is
+  handled, or a limit on a loop, queue, retry, buffer or timeout where each is bounded. A survivor
+  removing one is recorded as equivalent, with the rule that keeps it.
+- **Why.** A parse error's check decided nothing the check beside it did not, and a limit capped a
+  report read only at its start. Each removal passed every test, and the rule read as asking for
+  their deletion (dexpace/morphic#2585).
+- **Probe.** The report lists each such survivor beside the rule that keeps its check.
+
+## Count an alternative a loop tries, or a default, that no input reaches as a guard
+`unreached-alternative-is-a-guard`
+
+- **Rule.** An entry of a list of alternatives tried in order, and a switch's or lookup's default,
+  are guards to `references/testing.md#redundant-guard`: plant each one's removal, as coverage
+  counts an entry run once its list is built. One left unreached because an earlier entry always
+  answers first is deleted, or kept with a comment where
+  `references/testing.md#guard-no-input-observes` would. A table whose entries each draw a test row
+  is reached.
+- **Why.** A check tried two pairs of values in turn, and the first always answered: removing the
+  second left every test green (dexpace/morphic#2589).
+- **Probe.** The report lists each entry and default planted out, with its verdict.
 
 ## Count cost tests in a mutant's run, and keep a guard that only they notice
 `guard-only-a-cost-test-notices`
@@ -165,6 +203,20 @@ function-by-class cells and the mutants planted, killed and judged equivalent, e
   (dexpace/morphic#2354, dexpace/morphic#2384).
 - **Probe.** Plant the guard's removal and run the package's whole suite uncached: only cost tests
   fail.
+
+## Read a cost-only mutant by a measure at two input sizes
+`cost-move-by-a-measure`
+
+- **Rule.** Measure a mutant changing no answer by the work it does, such as statements run,
+  allocations or bytes, never by time, at two sizes of each input dimension it touches. A move no
+  measure sees, or one constant across both sizes and under 1% of the total, leaves it equivalent,
+  its reason naming the measure and the move, unless a cost test already holds it
+  (`references/testing.md#guard-only-a-cost-test-notices`). Any other move, as one growing with the
+  input, makes it observed.
+- **Why.** Three review rounds each settled a cost-only equivalent by hand, among them two checks
+  reordered, 93,233 statements against 93,179 (dexpace/morphic#2595).
+- **Probe.** Each cost-only equivalent the report lists names its measure, the two sizes and the
+  move.
 
 ## Find the guards only unit tests reach from the end-to-end suite's profile
 `guard-only-unit-tests-reach`

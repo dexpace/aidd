@@ -100,11 +100,22 @@ it.
 - **Rule.** Assert that a value is absent by reading the field that would hold it, not by searching
   an encoding of the document: a spelling the encoder never writes matches nothing, on any
   document. Where the encoding is the subject, assert the same spelling present in a control first,
-  so the search is shown to match.
+  so the search is shown to match. An input asserted unchanged takes
+  `references/assertions-and-reach.md#unchanged-by-value-not-encoding`.
 - **Why.** A not-contains assertion of a spaced `"minItems": 1` in compact JSON passed whatever the
   document held, and a planted bound survived until the assertion read the node's field
   (dexpace/morphic#1302).
 - **Probe.** Plant the value where the assertion looks; it reddens.
+
+## Assert an input unchanged by comparing its value, never its encoding
+`unchanged-by-value-not-encoding`
+
+- **Rule.** A check that code leaves its input unchanged compares the value with a copy built alike,
+  never two encodings: an encoding drops what it does not write, so an empty map or list put where
+  there was none encodes as before wherever the encoder omits empty values.
+- **Why.** A test compared an input's encoding before and after a call, and a plant writing an empty
+  map into a null field passed it until it compared the value (dexpace/morphic#2530).
+- **Probe.** Plant a write of an empty collection into a null field of the input: the check reddens.
 
 ## Assert every output a change writes or preserves
 `assert-every-output-the-change-touches`

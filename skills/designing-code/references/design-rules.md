@@ -21,18 +21,19 @@ resources, failures and secrets.
 - **Probe.** Count the type's methods, and the functions over it by
   `references/design-rules.md#function-over-a-type-is-its-method`, against the cap.
 
-## Count a same-package function reading a type's fields as its method
+## Count a same-package function or method reading a type's fields as its method
 `function-over-a-type-is-its-method`
 
-- **Rule.** A function in a type's package taking the type, or a reference to it, as any parameter
-  and reading its fields counts toward the type's method cap, as it could be a method; another
-  package's counts for none. `references/design-rules.md#leave-a-type-by-a-narrower-input` says how
-  a type sheds one.
+- **Rule.** A function in a type's package, or another type's method there, taking the type, or a
+  reference to it, as any parameter and reading its fields counts toward the type's method cap, as
+  it could be a method; another package's counts for none.
+  `references/design-rules.md#leave-a-type-by-a-narrower-input` sheds one.
 - **Why.** One type held 20 methods and 15 functions over it (dexpace/morphic#2365). A count by
   first parameter is evaded by reordering parameters, and missed 34 of the 40 functions taking one
-  type, 28 of them after the context (dexpace/morphic#2377).
-- **Probe.** List the package's functions naming the type, or a reference to it, in any parameter,
-  a signature wrapped over lines included, and read each for a field read.
+  type, 28 of them after the context (dexpace/morphic#2377). One missing wrapped signatures and
+  other types' methods listed 18 of 38 (dexpace/morphic#2473).
+- **Probe.** List the package's functions and methods naming the type, or a reference to it, in any
+  parameter, a signature wrapped over lines included, and read each for a field read.
 
 ## Shed a function from a type by giving it the narrower input it reads
 `leave-a-type-by-a-narrower-input`
@@ -40,11 +41,13 @@ resources, failures and secrets.
 - **Rule.** A type over the cap sheds a function by giving it the narrower input it reads, as
   dexpace/morphic#2081 moved one type's methods onto the context and a narrower reader, never by
   turning a method into a function over the same type, which still counts while a cap counting
-  receivers stays green.
+  receivers stays green. A narrower input made a type is counted too: one starting near the cap took
+  the problem along.
 - **Why.** A type held 20 methods beside 15 functions over it, and a builder near the cap read that
-  as the convention (dexpace/morphic#2365).
+  as the convention (dexpace/morphic#2365). A split bore two types at 16, its count reading the old
+  type alone (dexpace/morphic#2475).
 - **Probe.** `references/design-rules.md#function-over-a-type-is-its-method`'s count for the type
-  falls across the change.
+  falls across the change, and each new type's is well under the cap.
 
 ## Read an input once per run, through a shared walk or index
 `read-once-per-run`

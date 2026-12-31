@@ -11,15 +11,31 @@ repository enables one, names its runner's lines and its ways to plant without w
 - **Rule.** Plant a mutant or instrumentation in a detached worktree, never in
   the tree you work in: `git add` new files, then
   `git worktree add --detach <dir> $(git stash create)`, which holds uncommitted work without
-  touching the stash list. Restore with `git -C <dir> reset -q --hard && git -C <dir> clean -qfd`,
-  which undoes a `git mv` too, and `git worktree remove --force <dir>` at the end. A tool caching
-  what it compiled takes `references/mutation.md#plant-without-stale-output`.
+  touching the stash list. Restore it by `references/mutation.md#restore-however-the-run-ends`, and
+  `git worktree remove --force <dir>` at the end, never `git worktree prune`, which drops every
+  worktree whose directory is missing. A tool caching what it compiled takes
+  `references/mutation.md#plant-without-stale-output`.
 - **Why.** Restores in the working tree failed: a backup from the wrong copy (dexpace/morphic#591),
   one shared by two files (dexpace/morphic#566), a full disk (dexpace/morphic#1141,
   dexpace/morphic#1143), bytecode outliving a mutant (dexpace/morphic#1143), and a
   `git mv` plant surviving `checkout` (dexpace/morphic#1541).
 - **Probe.** `git status --short` in your own tree lists only your changes, and
   `git worktree list` no longer names the throwaway.
+
+## Restore a planted worktree whole, however its run ends
+`restore-however-the-run-ends`
+
+- **Rule.** Stop the run (`references/mutation.md#stop-a-plant-run`), then restore with
+  `git -C <dir> checkout -qf --detach <its commit> && git -C <dir> clean -qffdx`, which undoes a
+  `git mv` or a commit too and takes ignored files; `-e <folder>` keeps one installed before the
+  first plant, such as `node_modules`. A script restores in a `finally`, which `TERM` skips without
+  a handler, or in `bash`, not `dash`, by `trap '<restore>' EXIT`. Before each plant,
+  `git -C <dir> status --short --ignored` prints only what was kept; a failed restore ends the loop.
+- **Why.** An ignored file left behind, as `clean -fd` leaves each, failed the next run
+  (dexpace/morphic#2543); a restore written after the run left a timed-out plant
+  (dexpace/morphic#2519).
+- **Probe.** Let one plant's command time out, and send another's runner `TERM`: that `status` is
+  then empty.
 
 ## Plant in an unpacked copy where the repository must stay unwritten and no overlay reaches
 `plant-in-an-unpacked-copy`
@@ -79,8 +95,8 @@ repository enables one, names its runner's lines and its ways to plant without w
 ## A run a limit or a stray panic ended is read by what it printed
 `run-a-limit-or-a-stray-panic-ended`
 
-- **Rule.** A run that exits 124 or 137, the codes `timeout` and a `KILL` give, or prints fewer
-  results than the units it ran, is no verdict: an outer limit ended it before any failure. A crash
+- **Rule.** A run that exits 124, 137 or 143, the codes `timeout`, a `KILL` and a `TERM` give, or
+  prints fewer results than units it ran, is no verdict: a limit outside it ended it first. A crash
   with no failing test named above it, as one off the test's own thread prints, bar the runner's own
   timeout, is a kill only where its stack passes through the plant, reported with its test unnamed.
 - **Why.** A `timeout 5` on a hanging test exited 124 with no failure, a panic on another goroutine
@@ -196,12 +212,12 @@ repository enables one, names its runner's lines and its ways to plant without w
 ## A plant a run's schedule decides needs a measured kill rate
 `kill-rate-for-a-scheduled-detector`
 
-- **Rule.** A plant a race detector or a concurrent test catches only under one interleaving, such
-  as a removed lock, gives no verdict in one run. Run it at least
-  10 times, each run its own process with no cached result, and report the rate. A plant caught in
-  fewer than every run moves to a path more tests take, or its rate is the result.
-- **Why.** A race planted in one function was reported in 3 of 14 runs, one on a path many tests
-  take in 5 of 5 (dexpace/morphic#1438).
+- **Rule.** A plant a race detector or concurrent test catches only under one interleaving, such as
+  a removed lock, gives no verdict in one run. Run it at least 10 times over every test its claim
+  names, each an uncached process of its own, and report the rate. One caught in fewer than every
+  run moves to a path more tests take, or its rate is the result.
+- **Why.** A race in one function was reported in 3 of 14 runs, one on a path many tests take in 5
+  of 5 (dexpace/morphic#1438).
 - **Probe.** `for i in $(seq 10); do <test one> 2>&1 | grep -q '<failure line>' && echo killed; done | grep -c killed`
   on the plant, and on the clean tree, which counts 0, as does a name matching no test.
 
@@ -280,8 +296,8 @@ repository enables one, names its runner's lines and its ways to plant without w
 - **Rule.** Record a survivor as equivalent only with the reason no input can observe it. A green
   suite answers for the inputs it holds, so first run inputs across the construct's domain, in both
   orders where order could matter, and diff a build holding the mutant against a clean one. A
-  mutant moving only a cost is observed
-  (`aidd:reviewing-prs/references/testing.md#guard-only-a-cost-test-notices`).
+  mutant moving only a cost is judged by
+  `aidd:reviewing-prs/references/testing.md#cost-move-by-a-measure`.
 - **Why.** A guard's removal passed every test and was recorded as equivalent, while
   `{allOf: [{format: int32}, {type: integer}]}` then lowered to `any` and the swapped order to
   `integer` (dexpace/morphic#1254, dexpace/morphic#1269). Another's changed no output and made

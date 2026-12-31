@@ -19,7 +19,7 @@ right, and a **golden** is a committed expected output.
 
 ## What the repository supplies
 
-- `<gate>`: the command CI runs. Without one named, read it from the CI configuration.
+- `<gate>`: the command CI runs. Without one, read the CI configuration.
 - `<test one>`: its one-test command. Without one, the runner's filter.
 - `<differential>`: its tool comparing two builds over many inputs. Without one, `diff` both builds'
   outputs on the changed input.
@@ -40,7 +40,7 @@ right, and a **golden** is a committed expected output.
 | test T catches defect D | plant D by `references/mutation.md#plant-in-a-throwaway-worktree`; the output names T failing, the mutant compiled, and the clean tree passes (`references/mutation.md#mutation-controls`) |
 | this guard or branch matters | force each side (`cond \|\| true`, `cond && false`); a test fails for each |
 | no regression against main | each new probe fails on `main` (`references/differentials.md#main-control`), and a build with the fix broken differs (`references/differentials.md#planted-control`) |
-| a bound of N holds | lower it by one at each site; tests at N and N+1 notice |
+| a bound of N holds | lower it by one where each site applies it; tests at N and N+1 notice |
 | thread-safe | a test failing with the lock removed, at a measured rate (`references/mutation.md#kill-rate-for-a-scheduled-detector`) |
 | cancellation honoured | `references/claims.md#cancellation-gaps` |
 | no network reached | `references/claims.md#no-network-through-a-logging-proxy` |
