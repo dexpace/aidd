@@ -38,7 +38,8 @@ Which issues a pull request closes, and how to show each is finished before a re
 - **Probe.** Seconds after each body edit, as the field lags, compare
   `gh pr view <N> --json closingIssuesReferences` with the body's:
   `grep -noiE '(^|[^[:alnum:]_])(close[sd]?|fix(e[sd])?|resolve[sd]?):? +([[:alnum:]_.-]+/[[:alnum:]_.-]+)?#[0-9]+'`.
-  A number only the first lists is a sidebar link, removed or given a `Closes` line.
+  A number only the first lists is a sidebar link, removed or given a `Closes` line. Over REST,
+  take `references/github-rest.md#gh-closing-links-in-rest`.
 
 ## Read each issue a PR closes whole, and again before saying it closes
 `closing-issue-read-whole`

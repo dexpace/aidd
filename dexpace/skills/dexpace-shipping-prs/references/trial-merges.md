@@ -9,10 +9,24 @@ Reading how a change meets the other open pull requests before either lands.
   `t=$(git merge-tree --write-tree <head> <pr head>) && git worktree add --detach <dir> "$(git commit-tree "$t" -p <head> -p <pr head> -m trial)"`,
   which a conflict stops. A pair that must be read together though it conflicts is built with
   `git worktree add --detach <dir> <head> && git -C <dir> merge "$(git rev-parse <pr head>)"`, then
-  resolved and committed in `<dir>`.
+  resolved and committed in `<dir>`. Where git has no identity, take
+  `references/trial-merges.md#trial-merge-without-an-identity`.
 - **Why.** Copying 14 merges out by `git archive`, `git init` and `git add -A` took 47 minutes; this
   form trial-merged all 27 open PRs in about a minute (dexpace/morphic#1542).
 - **Probe.** `git -C <dir> rev-list --parents -n1 HEAD` lists both heads.
+
+## Give a trial merge's commits an identity where git has none
+`trial-merge-without-an-identity`
+
+- **Rule.** Where `git var GIT_COMMITTER_IDENT` fails, git writes no commit: run `commit-tree`, the
+  `merge` of a conflicting pair and the commit resolving it each as
+  `git -c user.name=trial -c user.email=trial@example.invalid ...`. Any identity serves a commit
+  thrown away; a review's own merges take the one they will be pushed under
+  (`aidd-dexpace:dexpace-reviewing-prs/references/rounds.md`).
+- **Why.** With no identity configured, a review setup's merge exited 128 at
+  `unable to auto-detect email address` (dexpace/morphic#2514), and `commit-tree` does the same.
+- **Probe.** With `HOME` an empty directory and `GIT_CONFIG_NOSYSTEM=1`, `commit-tree` exits 128,
+  and 0 with the `-c` pair.
 
 ## Confirm a trial merge by both its parents before reading a result
 `trial-merge-happened`

@@ -14,7 +14,8 @@ order of the sections below. The repository's own `CLAUDE.md`, `AGENTS.md` and s
 
 - Its specification or design documents, which a design reads and amends where it changes a
   behaviour they state. Without them, its docs and the issues' own text.
-- Where it tracks work. Without a tracker, the plan is a file the person names.
+- Where it tracks work. Without a tracker, the plan is a file the person names. Where `gh issue` is
+  refused, as in a cloud session, take `aidd:shipping-prs/references/github-rest.md`.
 
 ## Any change that closes several issues
 

@@ -106,7 +106,7 @@ def pushed_hashes(ref: str | None, bases: list[str]) -> set[str]:
 
 
 def names_a_branch(ref: str) -> bool:
-    """Report whether ref can name a branch: a failed `gh pr view` leaves it empty or origin/."""
+    """Report whether ref can name a branch: a failed read of the PR leaves it empty or origin/."""
     return bool(ref.strip()) and not ref.endswith("/")
 
 
@@ -127,9 +127,9 @@ def parse(argv: list[str]) -> argparse.Namespace:
     if not names_a_branch(args.main):
         p.error("--main names no branch")
     if not all(names_a_branch(b) for b in args.base):
-        p.error("a base names no branch: a failed `gh pr view` leaves it empty or origin/")
+        p.error("a base names no branch: a failed read of the PR leaves it empty or origin/")
     if args.pushed is not None and not names_a_branch(args.pushed):
-        p.error("--pushed names no branch: a failed `gh pr view` leaves it empty or origin/")
+        p.error("--pushed names no branch: a failed read of the PR leaves it empty or origin/")
     args.types = TYPES if args.types is None else tuple(t.strip() for t in args.types.split(","))
     if not all(TYPE.match(t) for t in args.types):
         p.error(f"--types lists lowercase words joined by commas, not {','.join(args.types)!r}")
@@ -137,7 +137,7 @@ def parse(argv: list[str]) -> argparse.Namespace:
     if args.number < 1:
         p.error(f"number must be positive, not {args.number}")
     if not args.title.strip():
-        p.error("title is empty: a failed `gh pr view` prints none")
+        p.error("title is empty: a failed read of the PR prints none")
     return args
 
 

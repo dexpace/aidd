@@ -9,10 +9,10 @@ The repository's own `CLAUDE.md`, `AGENTS.md` and skills come first.
 
 ## What the repository supplies
 
-- Its gate. Without one named, the CI run on the change's head
+- Its gate. Without one, CI's run on the change's head
   (`references/findings.md#ci-is-the-gate`).
-- Its specification, if any. Without one, its docs.
-- Whether findings get posted. Without a rule, report them here and post only when asked
+- Its specification. Without one, its docs.
+- Whether to post findings. Without a rule, report them here, posting only when asked
   (`references/findings.md#posted-findings`).
 
 ## Read the tree as it will merge
@@ -25,9 +25,10 @@ git fetch origin "+pull/<N>/head:refs/review/<N>" "+refs/heads/<base>:refs/remot
   git worktree add --detach <dir> refs/review/<N> && git -C <dir> merge --no-edit "$b"
 ```
 
-`$b` is the branch the change targets and `$main` the default one. A local branch is added by its
-name, uncommitted work read in place by `git diff HEAD`; another host has its own ref for
-`pull/<N>/head`. A conflict is a finding.
+`$b` is the branch the change targets, `$main` the default one. A local branch is added by its name,
+uncommitted work read by `git diff HEAD`; another host has its own ref for `pull/<N>/head`. With no
+git identity the merge exits 128: pass one by `git -c`. A conflict is a finding. `gh` limited to
+REST takes `aidd:shipping-prs/references/github-rest.md`.
 
 ## Match the review to the change
 
@@ -52,9 +53,9 @@ the rest in a line.
 | `references/ci-changes.md` | edits CI, a cache or a scheduled job |
 | `references/design-documents.md` | edits a specification or design document |
 
-`go-reviewing-prs`, `jvm-reviewing-prs` and `language-tooling-reviewing-prs` add to these where the
-repository enables them. An angle ends by naming its **matrix**, the items it must check, each a
-**cell**: report any left unchecked.
+`go-reviewing-prs`, `jvm-reviewing-prs` and `language-tooling-reviewing-prs`, where enabled, add to
+these. An angle ends by naming its **matrix**, the items it must check, each a **cell**: report any
+left unchecked.
 
 ## Findings
 
@@ -64,10 +65,9 @@ Try to disprove each before reporting it (`references/findings.md#disprove-each-
 fix. A defect the change exposes is in scope however old its root.
 
 Look again by reading what changed since, what it can affect, and whether each finding was fixed or
-answered; stop once each was. Where the repository enables `dexpace-reviewing-prs`, that skill runs
-these angles in rounds until nothing is left.
+answered; stop once each was. `dexpace-reviewing-prs`, where enabled, runs these angles in rounds
+until nothing is left.
 
 ## References
 
 - `references/findings.md`: evidence, ranking, disproving, fixes, posting, standing reviews.
-- Each angle above.

@@ -15,7 +15,7 @@ and scope. `aidd:shipping-prs/references/commits-and-prs.md` holds the rules for
   branch; a break the title alone marks is invisible in branch history (dexpace/morphic#834,
   dexpace/morphic#157). A one-commit branch landed at 73 characters (dexpace/morphic#1232).
 - **Probe.** The push checklist; on an open PR,
-  `python3.14 <skill-dir>/scripts/subjects.py --base origin/<base> --pushed origin/<branch> N "$(gh pr view N --json title --jq .title)"`.
+  `python3.14 <skill-dir>/scripts/subjects.py --base origin/<base> --pushed origin/<branch> N "$(gh api 'repos/{owner}/{repo}/pulls/N' --jq .title)"`.
 
 ## Read a branch's own commits against the branch it targets
 `own-commits-against-the-base`
@@ -51,7 +51,7 @@ and scope. `aidd:shipping-prs/references/commits-and-prs.md` holds the rules for
   test suite it came from, nor by counts identifying one.
 - **Why.** Test plans named another project's file, by repository and path, as a check's input, and
   the push checklist's greps passed them (dexpace/morphic#553, dexpace/morphic#1690).
-- **Probe.** `gh pr view N --json title,body --jq '.title, .body' | grep -nE 'https?://|[[:alnum:]_.-]+\.(ya?ml|json|proto|graphql)([^[:alnum:]]|$)'`
+- **Probe.** `gh api 'repos/{owner}/{repo}/pulls/N' --jq '.title, .body' | grep -nE 'https?://|[[:alnum:]_.-]+\.(ya?ml|json|proto|graphql)([^[:alnum:]]|$)'`
   lists each link and file named; read each for the source it identifies.
 
 ## Hold a commit body when it is pushed and the landing body at merge
@@ -99,7 +99,7 @@ and scope. `aidd:shipping-prs/references/commits-and-prs.md` holds the rules for
 - **Why.** A new reachability check forced a PR to move a construct out of the namespace an issue
   had recorded; a review asked for the reversal as a prerequisite PR, and the maintainer kept it in
   the change (dexpace/morphic#2149).
-- **Probe.** `gh pr view <N> --json body --jq .body | grep -n '#<decision>'` and
+- **Probe.** `gh api 'repos/{owner}/{repo}/pulls/<N>' --jq .body | grep -n '#<decision>'` and
   `git grep -n '#<decision>'` each print the cited reversal.
 
 ## A sentence about an earlier tree names its commit

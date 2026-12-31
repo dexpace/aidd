@@ -61,13 +61,16 @@ what breaks, and claims only what was run
 (`references/commits-and-prs.md#gate-claim-on-final-tree`). Edit a posted body from its live copy
 (`references/commits-and-prs.md#edit-pr-body-from-live-copy`).
 
-Commands here use GitHub's `gh`; on another host, its own tool does the same steps. Where the
-repository enables `dexpace-shipping-prs`, that skill adds a push checklist and the rules for
-squash-merged stacks.
+Commands here use GitHub's `gh`; on another host, its own tool does the same steps. Where `gh pr`
+and `gh issue` answer that GraphQL is not available, as in a cloud session, take each command's form
+from `references/github-rest.md`: a field has another name there, and a wrong one prints an empty
+line, not an error. Where the repository enables `dexpace-shipping-prs`, that skill adds a push
+checklist and the rules for squash-merged stacks.
 
 ## References
 
 - `references/commits-and-prs.md`: PR text, attribution, breaking changes, limitations, recorded
   decisions, commit contents, ignore rules, splitting commits, body edits, clones, CI.
 - `references/closing-issues.md`: closing issues.
+- `references/github-rest.md`: each `gh` command's REST form, its fields, and closing links.
 - `references/merging-main.md`: merging `main` in and losing neither side.
