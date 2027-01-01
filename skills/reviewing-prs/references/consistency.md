@@ -11,9 +11,9 @@ the code around it never defends what is unclear or wrong there.
    package first, and hold the change to that idiom
    (`references/consistency.md#match-the-codebase`).
 2. Hold each name to the one its package and the repository's normative documents give the same
-   concept (a second name is a finding, as is a first the domain does not use, by
-   `aidd:designing-code/references/design-rules.md#term-an-engineer-would-use`), and to its
-   near-synonyms and the names bound to the same function type in every package
+   concept (a second name is a finding, or the first where
+   `aidd:designing-code/references/design-rules.md#term-an-engineer-would-use` refuses it), and to
+   its near-synonyms and the names bound to the same function type in every package
    (`references/consistency.md#one-shape-one-name`). Hold each rule a change writes into a document
    to every statement of the same rule elsewhere in the documents, found by the construct's
    vocabulary (`git grep -n '<construct>' -- <documents>`); a disagreement is an `issue:`.
@@ -32,7 +32,7 @@ The matrix is each construct and name the change writes, with the example it was
 - **Rule.** For each name and construct the change writes, find the codebase's own, in its package
   first, and match both its form (the grammar its neighbours' names take, such as an adjective or
   predicate for a boolean and a verb for a mutator) and its meaning, as the form alone misleads the
-  reader who knows the package. A neighbour's name that is no domain term is not matched
+  reader who knows the package. A neighbour's coined word is not copied
   (`aidd:designing-code/references/design-rules.md#term-an-engineer-would-use`). A departure better
   by the repository's style order is argued in the PR, and sites still written the old way are
   filed.

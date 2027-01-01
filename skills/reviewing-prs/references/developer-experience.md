@@ -5,8 +5,9 @@ names, places, comments and messages let a reader find, follow and extend it wit
 loads `aidd:checking-style`, which holds what the repository's style guide asks of the language the
 change adds.
 
-1. **Names.** Each new identifier says what it holds or does, long and literal at any scope; whether
-   it matches its neighbours is Consistency's.
+1. **Names.** Each new identifier says what it holds or does, literal and sized to its scope
+   (`aidd:designing-code/references/design-rules.md#name-what-it-holds`); whether it matches its
+   neighbours is Consistency's.
 2. **Placement.** Each declaration sits in the package, module and file its responsibility names,
    never a `utils`, `helpers` or `common` package, at the narrowest visibility the language allows,
    and each test where the repository puts the tests of what it tests.
