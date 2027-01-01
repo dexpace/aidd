@@ -79,18 +79,18 @@ resources, failures and secrets.
 - **Probe.** Each `-1` sentinel and hand-split or hand-joined string the diff adds gets a type or a
   reason.
 
-## Name a declaration for what it holds, in the specification's words
+## Name a declaration for what it holds, in the domain's words
 `name-what-it-holds`
 
 - **Rule.** Names stay literal and plain, sized to their scope as the repository's style and its
-  language's guide size them: the specification's term where one exists, what it declares
-  (`Measurements`, not an `Index` indexing nothing), a question for a boolean (`HasFilename`), and
-  its type's noun for a parameter read past a few lines (`schema`, not `s`). Figurative words,
-  abbreviations neither the language's idiom nor the repository's style lists, and nouns another
-  module or glossary uses otherwise (`references/design-rules.md#one-sense-per-word`) are renamed,
-  not explained in comments; which word a name takes follows
+  language's guide size them: the domain's term where one exists, what it declares (`Measurements`,
+  not an `Index` indexing nothing), a question for a boolean (`HasFilename`), and its type's noun
+  for a parameter read past a few lines (`schema`, not `s`). Figurative words the domain does not
+  use, abbreviations neither the language's idiom nor the repository's style lists, and nouns
+  another module or glossary uses otherwise (`references/design-rules.md#one-sense-per-word`) are
+  renamed, not explained in comments; which word a name takes follows
   `references/design-rules.md#term-an-engineer-would-use`.
-- **Why.** Coined names such as `voicesAmong` for a specification's term left code and its model
+- **Why.** Coined names such as `voicesAmong` for a standard's term left code and its model
   unreadable (dexpace/morphic#2130); a few abbreviations remain as unambiguous idioms
   (dexpace/morphic#2416).
 - **Probe.** `references/design-rules.md#read-each-declared-name` reads each name a change declares.
@@ -98,9 +98,10 @@ resources, failures and secrets.
 ## Hold each word in the glossary to its one sense, list new terms there, and omit retired words
 `one-sense-per-word`
 
-- **Rule.** A word the repository's glossary defines, such as a Words table in a normative
-  document, holds that sense in code, comments and documents. A change needing a new term adds it
-  there. A retired word is not written again, bar a diagnostic code, rule key or code name retaining
+- **Rule.** A word the repository's glossary defines, such as a Words table in a normative document,
+  holds that sense in code, comments and documents. A change needing a new term adds it there, taken
+  by `references/design-rules.md#term-an-engineer-would-use`: listing a coined word makes it no
+  term. A retired word is not written again, bar a diagnostic code, rule key or code name retaining
   it.
 - **Why.** A compiler's document wrote *entry* for two different things and *stand* in several
   senses, and code comments coined *voice* and *ledger*, which no document defined
@@ -120,19 +121,30 @@ resources, failures and secrets.
 - **Probe.** List each declaration and assignment the diff adds, a field by the lines reading it, and
   read each.
 
-## Take the term an engineer of the domain would use, as its normative document spells it
+## Take the term the domain already uses, never one only the repository's documents use
 `term-an-engineer-would-use`
 
-- **Rule.** A name or term takes the word an engineer of the domain would use: the source format's
-  or standard's term first, else an established term of the domain or the language, never a coined
-  word. A package, type or term names what it is, never what code does with it (`decisions`). Code
-  takes a normative document's term, even a figurative one, so a name leads to its document; a new
-  or changed term lands there first, under this rule.
-- **Why.** The naming rule asked for and renamed the documents' figurative "travels as"
-  (`travelsAs`, dexpace/morphic#2395). `beside`, for a standard's "adjacent keywords", and
-  `decisions` placed nothing (dexpace/morphic#2532).
-- **Probe.** Name each added name's source; `git grep -n -w -i -F '<word>'` lists its senses, one in
-  a normative document keeping it.
+- **Rule.** A name or term takes the word an engineer of the domain already knows: the format's or
+  standard's term first, else an established term of the domain, the language or what the product
+  shows its users, or one composed from those, never a coined word. It names what the thing is,
+  never what code does with it (`decisions`). A word only the repository's own documents use is no
+  term yet (`references/design-rules.md#document-takes-the-domains-term`).
+- **Why.** `beside`, for a standard's "adjacent keywords", and `decisions` placed nothing
+  (dexpace/morphic#2532).
+- **Probe.** For each added name, quote a standard, a library of the domain or the product using it
+  so; rename one with none.
+
+## Change a document's coined word to the domain's term, rather than copy it into code
+`document-takes-the-domains-term`
+
+- **Rule.** Where a document the repository maintains uses a word the domain does not, code does not
+  take it: the document changes to the domain's term in the same change, or, where many hold the
+  word, in one filed for it. A document the repository only follows, such as a standard or a
+  partner's specification, is a source, and keeps its words. A failing name the change does not
+  touch, or one that callers outside the repository use, is filed for a change of its own.
+- **Why.** Code copied a document's figurative "travels as" as `travelsAs`, and the naming rule kept
+  it as the document's word (dexpace/morphic#2395) until dexpace/morphic#2633 reversed that.
+- **Probe.** `git grep -n -w -i -F '<word>'` lists the documents and declarations holding the word.
 
 ## Place shared code by its second user
 `second-user`
