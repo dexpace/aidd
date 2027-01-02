@@ -79,18 +79,18 @@ resources, failures and secrets.
 - **Probe.** Each `-1` sentinel and hand-split or hand-joined string the diff adds gets a type or a
   reason.
 
-## Name a declaration for what it holds, in the domain's words
+## Name a declaration for what it holds, in an established term
 `name-what-it-holds`
 
 - **Rule.** Names stay literal and plain, sized to their scope as the repository's style and its
-  language's guide size them: the domain's term where one exists, what it declares (`Measurements`,
-  not an `Index` indexing nothing), a question for a boolean (`HasFilename`), and its type's noun
-  for a parameter read past a few lines (`schema`, not `s`). Figurative words and abbreviations the
-  domain does not use, bar the language's idioms and those the repository's style lists, and nouns
-  another module or glossary uses otherwise (`references/design-rules.md#one-sense-per-word`) are
-  renamed, not explained in comments; which word a name takes follows
-  `references/design-rules.md#term-an-engineer-would-use`.
-- **Why.** Coined names such as `voicesAmong` for a standard's term left code and its model
+  language's guide size them: the established term where one exists, what it declares
+  (`Measurements`, not an `Index` indexing nothing), a question for a boolean (`HasFilename`), and
+  its type's noun for a parameter read past a few lines (`schema`, not `s`). Words
+  `references/design-rules.md#term-an-engineer-would-use` refuses, figurative ones and abbreviations
+  among them, bar the language's idioms and those the repository's style lists, and nouns another
+  module or glossary uses otherwise (`references/design-rules.md#one-sense-per-word`) are renamed,
+  not explained in comments.
+- **Why.** Coined names such as `voicesAmong` for a specification's term left code and its model
   unreadable (dexpace/morphic#2130); a few abbreviations remain as unambiguous idioms
   (dexpace/morphic#2416).
 - **Probe.** `references/design-rules.md#read-each-declared-name` reads each name a change declares.
@@ -107,7 +107,7 @@ resources, failures and secrets.
   senses, and code comments coined *voice* and *ledger*, which no document defined
   (dexpace/morphic#2354).
 - **Probe.** List the diff's added lines holding a retired word, whole and in any case, and read
-  each for a code name or key; `git grep -n -w -i -F '<word>'` lists a new term's senses.
+  each for a code name or key; `git grep -niE '<word1>[ _-]?<word2>'` lists a new term's senses.
 
 ## Read each name a change declares against what it holds
 `read-each-declared-name`
@@ -121,34 +121,33 @@ resources, failures and secrets.
 - **Probe.** List each declaration and assignment the diff adds, a field by the lines reading it, and
   read each.
 
-## Take the term the domain already uses, never one the repository coined
+## Take a term already in use outside the repository, never one it coined
 `term-an-engineer-would-use`
 
-- **Rule.** A name or term takes a word already in use outside the repository, or one composed of
-  such words: the format's or standard's term first, else an established term of the domain, the
-  language, the business or an application's users. Of several, take the one the repository already
-  uses. A package, type or term names what it is, never what code does with it (`decisions`). A word
-  the repository coined is no term by its own documents or API alone
+- **Rule.** A name or term takes a word used outside the repository in that sense, or one composed
+  of such words. Of several, take the first of: the one the repository already uses, its documents'
+  before its code's; the format's or standard's; an established one of the domain, the language, the
+  business or an application's users. A package, type or term names what it is, never what code does
+  with it (`decisions`). A word the repository coined is no term by its own documents or API alone
   (`references/design-rules.md#document-takes-the-domains-term`).
 - **Why.** `beside`, for a standard's "adjacent keywords", and `decisions` placed nothing
   (dexpace/morphic#2532).
-- **Probe.** For each added name, or each term it composes, say who outside the repository uses it
-  so: a standard, a library of the domain or language, the business or its users. Rename one with
-  none.
+- **Probe.** For each added name, or each term it composes, say which of those outside the
+  repository uses it so. Rename one with none; ask about one only the repository's glossary records.
 
 ## Change a coined word in its document rather than copy it, and file a name left as it is
 `document-takes-the-domains-term`
 
 - **Rule.** Where a document of the repository's own uses a word
   `references/design-rules.md#term-an-engineer-would-use` refuses, code does not take it: the
-  document changes to the domain's term in the same change, or, where other files hold the word too,
+  document changes to that rule's term in the same change, or, where other files hold the word too,
   in one filed for it. A standard's or a partner's document keeps its words, edited here or not. A
-  coined name the change does not touch, or one that callers outside the repository use, is filed
-  for a change of its own.
-- **Why.** Code copied a document's figurative "travels as" as `travelsAs`, and the naming rule kept
-  it as the document's word (dexpace/morphic#2395) until dexpace/morphic#2633 reversed that.
-- **Probe.** `git grep -niE '<word1>[ _-]?<word2>'` lists the documents and declarations holding the
-  word, joined or apart.
+  coined name the change leaves as it is, or that callers outside the repository use, is filed for a
+  change of its own; until then a name that must repeat it, such as its test's, does.
+- **Why.** Code copied a document's figurative "travels as", and that rule kept it
+  (dexpace/morphic#2395) until dexpace/morphic#2633 reversed it.
+- **Probe.** `git grep -niE '<word1>[ _-]?<word2>'` lists each document and declaration holding it,
+  joined or apart.
 
 ## Place shared code by its second user
 `second-user`
@@ -311,7 +310,7 @@ resources, failures and secrets.
 
 - **Rule.** Code needing no concept of the repository's domain, such as a bounded count, a panic
   barrier, a graph walk or a URL or pointer grammar, names no domain type and lives in a package
-  named for what it does, never `utils`, `helpers` or `common`. It stays private to its first user
+  named for what it is, never `utils`, `helpers` or `common`. It stays private to its first user
   until a second needs it, then moves down a layer under the repository's layering check. Generic
   means free of a domain it does not need, not parameterized for users it lacks.
 - **Why.** A compiler's bounds were a dozen hand-written counters until one type counted them all
