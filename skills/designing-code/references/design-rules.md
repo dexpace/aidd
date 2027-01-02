@@ -126,16 +126,16 @@ resources, failures and secrets.
 ## Take a term in use outside the repository, never one coined in it
 `term-an-engineer-would-use`
 
-- **Rule.** A name or term takes words used outside the repository in that sense, alone or composed.
-  Of several established there for one thing, take the first of: the repository's, its own
-  specification's or glossary's before its code's; the format's or standard's; the domain's,
-  language's, business's or users'. A package, type or term names what it is, never what code does
-  with it (`decisions`). Bar one for the business's own things, a word only the repository uses so
-  is coined and no term: the document giving it changes with the code.
+- **Rule.** A name or term takes the word established outside the repository in that sense, else
+  words used so there, alone or composed. Of several established, take the first of: the
+  repository's, its own specification's or glossary's before its code's; the format's or standard's;
+  the domain's, language's, business's or users'. A package, type or term names what it is, never
+  what code does with it (`decisions`). Bar one for the business's own things, a word only the
+  repository uses so is coined and no term.
 - **Why.** `beside`, for a standard's "adjacent keywords", and `decisions` placed nothing
   (dexpace/morphic#2532); code copied a document's "travels as" (dexpace/morphic#2395).
-- **Probe.** For each added name, or term it composes, say who outside uses it so, and that no
-  earlier term differs.
+- **Probe.** For each added name, or term it composes, say who outside uses it so, or what exempts
+  it, and that no established term comes before it.
 
 ## Place shared code by its second user
 `second-user`

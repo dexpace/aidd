@@ -11,9 +11,9 @@ the code around it never defends what is unclear or wrong there.
    package first, and hold the change to that idiom
    (`references/consistency.md#match-the-codebase`).
 2. Hold each name to the one its package and the repository's normative documents give the same
-   concept (a second name is a finding, or the first where
-   `aidd:designing-code/references/design-rules.md#term-an-engineer-would-use` takes the second),
-   and to its near-synonyms and the names bound to the same function type in every package
+   concept (a second name is a finding, unless
+   `aidd:designing-code/references/design-rules.md#term-an-engineer-would-use` takes it), and to its
+   near-synonyms and the names bound to the same function type in every package
    (`references/consistency.md#one-shape-one-name`). Hold each rule a change writes into a document
    to every statement of the same rule elsewhere in the documents, found by the construct's
    vocabulary (`git grep -n '<construct>' -- <documents>`); a disagreement is an `issue:`.
