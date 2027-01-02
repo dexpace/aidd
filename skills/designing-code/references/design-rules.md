@@ -127,15 +127,15 @@ resources, failures and secrets.
 
 - **Rule.** A name or term takes words used outside the repository in that sense, alone or composed.
   Of several established terms for one thing, take the first of: the one the repository already
-  uses, its specification's or glossary's before its code's; the standard's; one of the domain,
-  language, business or application's users. A package, type or term names what it is, never what
-  code does with it (`decisions`). A coined word, used so only by the repository's code and
-  documents, is no term (`references/design-rules.md#document-takes-the-domains-term`).
+  uses, its specification's or glossary's before its code's; the format's or standard's; one of the
+  domain, language, business or application's users. A package, type or term names what it is, never
+  what code does with it (`decisions`). A word only the repository uses so is coined, no term
+  (`references/design-rules.md#document-takes-the-domains-term`).
 - **Why.** `beside`, for a standard's "adjacent keywords", and `decisions` placed nothing
   (dexpace/morphic#2532).
 - **Probe.** For each added name, or term it composes, say who outside uses it so, and that no
-  earlier source differs. With none it is coined; ask first about a word for the business's own
-  things.
+  earlier term differs. With none it is coined, bar a word for the business's own things, kept
+  unless told otherwise.
 
 ## Change a coined word in its document rather than copy it, and file a name left as it is
 `document-takes-the-domains-term`
@@ -144,12 +144,12 @@ resources, failures and secrets.
   (`references/design-rules.md#term-an-engineer-would-use`), code does not take it: the document
   changes to that rule's term in the same change, or, where other files hold the word too, in one
   filed for it. A standard's or a partner's document keeps its words, edited here or not. An
-  existing name that rule would change is filed for a change of its own; until then a test,
-  parameter or field named for it repeats it.
+  existing name that rule would change is filed for a change of its own; until then whatever is
+  named for it repeats it.
 - **Why.** Code copied a document's figurative "travels as", and that rule kept it
   (dexpace/morphic#2395) until dexpace/morphic#2633 reversed it.
-- **Probe.** `git grep -niE '<word1>([ _-]?<word2>|$)'` lists a word by its first two parts, joined,
-  apart or wrapped, and `git grep -niF '<word>'` one of one part.
+- **Probe.** `git grep -niE '<word1>([ _-]?<word2>|[[:space:]]*$)'` lists a word by its first two
+  parts, joined, apart or wrapped, and `git grep -niF '<word>'` one of one part.
 
 ## Place shared code by its second user
 `second-user`
