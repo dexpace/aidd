@@ -33,9 +33,9 @@ The matrix is each construct and name the change writes, with the example it was
   first, and match both its form (the grammar its neighbours' names take, such as an adjective or
   predicate for a boolean and a verb for a mutator) and its meaning, as the form alone misleads the
   reader who knows the package. A neighbour's coined word is copied only as
-  `aidd:designing-code/references/design-rules.md#document-takes-the-domains-term` says. A departure
-  better by the repository's style order is argued in the PR, and sites still written the old way
-  are filed.
+  `aidd:designing-code/references/design-rules.md#read-each-declared-name` says. A departure better
+  by the repository's style order is argued in the PR, and sites still written the old way are
+  filed.
 - **Why.** A PR's first names broke the grammar their neighbours set, among them a boolean
   field named as a verb where the package's are adjectives or predicates
   (dexpace/morphic#562).

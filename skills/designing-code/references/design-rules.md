@@ -106,16 +106,17 @@ resources, failures and secrets.
 - **Why.** A compiler's document wrote *entry* for two different things and *stand* in several
   senses, and code comments coined *voice* and *ledger*, which no document defined
   (dexpace/morphic#2354).
-- **Probe.** List the diff's added lines holding a retired word, whole and in any case, and read
-  each for a code name or key; `references/design-rules.md#document-takes-the-domains-term`'s Probe
-  lists a new term's senses.
+- **Probe.** List the diff's added lines holding a retired word, whole, in any case, and read
+  each for a code name or key; `git grep -niE '<word1>([ _-]?<word2>|[[:space:]]*$)'`, or
+  `git grep -niF '<word>'`, lists a new term's senses.
 
 ## Read each name a change declares against what it holds
 `read-each-declared-name`
 
 - **Rule.** Read every name the diff declares, a local, a field, a test helper or a function, beside
   the value it holds where it is used: a word naming another thing passes every grep, as `encoded`
-  did for a decoded value. Rename it by `references/design-rules.md#name-what-it-holds`.
+  did for a decoded value. Rename it by `references/design-rules.md#name-what-it-holds`, bar a name
+  taken from an existing one, such as its test's, which repeats it.
 - **Why.** `whole`, `encoded`, `unencoded` and `invalid` passed a grep for one-letter names and a
   first reading, found a round later (dexpace/morphic#2240, dexpace/morphic#2305); a test field
   `tableRow` held a kind (dexpace/morphic#2241).
@@ -126,30 +127,15 @@ resources, failures and secrets.
 `term-an-engineer-would-use`
 
 - **Rule.** A name or term takes words used outside the repository in that sense, alone or composed.
-  Of several established terms for one thing, take the first of: the one the repository already
-  uses, its own specification's or glossary's before its code's; the format's or standard's; one of
-  the domain, language, business or application's users. A package, type or term names what it is,
-  never what code does with it (`decisions`). A word only the repository uses so is coined, no term
-  (`references/design-rules.md#document-takes-the-domains-term`), bar one for the business's own
-  things, kept unless told otherwise.
+  Of several established terms for one thing, take the first of: the repository's, its own
+  specification's or glossary's before its code's; the format's or standard's; the domain's,
+  language's, business's or users'. A package, type or term names what it is, never what code does
+  with it (`decisions`). Bar one for the business's own things, a word only the repository uses so
+  is coined and no term: the document giving it changes with the code.
 - **Why.** `beside`, for a standard's "adjacent keywords", and `decisions` placed nothing
-  (dexpace/morphic#2532).
+  (dexpace/morphic#2532); code copied a document's "travels as" until dexpace/morphic#2633.
 - **Probe.** For each added name, or term it composes, say who outside uses it so, and that no
   earlier term differs.
-
-## Change a coined word in its document rather than copy it, and file a name left as it is
-`document-takes-the-domains-term`
-
-- **Rule.** Code takes no coined word (`references/design-rules.md#term-an-engineer-would-use`) from
-  the repository's own document. Where no code holds it yet, the document changes to that
-  rule's term in the same change, and other files holding it in one filed for them. An existing name
-  the naming rules would change is filed for a change of its own, its document with it; until then
-  whatever is named for it repeats it. A standard's or a partner's document keeps its words, edited
-  here or not.
-- **Why.** Code copied a document's figurative "travels as", and that rule kept it
-  (dexpace/morphic#2395) until dexpace/morphic#2633 reversed it.
-- **Probe.** `git grep -niE '<word1>([ _-]?<word2>|[[:space:]]*$)'` lists a word by its first two
-  parts, joined, apart or wrapped, and `git grep -niF '<word>'` one of one part.
 
 ## Place shared code by its second user
 `second-user`
