@@ -86,8 +86,8 @@ resources, failures and secrets.
   language's guide size them: the established term where one exists, what it declares
   (`Measurements`, not an `Index` indexing nothing), a question for a boolean (`HasFilename`), and
   its type's noun for a parameter read past a few lines (`schema`, not `s`). Coined words
-  (`references/design-rules.md#term-an-engineer-would-use`), abbreviations that are no idiom of the
-  language or the domain (`VAT`) and not in the repository's style, and nouns another module or
+  (`references/design-rules.md#term-an-engineer-would-use`), abbreviations other than idioms of the
+  language or the domain (`VAT`) and those the repository's style lists, and nouns another module or
   glossary uses otherwise (`references/design-rules.md#one-sense-per-word`) are renamed, not
   explained in comments.
 - **Why.** Coined names such as `voicesAmong` for a specification's term left code and its model
@@ -126,11 +126,11 @@ resources, failures and secrets.
 `term-an-engineer-would-use`
 
 - **Rule.** A name or term takes words used outside the repository in that sense, alone or composed.
-  Of several for one thing, take the first of: the one the repository already uses, its
-  specification's or glossary's before its code's; the standard's; one of the domain, the language,
-  the business or an application's users. A package, type or term names what it is, never what code
-  does with it (`decisions`). A coined word, used only by the repository's code and documents, is no
-  term (`references/design-rules.md#document-takes-the-domains-term`).
+  Of several established terms for one thing, take the first of: the one the repository already
+  uses, its specification's or glossary's before its code's; the standard's; one of the domain,
+  language, business or application's users. A package, type or term names what it is, never what
+  code does with it (`decisions`). A coined word, used so only by the repository's code and
+  documents, is no term (`references/design-rules.md#document-takes-the-domains-term`).
 - **Why.** `beside`, for a standard's "adjacent keywords", and `decisions` placed nothing
   (dexpace/morphic#2532).
 - **Probe.** For each added name, or term it composes, say who outside uses it so, and that no
@@ -140,17 +140,16 @@ resources, failures and secrets.
 ## Change a coined word in its document rather than copy it, and file a name left as it is
 `document-takes-the-domains-term`
 
-- **Rule.** Where a document of the repository's own uses a coined word
+- **Rule.** Where the repository's own document uses a coined word
   (`references/design-rules.md#term-an-engineer-would-use`), code does not take it: the document
   changes to that rule's term in the same change, or, where other files hold the word too, in one
   filed for it. A standard's or a partner's document keeps its words, edited here or not. A coined
-  name the change leaves is filed for one of its own; until then a name that must repeat it, such as
-  its test's or constructor's, does.
+  name the change leaves is filed for one of its own; until then a name for the same thing, such as
+  its test's or a parameter's, repeats it.
 - **Why.** Code copied a document's figurative "travels as", and that rule kept it
   (dexpace/morphic#2395) until dexpace/morphic#2633 reversed it.
-- **Probe.** `git grep -niE '<word1>([ _-]?<word2>|$)'` lists each line holding a word of two parts,
-  joined, apart or wrapped; one of one part takes
-  `aidd:verifying-changes/references/sweep-every-site.md#old-name-grepped-as-a-substring`.
+- **Probe.** `git grep -niE '<word1>([ _-]?<word2>|$)'` lists a word of two parts, joined, apart or
+  wrapped, and `git grep -niF '<word>'` one of one part.
 
 ## Place shared code by its second user
 `second-user`
