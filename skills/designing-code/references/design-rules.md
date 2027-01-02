@@ -116,8 +116,8 @@ resources, failures and secrets.
 - **Rule.** Read every name the diff declares, a local, a field, a test helper or a function, beside
   the value it holds where it is used: a word naming another thing passes every grep, as `encoded`
   did for a decoded value. Rename it by `references/design-rules.md#name-what-it-holds`, bar a word
-  naming an existing declaration, as in its test or a function taking it, and a key, option or
-  diagnostic code a specification already gives.
+  naming an existing declaration, as in its test or a function taking it, or anything a
+  specification already has others send, read or write, such as a key, path or diagnostic code.
 - **Why.** `whole`, `encoded`, `unencoded` and `invalid` passed a grep for one-letter names and a
   first reading, found a round later (dexpace/morphic#2240, dexpace/morphic#2305); a test field
   `tableRow` held a kind (dexpace/morphic#2241).
@@ -135,8 +135,9 @@ resources, failures and secrets.
   repository uses so is coined and no term.
 - **Why.** `beside`, for a standard's "adjacent keywords", and `decisions` placed nothing
   (dexpace/morphic#2532); code copied a document's "travels as" (dexpace/morphic#2395).
-- **Probe.** For each added name, or term it composes, say what exempts it, or who outside uses it
-  so and that no established term comes before it.
+- **Probe.** For each added name, or term it composes, say what exempts it
+  (`references/design-rules.md#read-each-declared-name`), or who outside uses it so and that no
+  established term comes before it.
 
 ## Place shared code by its second user
 `second-user`
