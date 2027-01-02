@@ -85,11 +85,11 @@ resources, failures and secrets.
 - **Rule.** Names stay literal and plain, sized to their scope as the repository's style and its
   language's guide size them: the established term where one exists, what it declares
   (`Measurements`, not an `Index` indexing nothing), a question for a boolean (`HasFilename`), and
-  its type's noun for a parameter read past a few lines (`schema`, not `s`). Words
-  `references/design-rules.md#term-an-engineer-would-use` refuses, figurative ones and abbreviations
-  among them, bar the language's idioms and those the repository's style lists, and nouns another
-  module or glossary uses otherwise (`references/design-rules.md#one-sense-per-word`) are renamed,
-  not explained in comments.
+  its type's noun for a parameter read past a few lines (`schema`, not `s`). Coined words
+  (`references/design-rules.md#term-an-engineer-would-use`), abbreviations that are no idiom of the
+  language or the domain (`VAT`) and not in the repository's style, and nouns another module or
+  glossary uses otherwise (`references/design-rules.md#one-sense-per-word`) are renamed, not
+  explained in comments.
 - **Why.** Coined names such as `voicesAmong` for a specification's term left code and its model
   unreadable (dexpace/morphic#2130); a few abbreviations remain as unambiguous idioms
   (dexpace/morphic#2416).
@@ -107,7 +107,8 @@ resources, failures and secrets.
   senses, and code comments coined *voice* and *ledger*, which no document defined
   (dexpace/morphic#2354).
 - **Probe.** List the diff's added lines holding a retired word, whole and in any case, and read
-  each for a code name or key; `git grep -niE '<word1>[ _-]?<word2>'` lists a new term's senses.
+  each for a code name or key; `references/design-rules.md#document-takes-the-domains-term`'s Probe
+  lists a new term's senses.
 
 ## Read each name a change declares against what it holds
 `read-each-declared-name`
@@ -121,33 +122,35 @@ resources, failures and secrets.
 - **Probe.** List each declaration and assignment the diff adds, a field by the lines reading it, and
   read each.
 
-## Take a term already in use outside the repository, never one it coined
+## Take a term in use outside the repository, never one only it uses
 `term-an-engineer-would-use`
 
-- **Rule.** A name or term takes a word used outside the repository in that sense, or one composed
-  of such words. Of several, take the first of: the one the repository already uses, its documents'
-  before its code's; the format's or standard's; an established one of the domain, the language, the
-  business or an application's users. A package, type or term names what it is, never what code does
-  with it (`decisions`). A word the repository coined is no term by its own documents or API alone
-  (`references/design-rules.md#document-takes-the-domains-term`).
+- **Rule.** A name or term takes words used outside the repository in that sense, alone or composed.
+  Of several for one thing, take the first of: the one the repository already uses, its
+  specification's or glossary's before its code's; the standard's; one of the domain, the language,
+  the business or an application's users. A package, type or term names what it is, never what code
+  does with it (`decisions`). A coined word, used only by the repository's code and documents, is no
+  term (`references/design-rules.md#document-takes-the-domains-term`).
 - **Why.** `beside`, for a standard's "adjacent keywords", and `decisions` placed nothing
   (dexpace/morphic#2532).
-- **Probe.** For each added name, or each term it composes, say which of those outside the
-  repository uses it so. Rename one with none; ask about one only the repository's glossary records.
+- **Probe.** For each added name, or term it composes, say who outside uses it so, and that no
+  earlier source differs. With none, rename it, asking first about a word for the business's own
+  things.
 
 ## Change a coined word in its document rather than copy it, and file a name left as it is
 `document-takes-the-domains-term`
 
-- **Rule.** Where a document of the repository's own uses a word
-  `references/design-rules.md#term-an-engineer-would-use` refuses, code does not take it: the
-  document changes to that rule's term in the same change, or, where other files hold the word too,
-  in one filed for it. A standard's or a partner's document keeps its words, edited here or not. A
-  coined name the change leaves as it is, or that callers outside the repository use, is filed for a
-  change of its own; until then a name that must repeat it, such as its test's, does.
+- **Rule.** Where a document of the repository's own uses a coined word
+  (`references/design-rules.md#term-an-engineer-would-use`), code does not take it: the document
+  changes to that rule's term in the same change, or, where other files hold the word too, in one
+  filed for it. A standard's or a partner's document keeps its words, edited here or not. A coined
+  name the change leaves is filed for one of its own; until then a name that must repeat it, such as
+  its test's or constructor's, does.
 - **Why.** Code copied a document's figurative "travels as", and that rule kept it
   (dexpace/morphic#2395) until dexpace/morphic#2633 reversed it.
-- **Probe.** `git grep -niE '<word1>[ _-]?<word2>'` lists each document and declaration holding it,
-  joined or apart.
+- **Probe.** `git grep -niE '<word1>([ _-]?<word2>|$)'` lists each line holding a word of two parts,
+  joined, apart or wrapped; one of one part takes
+  `aidd:verifying-changes/references/sweep-every-site.md#old-name-grepped-as-a-substring`.
 
 ## Place shared code by its second user
 `second-user`
