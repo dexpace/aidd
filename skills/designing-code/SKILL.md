@@ -19,7 +19,8 @@ Read these in its `CLAUDE.md` or `<repository>-designing-code` skill:
 
 - Its invariants and style section, which outrank this skill. Without them, follow what the
   code beside it does.
-- Its specification and glossary, whose terms names take. Without them, the domain's own.
+- Its own specification and glossary, for `references/design-rules.md#term-an-engineer-would-use`.
+  Without them, that rule's other sources.
 - Its caps on methods per type and function length, and the layering checks holding them. Without a
   cap, split a type when its methods stop reading the same state.
 

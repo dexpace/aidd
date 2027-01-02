@@ -11,11 +11,12 @@ the code around it never defends what is unclear or wrong there.
    package first, and hold the change to that idiom
    (`references/consistency.md#match-the-codebase`).
 2. Hold each name to the one its package and the repository's normative documents give the same
-   concept (a second name is a finding), and to its near-synonyms and the names bound to the same
-   function type in every package (`references/consistency.md#one-shape-one-name`). Hold each rule
-   a change writes into a document to every statement of the same rule elsewhere in the documents,
-   found by the construct's vocabulary (`git grep -n '<construct>' -- <documents>`); a
-   disagreement is an `issue:`.
+   concept (a second name is a finding, unless
+   `aidd:designing-code/references/design-rules.md#term-an-engineer-would-use` takes it), and to its
+   near-synonyms and the names bound to the same function type in every package
+   (`references/consistency.md#one-shape-one-name`). Hold each rule a change writes into a document
+   to every statement of the same rule elsewhere in the documents, found by the construct's
+   vocabulary (`git grep -n '<construct>' -- <documents>`); a disagreement is an `issue:`.
 3. Hold each meaning to the codebase's: what null, empty and absent say, what a severity does to a
    run, which error a misuse raises, what a builder validates and when, how an identifier is
    derived.
@@ -30,14 +31,15 @@ The matrix is each construct and name the change writes, with the example it was
 
 - **Rule.** For each name and construct the change writes, find the codebase's own, in its package
   first, and match both its form (the grammar its neighbours' names take, such as an adjective or
-  predicate for a boolean and a verb for a mutator) and its meaning, as a name copying a
-  neighbour's form but not its meaning misleads the reader who knows the package. A departure
-  better by the repository's style order is argued in the PR, and the sites still written the old
-  way are filed.
+  predicate for a boolean and a verb for a mutator) and its meaning, as the form alone misleads the
+  reader who knows the package. A neighbour's coined word is copied only as
+  `aidd:designing-code/references/design-rules.md#read-each-declared-name` says. A departure better
+  by the repository's style order is argued in the PR, and sites still written the old way are
+  filed.
 - **Why.** A PR's first names broke the grammar their neighbours set, among them a boolean
-  field named as a verb where the package's booleans are adjectives or predicates
+  field named as a verb where the package's are adjectives or predicates
   (dexpace/morphic#562).
-- **Probe.** For each new name, grep the package's names of the same kind and compare their form.
+- **Probe.** Grep the package's names of each new name's kind, and compare their form.
 
 ## Give one shape one name across packages, and a recurring function type a named type
 `one-shape-one-name`
