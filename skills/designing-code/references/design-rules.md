@@ -116,24 +116,24 @@ resources, failures and secrets.
 - **Rule.** Read every name the diff declares, a local, a field, a test helper or a function, beside
   the value it holds where it is used: a word naming another thing passes every grep, as `encoded`
   did for a decoded value. Rename it by `references/design-rules.md#name-what-it-holds`, bar a name
-  taken from an existing one, such as its test's, which repeats it.
+  that must match an existing one, such as its test's.
 - **Why.** `whole`, `encoded`, `unencoded` and `invalid` passed a grep for one-letter names and a
   first reading, found a round later (dexpace/morphic#2240, dexpace/morphic#2305); a test field
   `tableRow` held a kind (dexpace/morphic#2241).
 - **Probe.** List each declaration and assignment the diff adds, a field by the lines reading it, and
   read each.
 
-## Take a term in use outside the repository, never one only it uses
+## Take a term in use outside the repository, never one coined in it
 `term-an-engineer-would-use`
 
 - **Rule.** A name or term takes words used outside the repository in that sense, alone or composed.
-  Of several established terms for one thing, take the first of: the repository's, its own
+  Of several established there for one thing, take the first of: the repository's, its own
   specification's or glossary's before its code's; the format's or standard's; the domain's,
   language's, business's or users'. A package, type or term names what it is, never what code does
   with it (`decisions`). Bar one for the business's own things, a word only the repository uses so
   is coined and no term: the document giving it changes with the code.
 - **Why.** `beside`, for a standard's "adjacent keywords", and `decisions` placed nothing
-  (dexpace/morphic#2532); code copied a document's "travels as" until dexpace/morphic#2633.
+  (dexpace/morphic#2532); code copied a document's "travels as" (dexpace/morphic#2395).
 - **Probe.** For each added name, or term it composes, say who outside uses it so, and that no
   earlier term differs.
 
