@@ -87,9 +87,9 @@ resources, failures and secrets.
   (`Measurements`, not an `Index` indexing nothing), a question for a boolean (`HasFilename`), and
   its type's noun for a parameter read past a few lines (`schema`, not `s`). Coined words
   (`references/design-rules.md#term-an-engineer-would-use`), abbreviations other than idioms of the
-  language or the domain (`VAT`) and those the repository's style lists, and nouns another module or
-  glossary uses otherwise (`references/design-rules.md#one-sense-per-word`) are renamed, not
-  explained in comments.
+  language, domain or business (`VAT`) and those the repository's style lists, and nouns another
+  module or glossary uses otherwise (`references/design-rules.md#one-sense-per-word`) are renamed,
+  not explained in comments.
 - **Why.** Coined names such as `voicesAmong` for a specification's term left code and its model
   unreadable (dexpace/morphic#2130); a few abbreviations remain as unambiguous idioms
   (dexpace/morphic#2416).
@@ -127,25 +127,25 @@ resources, failures and secrets.
 
 - **Rule.** A name or term takes words used outside the repository in that sense, alone or composed.
   Of several established terms for one thing, take the first of: the one the repository already
-  uses, its specification's or glossary's before its code's; the format's or standard's; one of the
-  domain, language, business or application's users. A package, type or term names what it is, never
-  what code does with it (`decisions`). A word only the repository uses so is coined, no term
+  uses, its own specification's or glossary's before its code's; the format's or standard's; one of
+  the domain, language, business or application's users. A package, type or term names what it is,
+  never what code does with it (`decisions`). A word only the repository uses so is coined, no term
   (`references/design-rules.md#document-takes-the-domains-term`), bar one for the business's own
   things, kept unless told otherwise.
 - **Why.** `beside`, for a standard's "adjacent keywords", and `decisions` placed nothing
   (dexpace/morphic#2532).
 - **Probe.** For each added name, or term it composes, say who outside uses it so, and that no
-  earlier term differs. With none it is coined.
+  earlier term differs.
 
 ## Change a coined word in its document rather than copy it, and file a name left as it is
 `document-takes-the-domains-term`
 
-- **Rule.** Where the repository's own document uses a coined word
-  (`references/design-rules.md#term-an-engineer-would-use`), code does not take it: the document
-  changes to that rule's term in the same change, and any other file holding the word in one filed
-  for it. A standard's or a partner's document keeps its words, edited here or not. An existing name
-  the naming rules would change is filed for a change of its own; until then whatever is named for
-  it repeats it.
+- **Rule.** Code takes no coined word (`references/design-rules.md#term-an-engineer-would-use`) from
+  the repository's own document. Where no code holds it yet, the document changes to that
+  rule's term in the same change, and other files holding it in one filed for them. An existing name
+  the naming rules would change is filed for a change of its own, its document with it; until then
+  whatever is named for it repeats it. A standard's or a partner's document keeps its words, edited
+  here or not.
 - **Why.** Code copied a document's figurative "travels as", and that rule kept it
   (dexpace/morphic#2395) until dexpace/morphic#2633 reversed it.
 - **Probe.** `git grep -niE '<word1>([ _-]?<word2>|[[:space:]]*$)'` lists a word by its first two
