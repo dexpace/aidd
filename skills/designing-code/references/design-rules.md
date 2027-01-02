@@ -106,8 +106,8 @@ resources, failures and secrets.
 - **Why.** A compiler's document wrote *entry* for two different things and *stand* in several
   senses, and code comments coined *voice* and *ledger*, which no document defined
   (dexpace/morphic#2354).
-- **Probe.** List the diff's added lines holding a retired word, whole, in any case, and read
-  each for a code name or key; `git grep -niE '<word1>([ _-]?<word2>|[[:space:]]*$)'`, or
+- **Probe.** List added lines holding a retired word as a whole, in any case, and read each for a
+  code name or key; `git grep -niE '<word1>([ _-]?<word2>|[[:space:]]*$)'`, or
   `git grep -niF '<word>'`, lists a new term's senses.
 
 ## Read each name a change declares against what it holds
@@ -115,8 +115,8 @@ resources, failures and secrets.
 
 - **Rule.** Read every name the diff declares, a local, a field, a test helper or a function, beside
   the value it holds where it is used: a word naming another thing passes every grep, as `encoded`
-  did for a decoded value. Rename it by `references/design-rules.md#name-what-it-holds`, bar a name
-  that must match an existing one, such as its test's.
+  did for a decoded value. Rename it by `references/design-rules.md#name-what-it-holds`, bar a word
+  naming an existing declaration, as in its test or a function taking it.
 - **Why.** `whole`, `encoded`, `unencoded` and `invalid` passed a grep for one-letter names and a
   first reading, found a round later (dexpace/morphic#2240, dexpace/morphic#2305); a test field
   `tableRow` held a kind (dexpace/morphic#2241).
